@@ -29,6 +29,9 @@ for test_file in sorted((HERE / "tests").glob("test_*.py")):
         except AssertionError as error:
             failed += 1
             print(f"❌ {label}\n   → {error}")
+        except Exception as error:  # ____ が残っているなど、プログラム自体がエラーになった場合
+            failed += 1
+            print(f"❌ {label}\n   → プログラムがエラーで止まりました：{type(error).__name__}: {error}")
         else:
             passed += 1
             print(f"✅ {label}")

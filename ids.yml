@@ -21,5 +21,10 @@ lessons:
   B01-NET-003: docs/beginner/03-net/03-tcp-port.md
   B01-NET-004: docs/beginner/03-net/04-http.md
   B01-NET-005: docs/beginner/03-net/05-review.md
+  B01-PROG-002: docs/beginner/04-prog/02-if-loop.md
+  B01-PROG-003: docs/beginner/04-prog/03-list-dict.md
+  B01-PROG-004: docs/beginner/04-prog/04-function.md
+  B01-PROG-005: docs/beginner/04-prog/05-algorithm.md
+  B01-PROG-006: docs/beginner/04-prog/06-test.md
 
 renamed: {}

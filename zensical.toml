@@ -46,6 +46,11 @@ nav = [
     { "04 プログラミング・コンピュータサイエンス" = [
       "beginner/04-prog/index.md",
       "beginner/04-prog/01-first-program.md",
+      "beginner/04-prog/02-if-loop.md",
+      "beginner/04-prog/03-list-dict.md",
+      "beginner/04-prog/04-function.md",
+      "beginner/04-prog/05-algorithm.md",
+      "beginner/04-prog/06-test.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
