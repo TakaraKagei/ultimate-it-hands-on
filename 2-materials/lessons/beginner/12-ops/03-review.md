@@ -159,7 +159,7 @@ http://localhost:8011/ を2秒ごとに確かめます。Ctrl+C で終わりま�
 
 ## 問題
 
-1問ずつ、自分の考えを`progress/notes.md`に書いてから、Claudeと答え合わせしましょう。
+1問ずつ、自分の考えをこの章のノート（`progress/note_12.md`）に書いてから、Claudeと答え合わせしましょう。
 
 !!! question "`B01-OPS-003-Q1`"
 

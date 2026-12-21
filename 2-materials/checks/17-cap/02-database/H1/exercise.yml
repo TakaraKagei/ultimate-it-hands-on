@@ -3,3 +3,5 @@ id: B01-CAP-002-H1
 lesson: B01-CAP-002
 target: 17-cap/app            # 1-workspace の中の、学習者のファイルを置くフォルダ
 solution: 2-materials/answers/beginner/cap/app
+files:                         # 学習者が作るファイル
+  - notes_db.py

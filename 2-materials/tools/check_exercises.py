@@ -51,15 +51,49 @@ def pristine_copy(tmp: Path) -> Path:
     return ws
 
 
+def copy_solution_files(meta: dict, ws: Path, names: list[str]) -> None:
+    for name in names:
+        src = ROOT / meta["solution"] / name
+        dst = ws / meta["target"] / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+
+
+def standalone_failures(meta: dict) -> list[str]:
+    """ほかの演習をしていなくても（files と needs のファイルだけで）合格できるかを確かめる。
+
+    つまみ食いで、この演習だけをやった学習者と同じ状態を作って試す。
+    choose_one の演習は、選べるファイルを1つずつ試す。
+    """
+    files = meta.get("files")
+    if not files:
+        return []
+    needs = [n["file"] for n in meta.get("needs", [])]
+    options = [[f] for f in files] if meta.get("choose_one") else [files]
+    problems = []
+    for option in options:
+        with tempfile.TemporaryDirectory() as t:
+            ws = pristine_copy(Path(t))
+            copy_solution_files(meta, ws, option + needs)
+            result = run(meta["id"], ws)
+            if result.returncode != 0:
+                problems.append(f"{', '.join(option)} だけでは合格しません（needs に足りないファイルがないか）\n   "
+                                + result.stdout[-500:].replace("\n", "\n   "))
+    return problems
+
+
 def author_mode() -> int:
     failures = 0
+    ids = {m["id"] for m in exercises()}
     for meta in exercises():
         with tempfile.TemporaryDirectory() as t1, tempfile.TemporaryDirectory() as t2:
             ws = pristine_copy(Path(t1))
             shutil.copytree(ROOT / meta["solution"], ws / meta["target"], dirs_exist_ok=True, ignore=IGNORE)
             ok_solution = run(meta["id"], ws)
             ok_empty_fails = run(meta["id"], pristine_copy(Path(t2))).returncode != 0
-        if ok_solution.returncode == 0 and ok_empty_fails:
+        standalone = standalone_failures(meta) if ok_solution.returncode == 0 else []
+        bad_needs = [n["from"] for n in meta.get("needs", []) if n["from"] not in ids]
+        if ok_solution.returncode == 0 and ok_empty_fails and not standalone and not bad_needs:
             print(f"✅ {meta['id']}（1-workspace/{meta['target']}）")
         else:
             failures += 1
@@ -68,6 +102,10 @@ def author_mode() -> int:
                 print("   " + ok_solution.stdout[-800:].replace("\n", "\n   "))
             if not ok_empty_fails:
                 print(f"❌ {meta['id']}: 何も作っていない状態で、動作確認に合格してしまいます")
+            for problem in standalone:
+                print(f"❌ {meta['id']}: {problem}")
+            if bad_needs:
+                print(f"❌ {meta['id']}: needs の from に、ない問題IDがあります：{bad_needs}")
     return 1 if failures else 0
 
 

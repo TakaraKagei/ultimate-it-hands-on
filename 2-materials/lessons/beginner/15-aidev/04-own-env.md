@@ -88,7 +88,7 @@ python 1-workspace/15-aidev/sandbox/scores.py
 80点の評価: B
 ```
 
-**確認：** Claudeの指摘それぞれについて、「確かめた方法」と「正しかったか」を`progress/notes.md`に表で書けたら成功です。
+**確認：** Claudeの指摘それぞれについて、「確かめた方法」と「正しかったか」をこの章のノート（`progress/note_15.md`）に表で書けたら成功です。
 
 | 指摘 | 確かめた方法 | 正しかった？ |
 |---|---|---|
@@ -105,7 +105,7 @@ python 1-workspace/15-aidev/sandbox/scores.py
 
 ## 自分の環境をまとめよう　`B01-AIDEV-004-H2`
 
-この章で作ったものを、`progress/notes.md`に表でまとめます。
+この章で作ったものを、この章のノート（`progress/note_15.md`）に表でまとめます。
 
 | 作ったもの | 置き場所 | 目的 |
 |---|---|---|

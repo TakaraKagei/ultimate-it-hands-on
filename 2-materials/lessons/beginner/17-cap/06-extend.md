@@ -47,7 +47,7 @@ flowchart TD
 ```
 
 1. 新しいブランチを作る（`git switch -c cap-delete`）
-2. 設計を`progress/notes.md`に書く（APIのメソッド・パス・返すステータスコード、データベースの関数）
+2. 設計をこの章のノート（`progress/note_17.md`）に書く（APIのメソッド・パス・返すステータスコード、データベースの関数）
 3. `notes_db.py`に削除の関数を足し、Pythonから呼んで確かめる
 4. `server.py`に`do_DELETE`を足し、`curl -X DELETE`で確かめる
 5. `app.js`で、各メモに削除のボタンを付ける

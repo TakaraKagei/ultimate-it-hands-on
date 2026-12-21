@@ -19,6 +19,7 @@ node_modules/
 # 学習者の個人メモ・進捗（Forkにpushしない）
 1-workspace/progress/*
 !1-workspace/progress/README.md
+!1-workspace/progress/TEMPLATE.md
 
 # Claude Code の個人設定
 .claude/settings.local.json

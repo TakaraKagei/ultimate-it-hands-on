@@ -237,7 +237,7 @@ model = KNeighborsClassifier(n_neighbors=1)          # train 関数の中を書�
 
 実行して、テスト用の正解率を確かめます。続けて、`n_neighbors=5`（近い5つの多数決）でも試します。
 
-**確認：** どちらもテスト用の正解率が0.978になることを確かめ、`progress/notes.md`に結果をメモします。終わったら、元の`DecisionTreeClassifier(random_state=0)`に戻します。
+**確認：** どちらもテスト用の正解率が0.978になることを確かめ、この章のノート（`progress/note_14.md`）に結果をメモします。終わったら、元の`DecisionTreeClassifier(random_state=0)`に戻します。
 
 モデルの種類を変えても、`fit`・`predict`の使い方は同じです。これが、ライブラリを使う良さの1つです。
 

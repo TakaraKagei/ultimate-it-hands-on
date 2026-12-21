@@ -6,3 +6,6 @@ solution: 2-materials/answers/beginner/cloud/B01-CLOUD-004
 files:                         # 学習者が作るファイル
   - aws_sync.py
   - gcp_sync.py
+choose_one: true               # どちらか1つを作ればよい（選んだクラウドの方）
+needs:                         # 前の演習で作るファイル
+  - {file: sync_plan.py, from: B01-CLOUD-004-H2}

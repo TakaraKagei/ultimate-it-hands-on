@@ -89,11 +89,23 @@ def main() -> int:
     if files and len(missing) == len(files):
         # まだ手を付けていない演習。失敗の一覧は出さずに、始め方だけを案内する
         print("この演習は、まだ始めていないようです（作るファイルが見つかりません）。")
-        print("やってみるときは、レッスンのページの手順で、次のファイルを作ってから実行しましょう：")
+        if meta.get("choose_one"):
+            print("やってみるときは、レッスンのページの手順で、次のどれか1つを作ってから実行しましょう：")
+        else:
+            print("やってみるときは、レッスンのページの手順で、次のファイルを作ってから実行しましょう：")
         for f in missing:
             print(f"  {target / f}")
         print("\nどの演習から始めても大丈夫です。気になるものから選びましょう。")
         return 1
+    needs = [n for n in meta.get("needs", []) if not (target / n["file"]).exists()]
+    if needs:
+        # 前の演習で作るファイルを使う演習。先にそちらを作るよう案内する
+        print("この演習は、前の演習で作るファイルを使います。先に次の演習をやってから実行しましょう：")
+        for n in needs:
+            print(f"  {n['from']} で作る {target / n['file']}")
+        return 1
+    if meta.get("choose_one"):
+        missing = []                 # どれか1つを作ればよい演習（AWSかGoogle Cloudを選ぶなど）
     if missing:
         print("まだ作られていないファイルがあります：")
         for f in missing:

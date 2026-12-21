@@ -3,3 +3,10 @@ id: B01-CAP-004-H1
 lesson: B01-CAP-004
 target: 17-cap/app            # 1-workspace の中の、学習者のファイルを置くフォルダ
 solution: 2-materials/answers/beginner/cap/app
+files:                         # 学習者が作るファイル
+  - static/index.html
+  - static/app.js
+  - static/style.css
+needs:                         # 前の演習で作るファイル
+  - {file: notes_db.py, from: B01-CAP-002-H1}
+  - {file: server.py, from: B01-CAP-003-H1}

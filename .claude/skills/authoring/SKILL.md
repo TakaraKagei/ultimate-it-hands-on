@@ -26,7 +26,7 @@ argument-hint: "[作業内容（例：NET章を制作）]"
 3. テンプレートに沿ってページ（`2-materials/lessons/`）を書く。**ハンズオンを最優先**にし、ほぼすべてのレッスンで、学習者が自分でコードを書く演習を入れる。
 4. 演習は「穴埋め」にしない。学習者が自分でフォルダとファイルを作る（`mkdir -p`・`touch`のコマンドを毎回示す）。01〜04章は、ページに載せた骨組みを打ち込み、`...`の部分を自分で書く。5章以降のPythonは骨組みを載せず、「設計」（関数・クラスの名前と、すること）と「書き方のヒント」だけを載せて、一から書かせる（DECISIONS No.25。模範解答のdocstringと`# TODO`・`# ヒント`のコメントから作り、`<!-- design:パス -->`〜`<!-- /design -->`の間に置く）。完成したコードや雛形のファイルを`1-workspace`に置かない。`1-workspace`に置くのは、演習で使うデータや、調べる対象のプログラムだけ。
 5. 学習者のファイルの場所は `1-workspace/<章フォルダ>/<レッスンのファイル名>/`。ページの最初の「このレッスンで使うファイル」に、作るファイルと、最初から置いてあるファイルを書く。
-6. 問題ID（Q/H/R）ごとに `2-materials/answers/` の答え合わせファイルを書く。動作確認がある演習は、模範解答のコードを `2-materials/answers/beginner/<分野>/<レッスンID>/` に、テストを `2-materials/checks/<章>/<レッスン>/<H番号>/`（`exercise.yml` と `test_*.py`）に置く。テストは環境変数 `UITHO_TARGET`（学習者のフォルダ）と `UITHO_WORKSPACE`（作業フォルダ）を使う。
+6. 問題ID（Q/H/R）ごとに `2-materials/answers/` の答え合わせファイルを書く。動作確認がある演習は、模範解答のコードを `2-materials/answers/beginner/<分野>/<レッスンID>/` に、テストを `2-materials/checks/<章>/<レッスン>/<H番号>/`（`exercise.yml` と `test_*.py`）に置く。テストは環境変数 `UITHO_TARGET`（学習者のフォルダ）と `UITHO_WORKSPACE`（作業フォルダ）を使う。`exercise.yml` の `files` には、その演習で作るファイルを書く。前の演習で作るファイルを使うなら `needs`（`{file, from: 問題ID}`）に、どれか1つを作ればよい（クラウドを選ぶなど）なら `choose_one: true` を書く。演習はつまみ食いできるようにし、`check_exercises.py` が「files と needs だけで合格できるか」を確かめる。
 7. 新しいレッスンを `2-materials/ids.yml` と `zensical.toml` の `nav` に登録する（`python 2-materials/tools/register_ids.py` と `python 2-materials/tools/build_nav.py`）。
 8. 用語辞典と学習時間を作り直す（`python 2-materials/tools/build_glossary.py`、`python 2-materials/tools/sync_times.py`。直接編集しない）。
 9. コマンドとコードは実際に実行し、出力例は実行結果を使う。実行していないものは「未検証」と書く。

@@ -136,7 +136,7 @@ python 10-devops/04-review/pipeline.py
 
 ## 問題
 
-1問ずつ、自分の考えを`progress/notes.md`に書いてから、Claudeと答え合わせしましょう。
+1問ずつ、自分の考えをこの章のノート（`progress/note_10.md`）に書いてから、Claudeと答え合わせしましょう。
 
 !!! question "`B01-DEVOPS-004-Q1`"
 

@@ -30,7 +30,7 @@ checked: 2026-12-21
 
 ## 問題
 
-1問ずつ、自分の考えを`progress/notes.md`に書いてから、Claudeと答え合わせしましょう。
+1問ずつ、自分の考えをこの章のノート（`progress/note_03.md`）に書いてから、Claudeと答え合わせしましょう。
 
 !!! question "`B01-NET-005-Q1`"
 
