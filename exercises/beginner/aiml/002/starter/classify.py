@@ -6,7 +6,7 @@
 """
 
 from sklearn.datasets import load_iris
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 
@@ -33,6 +33,16 @@ def evaluate(model, X_test, y_test):
     ____
 
 
+def compare_depths(X_train, X_test, y_train, y_test, depths):
+    """木の深さ（max_depth）を変えて学習し、(深さ, 学習用の正解率, テスト用の正解率) のリストを返す。"""
+    # TODO 4: depths の1つずつについて、DecisionTreeClassifier(max_depth=深さ, random_state=0) を作り、
+    #         学習させ、evaluate で学習用とテスト用の正解率を測って、results に追加しよう
+    results = []
+    for depth in depths:
+        ____
+    return results
+
+
 if __name__ == "__main__":
     iris = load_iris()
     X_train, X_test, y_train, y_test = split(iris.data, iris.target)
@@ -40,6 +50,15 @@ if __name__ == "__main__":
 
     model = train(X_train, y_train)
     print(f"テスト用データでの正解率: {evaluate(model, X_test, y_test):.3f}")
+
+    # どの品種を、どの品種と間違えたか（行：正解、列：モデルの答え）
+    print("混同行列:")
+    print(confusion_matrix(y_test, model.predict(X_test)))
+
+    # 木の深さを変えて比べる
+    print("深さ  学習用  テスト用")
+    for depth, train_score, test_score in compare_depths(X_train, X_test, y_train, y_test, [1, 2, 3, 4]):
+        print(f"{depth:>4}  {train_score:.3f}   {test_score:.3f}")
 
     # 新しい花を分類してみる（推論）
     new_flowers = [[5.0, 3.5, 1.4, 0.2], [6.5, 3.0, 5.5, 2.0]]

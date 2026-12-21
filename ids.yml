@@ -73,5 +73,6 @@ lessons:
   B01-CAP-004: docs/beginner/17-cap/04-frontend.md
   B01-CAP-005: docs/beginner/17-cap/05-release.md
   B01-CAP-006: docs/beginner/17-cap/06-extend.md
+  B01-AIML-004: docs/beginner/14-aiml/04-rag.md
 
 renamed: {}

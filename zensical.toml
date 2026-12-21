@@ -115,6 +115,7 @@ nav = [
       "beginner/14-aiml/01-ml.md",
       "beginner/14-aiml/02-classify.md",
       "beginner/14-aiml/03-llm.md",
+      "beginner/14-aiml/04-rag.md",
     ] },
     { "15 AI開発ツール — Claude Code" = [
       "beginner/15-aidev/index.md",

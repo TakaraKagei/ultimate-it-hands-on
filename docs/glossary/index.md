@@ -291,25 +291,25 @@
 
 | 用語 | 意味 | 学ぶページ |
 |---|---|---|
-| <span class="term-star">★</span>AI（人工知能） | 人のように賢くふるまうコンピュータの技術全体 | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| <span class="term-star">★</span>機械学習 | データから規則を学ばせる方法 | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| <span class="term-star">★</span>深層学習 | 多くの層のニューラルネットワークで学ぶ機械学習 | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| <span class="term-star">★</span>教師あり学習 | 正解付きのデータから学ぶ方法 | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| <span class="term-star">★</span>データセット / モデル | 学習に使うデータの集まり / 学んだ規則のかたまり | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| <span class="term-star">★</span>学習 / 推論 / 評価 | モデルを作る / 答えを出す / 正しさを測る | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| ☆教師なし学習 / 強化学習 | 正解なしで学ぶ / 試してごほうびで学ぶ | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| ☆特徴量 | データの特徴を表す数値 | [AIと機械学習の基本](../beginner/14-aiml/01-ml.md) |
-| <span class="term-star">★</span>生成AI | 文章や画像などを新しく作るAI | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>LLM | ぼう大な文章から学習した、文章を作るモデル | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>トークン（Token） | LLMが文章を扱う単位 | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>プロンプト（Prompt） | LLMへの指示や質問 | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>コンテキスト（Context） | LLMが一度に考えに入れられる情報 | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>RAG | 資料を検索してプロンプトに加え、答えさせる方法 | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>ハルシネーション | 事実と違うことを、それらしく答えること | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| <span class="term-star">★</span>AIエージェント | 道具を使いながら、自分で作業を進めるAI | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| ☆Embedding / ベクトル | 文章などを、意味を表す数字の並びにしたもの | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| ☆ファインチューニング | 学習済みのモデルを、追加のデータでさらに学習させること | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
-| ☆MCP | AIエージェントと外部の道具・データをつなぐ共通の決まり | [生成AIとAIエージェント](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>AI（人工知能） | 人のように賢くふるまうコンピュータの技術全体 | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| <span class="term-star">★</span>機械学習 | データから規則を学ばせる方法 | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| <span class="term-star">★</span>深層学習 | 多くの層のニューラルネットワークで学ぶ機械学習 | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| <span class="term-star">★</span>教師あり学習 | 正解付きのデータから学ぶ方法 | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| <span class="term-star">★</span>データセット / モデル | 学習に使うデータの集まり / 答えを出す仕組み | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| <span class="term-star">★</span>学習 / 推論 / 評価 | モデルを作る / 答えを出す / 正しさを測る | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| ☆教師なし学習 / 強化学習 | 正解なしで学ぶ / 試してごほうびで学ぶ | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| ☆特徴量 | 答えを出す手がかりになる数値 | [データから学ぶ仕組みを作ろう](../beginner/14-aiml/01-ml.md) |
+| <span class="term-star">★</span>生成AI | 文章や画像などを新しく作るAI | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>LLM | ぼう大な文章から学習した、文章を作るモデル | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>トークン（Token） | LLMが文章を扱う単位 | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>プロンプト（Prompt） | LLMへの指示や質問 | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>コンテキスト（Context） | LLMが次を予測するときに考えに入れる情報 | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>ハルシネーション | 事実と違うことを、それらしく答えること | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| ☆ファインチューニング | 学習済みのモデルを、追加のデータでさらに学習させること | [LLMの仕組みを体験しよう](../beginner/14-aiml/03-llm.md) |
+| <span class="term-star">★</span>RAG | 資料を検索してプロンプトに加え、答えさせる方法 | [RAGとAIエージェント](../beginner/14-aiml/04-rag.md) |
+| <span class="term-star">★</span>AIエージェント | 道具を使いながら、自分で作業を進めるAI | [RAGとAIエージェント](../beginner/14-aiml/04-rag.md) |
+| ☆Embedding / ベクトル | 文章などを、意味を表す数字の並びにしたもの | [RAGとAIエージェント](../beginner/14-aiml/04-rag.md) |
+| ☆MCP | AIエージェントと外部の道具・データをつなぐ共通の決まり | [RAGとAIエージェント](../beginner/14-aiml/04-rag.md) |
 
 ## 15 AI開発ツール — Claude Code
 
