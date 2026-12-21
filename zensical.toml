@@ -124,6 +124,11 @@ nav = [
       "beginner/15-aidev/04-own-env.md",
       "beginner/15-aidev/05-review.md",
     ] },
+    { "16 IT周辺領域・職種マップ" = [
+      "beginner/16-map/index.md",
+      "beginner/16-map/01-landscape.md",
+      "beginner/16-map/02-jobs.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
