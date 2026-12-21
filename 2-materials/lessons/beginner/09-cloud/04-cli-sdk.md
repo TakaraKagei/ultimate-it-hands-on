@@ -293,6 +293,16 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
 
 このファイルは、クラウドへつながずに動きます。まず、ここで比べ方を確かめておきましょう。
 
+`make_plan`は、キーごとにMD5を比べて、3つのリストに仕分けます。動かして確かめる部分の例では、次のようになります。
+
+```mermaid
+flowchart LR
+  A["index.html<br>手元とバケットで MD5 が同じ"] --> S["same"]
+  B["about.html<br>バケットのものと MD5 が違う"] --> U["upload"]
+  C["css/style.css<br>バケットにない"] --> U
+  D["old.html<br>バケットにだけある"] --> X["delete"]
+```
+
 **作るファイル：** `09-cloud/04-cli-sdk/sync_plan.py`（作業フォルダ`1-workspace`の中）
 
 フォルダは、練習用のサイト（`site/`）と一緒に用意されています。空のファイルを作ります。
@@ -382,6 +392,17 @@ MD5の値は、ファイルの中身が1文字でも違うと変わります。�
 
 H2の計画を使って、本物のバケットと同期するプログラムを作ります。選んだクラウドの方だけを作ります。
 
+作るファイルは、次のように分かれています。`sync_plan.py`はどちらのクラウドでも同じで、クラウドとやり取りする部分だけが違います。
+
+```mermaid
+flowchart TD
+  P["sync_plan.py（H2）<br>local_inventory・make_plan"]
+  A["aws_sync.py<br>boto3 で S3 と話す"] --> P
+  G["gcp_sync.py<br>google-cloud-storage で話す"] --> P
+  A --> S3[("S3 のバケット")]
+  G --> GCS[("Cloud Storage のバケット")]
+```
+
 まず、SDKをインストールします。作業フォルダの1つ上（リポジトリのフォルダ）に、選んだクラウド用の`requirements-*.txt`があります。
 
 === "AWS"
@@ -403,6 +424,18 @@ H2の計画を使って、本物のバケットと同期するプログラムを
     ```
 
 ### AWSを選んだ人：`aws_sync.py`
+
+`sync`の中の流れは、次のとおりです。`apply`がFalseのときは、計画を作るだけで、バケットは変わりません（ドライラン）。
+
+```mermaid
+flowchart TD
+  L["local_inventory(folder)"] --> P["make_plan"]
+  R["remote_inventory(バケット)"] --> P
+  P --> Q{"apply は True？"}
+  Q -->|"いいえ"| D["計画を返すだけ<br>（ドライラン）"]
+  Q -->|"はい"| U["upload のキーを送る<br>delete のキーを消す"]
+  U --> E["計画を返す"]
+```
 
 **作るファイル：** `09-cloud/04-cli-sdk/aws_sync.py`（作業フォルダ`1-workspace`の中）
 

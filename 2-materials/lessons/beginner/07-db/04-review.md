@@ -58,6 +58,23 @@ checked: 2026-12-21
 
 第2部で学んだ「プログラム・データベース・Web API」を1本につなげます。データベースを`JOIN`と`GROUP BY`で集計し、結果をJSONで返すAPIを作ります。多くのWebサービスの裏側は、この形でできています。
 
+作るAPIでは、1つのリクエストが次のように処理されます。
+
+```mermaid
+sequenceDiagram
+  participant C as curl
+  participant H as Handler（do_GET）
+  participant F as handle
+  participant D as shop.db
+  C->>H: GET /stats/category
+  H->>D: sqlite3.connect でつなぐ
+  H->>F: handle(conn, パス)
+  F->>D: CATEGORY_SQL（JOIN と GROUP BY）
+  D-->>F: カテゴリごとの売上
+  F-->>H: (200, データ)
+  H-->>C: JSON で返す
+```
+
 **作るファイル：** `07-db/04-review/stats_api.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

@@ -42,6 +42,12 @@ flowchart LR
 
 リリースする版は`releases/v1`、`releases/v2`のように残し、`current.txt`に「今どの版か」を書きます。古い版を残しておけば、問題が起きたときに`current.txt`を前の版に戻すだけで、元に戻せます（**ロールバック**）。
 
+```mermaid
+flowchart LR
+  C["current.txt<br>v2"] --> V2["releases/v2<br>今の版"]
+  C -.->|"問題が起きたら<br>v1 に書き換えるだけ"| V1["releases/v1<br>前の版"]
+```
+
 **作るファイル：** `10-devops/04-review/pipeline.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

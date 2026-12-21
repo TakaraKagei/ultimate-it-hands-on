@@ -112,6 +112,21 @@ nc: connectx to localhost port 12345 (tcp) failed: Connection refused
 
 ブラウザもWebサーバーも、OSの**ソケット**という仕組みを使って、TCPでつながっています。送った文字に「echo: 」を付けて返すサーバー（**エコーサーバー**）と、そのクライアントを書きます。
 
+サーバーとクライアントは、次の順番でやり取りします。
+
+```mermaid
+sequenceDiagram
+  participant C as クライアント（send）
+  participant S as サーバー（serve と handle）
+  Note over S: create_server で<br>127.0.0.1:8007 を待つ
+  C->>S: create_connection でつながる
+  Note over S: accept() で接続を受け取る
+  C->>S: sendall で「こんにちは」のバイト列を送る
+  Note over S: handle：recv(1024) で受け取る
+  S-->>C: sendall で「echo: こんにちは」を返す
+  Note over C: recv して文字列に戻す
+```
+
 **作るファイル：** `03-net/03-tcp-port/echo.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

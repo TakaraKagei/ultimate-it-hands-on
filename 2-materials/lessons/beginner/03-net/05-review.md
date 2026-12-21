@@ -56,6 +56,16 @@ checked: 2026-12-21
 
 ブラウザにURLを入れてからページが届くまでに、裏では「URLの分解 → DNSの名前解決 → TCPの接続 → HTTPの要求」が順に起きています。第1部で学んだことを1本のプログラムにまとめ、この流れを再現します。
 
+作るプログラムは、①〜④を順に実行します。
+
+```mermaid
+flowchart TD
+  U["URL<br>http://example.com/"] -->|"① urlsplit"| H["ホスト・ポート・パス"]
+  H -->|"② gethostbyname<br>（DNS）"| IP["IPアドレス"]
+  IP -->|"③ create_connection<br>（TCP）"| T["接続<br>かかった時間"]
+  T -->|"④ GET を送る<br>（HTTP）"| S["ステータスコード"]
+```
+
 **作るファイル：** `03-net/05-review/inspect_url.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

@@ -113,6 +113,29 @@ https://example.com:443/beginner/index.html?lang=ja
 
 URLは「どの方法で・どのサーバーの・どの番号の窓口に・何を頼むか」を1行にまとめたものです。URLを自分で分解し、静的なページと動的なページの両方を返す、小さなWebサーバーを作ります。
 
+`parse_url`は、URLを次のように部品に分けます。
+
+```mermaid
+flowchart LR
+  U["https://example.com:8443/search?q=it&page=2"] --> S["scheme<br>https"]
+  U --> H["host<br>example.com"]
+  U --> P["port<br>8443"]
+  U --> A["path<br>/search"]
+  U --> Q["query<br>q=it&page=2"]
+  Q -->|"parse_query"| D["{q: it, page: 2}"]
+```
+
+`make_response`は、パスを見て、動的なページと静的なページを作り分けます。
+
+```mermaid
+flowchart TD
+  R["リクエストのパス"] --> Q{"path は /hello？"}
+  Q -->|"はい（動的）"| D["名前を入れて作る<br>こんにちは、太郎さん"]
+  Q -->|"いいえ"| F{"public の中に<br>そのファイルがある？"}
+  F -->|"はい（静的）"| S["ファイルの中身を<br>そのまま返す"]
+  F -->|"いいえ"| N["404"]
+```
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `06-web/01-web/mini_web.py`

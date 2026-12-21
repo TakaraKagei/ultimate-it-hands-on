@@ -60,6 +60,19 @@ flowchart TB
 | `len(title.strip())` | 前後の空白を除いた文字数 |
 | `1 <= n <= 100` | `n`が1以上100以下かどうか |
 
+`validate`は、次の順に調べて、最初に見つかった問題を返します。
+
+```mermaid
+flowchart TD
+  D["data"] --> A{"辞書？"}
+  A -->|"いいえ"| E["エラーの文を返す"]
+  A -->|"はい"| T{"title は文字列で<br>空白を除いて1〜100文字？"}
+  T -->|"いいえ"| E
+  T -->|"はい"| M{"minutes は bool でない整数で<br>1〜1440？"}
+  M -->|"いいえ"| E
+  M -->|"はい"| N["None を返す（問題なし）"]
+```
+
 注意：Pythonでは`True`と`False`も`int`の仲間です（`isinstance(True, int)`は`True`）。`"minutes": true`のようなJSONを防ぐため、`bool`を先に除きます。
 
 ### サーバーとデータベースの層をつなぐ

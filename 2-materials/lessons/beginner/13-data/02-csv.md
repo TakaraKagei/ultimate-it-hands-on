@@ -92,6 +92,19 @@ rows[0]   # {'date': '2026-12-01', 'store': '東京店', ..., 'quantity': '3', '
 
 ## 自分で書いてみよう　`B01-DATA-002-H1`
 
+`clean_rows`は、売上のCSVの行を1つずつ調べて、使えない行を除きます。
+
+```mermaid
+flowchart TD
+  R["1行"] --> A{"quantity は<br>整数にできる？"}
+  A -->|"いいえ<br>例：空、abc"| X1["除く"]
+  A -->|"はい"| B{"1以上？"}
+  B -->|"いいえ<br>例：-4"| X2["除く"]
+  B -->|"はい"| C{"同じ内容の行が<br>前にあった？"}
+  C -->|"はい<br>例：2回目のお茶"| X3["除く"]
+  C -->|"いいえ"| K["残す<br>category の空白を取り<br>quantity と price を int に"]
+```
+
 **作るファイル：** `13-data/02-csv/clean.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -224,6 +237,15 @@ category,sales
 ETLの最後の**Load**を、CSVではなくデータベースに書き込む形でやってみます。H1で作った`clean.py`の関数で整えた行を、SQLiteのテーブルに入れ、07章のSQLで集計します。
 
 `load_db.py`は、同じフォルダの`clean.py`から関数を読み込んで（`import`して）使います。先にH1を終わらせておきましょう。
+
+H1とH2をつなげると、ETLの3つの段階が、次のようにそろいます。
+
+```mermaid
+flowchart TD
+  E["Extract<br>sales.csv を読む"] --> T["Transform<br>clean_rows で整える"]
+  T --> L["Load<br>load で sales テーブルへ"]
+  L --> Q["sales_by_store<br>SQL で店ごとに集計"]
+```
 
 **作るファイル：** `13-data/02-csv/load_db.py`（作業フォルダ`1-workspace`の中）
 

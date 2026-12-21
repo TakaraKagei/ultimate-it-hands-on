@@ -78,6 +78,13 @@ flowchart LR
 | `.gitignore`に書く | Gitで記録しないファイルを`.gitignore`に書く。この教材では`.env`が登録済み |
 | コードでは環境変数から読む | `os.environ.get("COUPON_API_KEY")`のように読む（02章の環境変数） |
 
+```mermaid
+flowchart LR
+  E[".env<br>COUPON_API_KEY=…"] -->|".gitignore で除外"| X["コミットされない<br>GitHub に上がらない"]
+  C["コード<br>os.environ.get で読む"] -->|"git push"| G["GitHub"]
+  E -.->|"実行するときに<br>環境変数として渡す"| C
+```
+
 この教材で、`.env`がGitの記録対象外になっているか確かめてみましょう。
 
 ```bash

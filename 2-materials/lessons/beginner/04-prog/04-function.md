@@ -82,6 +82,18 @@ except ValueError as error:
     print("エラー:", error)
 ```
 
+エラーは、起きた場所から呼び出した側へ戻っていきます。`except`で受け止めれば、プログラムは止まりません。
+
+```mermaid
+flowchart TD
+  C["try の中で<br>price_with_tax(-100) を呼ぶ"] --> F{"price ＜ 0 ？"}
+  F -->|"はい"| R["raise ValueError"]
+  F -->|"いいえ"| OK["税込み価格を return"]
+  R -->|"呼び出した側へ戻る"| E["except ValueError で受け止める<br>エラー: 価格はマイナスにできません"]
+  E --> N["プログラムは続く"]
+  OK --> N
+```
+
 ### 仮想環境とパッケージ
 
 ほかの人が作った便利な関数のまとまりを**ライブラリ**や**パッケージ**と呼び、`pip`でインストールします。
@@ -95,6 +107,14 @@ pip install -r requirements.txt    # 必要なパッケージをまとめて入�
 ```
 
 `requirements.txt`には、必要なパッケージとバージョンの一覧が書かれています。
+
+```mermaid
+flowchart TD
+  P["パソコンの Python"] --> A["プロジェクトA の .venv<br>パッケージX 1.0"]
+  P --> B["プロジェクトB の .venv<br>パッケージX 2.0"]
+  RA["A の requirements.txt"] -.->|"pip install -r"| A
+  RB["B の requirements.txt"] -.->|"pip install -r"| B
+```
 
 ### 覚えておく言葉
 
@@ -162,6 +182,16 @@ pip list
 **確認：** `which python`の結果が`…/ultimate-it-hands-on/.venv/bin/python`で終われば成功です。`pip list`には、`zensical`や`pytest`が表示されます。
 
 ## 自分で書いてみよう　`B01-PROG-004-H1`
+
+作る関数`price_with_tax`の中の流れは、次のとおりです。
+
+```mermaid
+flowchart TD
+  I["引数 price"] --> Q{"price ＜ 0 ？"}
+  Q -->|"はい"| R["raise ValueError"]
+  Q -->|"いいえ"| C["price ＋ price // 10"]
+  C --> O["return で返す<br>例：360 → 396"]
+```
 
 **作るファイル：** `04-prog/04-function/task.py`（作業フォルダ`1-workspace`の中）
 

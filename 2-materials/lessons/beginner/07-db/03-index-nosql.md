@@ -49,6 +49,16 @@ sources:
 
 ただし、インデックスにも保存場所が必要で、データを追加・変更するたびにインデックスも更新されます。よく検索する列にだけ作ります。
 
+```mermaid
+flowchart LR
+  subgraph S["インデックスなし"]
+    S1["1行目"] --> S2["2行目"] --> S3["…"] --> S4["最後の行"]
+  end
+  subgraph I["インデックスあり"]
+    K["福岡"] -->|"索引を1回引く"| L["福岡の行のリスト"]
+  end
+```
+
 ### トランザクション
 
 複数の操作をひとまとまりにして、「全部成功」か「全部取り消し」にする仕組みが**トランザクション**です。
@@ -138,6 +148,26 @@ SELECT COUNT(*) FROM orders;
 ## インデックスとトランザクションをコードで確かめよう　`B01-DB-003-H2`
 
 H1では、`EXPLAIN`の表示が`SCAN`から`SEARCH`に変わることを見ました。なぜインデックスがあると速いのか、そして`ROLLBACK`で何が守られるのかを、コードで確かめます。
+
+`build_index`は、行を1回だけ全部見て、「値 → 行のリスト」の辞書を作ります。
+
+```mermaid
+flowchart TD
+  R["rows<br>id=0 福岡<br>id=1 東京<br>id=2 福岡<br>…"] -->|"build_index(rows, city)"| X["index<br>福岡 → id=0, id=2, …<br>東京 → id=1, …"]
+  X -->|"search(index, 福岡)<br>1回で取り出す"| F["福岡の行"]
+```
+
+`transfer`では、`with conn:`の中が1つのトランザクションになります。
+
+```mermaid
+flowchart TD
+  B["with conn: に入る"] --> U1["送る人の残高から引く"]
+  U1 --> U2["受け取る人の残高に足す"]
+  U2 --> Q{"送る人の残高が<br>0未満になった？"}
+  Q -->|"いいえ"| C["with を抜ける<br>COMMIT：2つとも確定"]
+  Q -->|"はい"| E["ValueError を起こす"]
+  E --> RB["ROLLBACK<br>2つの UPDATE を両方取り消す"]
+```
 
 **作るファイル：** `07-db/03-index-nosql/index_tx.py`（作業フォルダ`1-workspace`の中）
 

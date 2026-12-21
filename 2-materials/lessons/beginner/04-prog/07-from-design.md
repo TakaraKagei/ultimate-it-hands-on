@@ -122,6 +122,15 @@ B01-PROG-007-H1 の count_words で詰まっています。
 
 英語の文章で、よく出てくる単語を数えるプログラムを、設計だけを見て一から書きます。
 
+3つの関数は、前の関数の結果を受け取って、次の形に変えていきます。
+
+```mermaid
+flowchart TD
+  T["TEXT<br>The cat sat on the mat. …"] -->|"split_words"| W["単語のリスト<br>the, cat, sat, on, the, …"]
+  W -->|"count_words"| C["{the: 6, cat: 3, on: 3, …}"]
+  C -->|"top_words(…, 3)"| R["(the, 6) (cat, 3) (on, 3)"]
+```
+
 **作るファイル：** `04-prog/07-from-design/word_stats.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

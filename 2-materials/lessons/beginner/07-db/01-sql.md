@@ -218,6 +218,15 @@ SQLは「何がほしいか」を書く言葉で、「どうやって探すか�
 
 書く順番（`SELECT`が最初）と、処理される順番が違うことに注意しましょう。この流れをPythonで書いて、SQLの結果と比べます。
 
+飲み物の名前と値段を安い順に取り出すとき、行は次のように減っていきます。
+
+```mermaid
+flowchart TD
+  F["① FROM<br>products の5行"] -->|"where"| W["② WHERE<br>飲み物の2行"]
+  W -->|"order_by"| O["③ ORDER BY<br>お茶、牛乳の順"]
+  O -->|"select"| S["④ SELECT<br>(お茶, 120)<br>(牛乳, 200)"]
+```
+
 **作るファイル：** `07-db/01-sql/mini_select.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

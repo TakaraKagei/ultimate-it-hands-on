@@ -140,6 +140,28 @@ grep ERROR logs/app.log
 
 H1では`ps`や`kill`で、プロセスを外から見て止めました。今度は、プログラムの中から子プロセスを起動して止めます。あわせて、`grep`でしたログの調査を、自分のコードで集計します。
 
+`start_and_stop`の中では、親と子のプロセスが次のようにやり取りします。
+
+```mermaid
+sequenceDiagram
+  participant P as proc.py（親）
+  participant C as 子プロセス（10秒待つ）
+  P->>C: Popen で起動する
+  P->>C: poll() で確かめる（None なら動いている）
+  P->>C: terminate()「終わって」と知らせる
+  P->>C: wait() で終わるのを待つ
+  C-->>P: 終わる（returncode が決まる）
+```
+
+`count_levels`は、ログを1行ずつ空白で区切り、3つ目をレベルとして数えます。
+
+```mermaid
+flowchart TD
+  L["2026-12-21 09:00:01 INFO アプリを起動しました"] -->|"split()"| P["2026-12-21 ／ 09:00:01 ／ INFO ／ アプリを…"]
+  P -->|"parts[2]"| V["INFO"]
+  V --> C["counts<br>INFO の数を1増やす"]
+```
+
 **作るファイル：** `02-os/04-process/proc.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

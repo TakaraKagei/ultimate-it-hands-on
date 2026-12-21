@@ -74,6 +74,15 @@ JOIN customers ON orders.customer_id = customers.id
 JOIN products ON orders.product_id = products.id;
 ```
 
+```mermaid
+flowchart LR
+  O["orders の id=3 の行<br>customer_id = 2<br>product_id = 2<br>quantity = 5"]
+  O -->|"customer_id = customers.id"| C["customers の id=2<br>佐藤"]
+  O -->|"product_id = products.id"| P["products の id=2<br>バナナ"]
+  C --> R["結果の1行<br>佐藤、バナナ、5"]
+  P --> R
+```
+
 `JOIN 表 ON 条件`で、条件に合う行どうしをつなぎます。同じ名前の列（`name`）があるので、`表.列`の形で書き分けます。
 
 番号でつなぐのは、同じ情報をあちこちに書かないためです。客の名前が変わっても、`customers`の1か所を直すだけで済みます。`orders.customer_id`のように、別の表の主キーを指す列を**外部キー**と呼びます。
@@ -152,6 +161,14 @@ Q3 = """
 ```
 
 3つのSQLを書きます。
+
+TODO 3の`UPDATE`は、`WHERE`があるかないかで、変わる行の数が大きく違います。
+
+```mermaid
+flowchart LR
+  U1["UPDATE products SET price = 90<br>WHERE name = みかん"] --> R1["みかんの1行だけ変わる"]
+  U2["UPDATE products SET price = 90<br>（WHERE なし）"] --> R2["5行すべてが90円になる"]
+```
 
 - TODO 1：100円以上の商品の名前と値段を、高い順に
 - TODO 2：注文ごとに、客の名前・商品名・個数を（JOIN）

@@ -150,6 +150,16 @@ curl -v https://example.com -o /dev/null
 
 curlやブラウザは、裏でどんな文字を送っているのでしょうか。HTTPの正体は、決まった形で書かれた「文字の列」です。ソケットだけで、HTTPのリクエストを作って送り、レスポンスを自分で読み解きます。
 
+`parse_response`は、届いたバイト列を次のように切り分けます。
+
+```mermaid
+flowchart TD
+  RAW["レスポンスのバイト列"] -->|"partition<br>最初の空の行で分ける"| H["見出し（head）"]
+  RAW --> B["本文（body）"]
+  H -->|"1行目"| S["HTTP/1.1 200 OK<br>→ status は 200"]
+  H -->|"2行目から"| D["Content-Type: text/html<br>→ headers の辞書へ"]
+```
+
 **作るファイル：** `03-net/04-http/raw_http.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

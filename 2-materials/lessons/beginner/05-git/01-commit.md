@@ -184,6 +184,16 @@ eeac995 買い物メモを作る
 
 `git add`をすると、Gitはファイルの中身を**blob（ブロブ）**というデータにして、`.git/objects`に保存します。blobの名前は、中身から計算した**ハッシュ**です。この計算を自分で書き、Gitと同じ答えになるかを確かめます。
 
+`blob_hash`と`read_object`がすることを図にすると、次のようになります。
+
+```mermaid
+flowchart TD
+  C["ファイルの中身<br># 買い物メモ…"] --> H["見出しを付ける<br>blob ＋ バイト数 ＋ 区切り ＋ 中身"]
+  H -->|"SHA-1"| S["ハッシュ 40文字<br>27d2270c…"]
+  S -->|"最初の2文字がフォルダ名"| P[".git/objects/27/d2270c…<br>zlib で圧縮して保存"]
+  P -->|"read_object<br>zlib.decompress"| R["種類 blob と 中身"]
+```
+
 **作るファイル：** `05-git/01-commit/git_objects.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

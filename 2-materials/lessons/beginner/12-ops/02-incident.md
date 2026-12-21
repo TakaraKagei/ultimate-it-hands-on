@@ -101,6 +101,15 @@ def parse(line):
 
 ## 自分で書いてみよう　`B01-OPS-002-H1`
 
+3つの関数は、同じ記録のリストから、それぞれ別の数字を取り出します。
+
+```mermaid
+flowchart LR
+  R["records<br>時刻・ステータス・ms の辞書のリスト"] -->|"error_rate"| E["500以上の割合 %"]
+  R -->|"average_ms"| A["応答時間の平均"]
+  R -->|"first_error_time"| F["最初に500以上が<br>出た時刻"]
+```
+
 **作るファイル：** `12-ops/02-incident/analyze.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

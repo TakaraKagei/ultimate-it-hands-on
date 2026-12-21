@@ -143,6 +143,16 @@ Filesystem        Size    Used   Avail Capacity ...  Mounted on
 
 CPUがしていることは、「命令を取り出す → 何の命令か調べる → 実行する」のくり返しです。これを**フェッチ・デコード・実行**と呼びます。Pythonで小さなCPUを作り、その動きを1つずつ見てみます。
 
+作るプログラムの`run`は、次の3つをくり返します。
+
+```mermaid
+flowchart TD
+  F["① フェッチ<br>program[pc] を取り出す<br>pc を1進める"] --> D["② デコード<br>op が何の命令か調べる"]
+  D --> E["③ 実行<br>acc や memory を変える"]
+  E -->|"次の命令へ"| F
+  E -->|"HALT"| S["止まる"]
+```
+
 **作るファイル：** `01-comp/01-parts/cpu.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -219,6 +229,16 @@ if __name__ == "__main__":
     memory = [5, 0, 1]
     steps = run(SUM_PROGRAM, memory, trace=True)
     print(f"\n合計：{memory[1]}（実行した命令：{steps}個）")
+```
+
+`SUM_PROGRAM`の命令の流れを図にすると、次のようになります。`JZ`と`JUMP`で、くり返しを作っています。
+
+```mermaid
+flowchart TD
+  A["0〜2番：合計 ＋＝ 数える数"] --> B["3〜5番：数える数 －＝ 1"]
+  B --> C{"6番 JZ<br>acc が 0？"}
+  C -->|"いいえ"| D["7番 JUMP 0"] --> A
+  C -->|"はい"| E["8番 HALT"]
 ```
 
 | 名前 | 本物のCPUでいうと |

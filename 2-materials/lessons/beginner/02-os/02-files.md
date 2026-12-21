@@ -157,6 +157,31 @@ cat: members.txt: No such file or directory
 
 `cd ../music`と打ったとき、OSは「今いる場所」と「`..`」から、行き先の絶対パスを計算しています。この計算と、フォルダの中を下の階層まで探す`find`のような動きを、自分で書きます。
 
+`resolve("/home/taro/docs", "../music/./a.mp3")`では、`parts`が次のように変わります。
+
+```mermaid
+flowchart TD
+  S["home, taro, docs<br>（cwd から）"] -->|"..：最後を取る"| A["home, taro"]
+  A -->|"music：足す"| B["home, taro, music"]
+  B -->|".：何もしない"| C["home, taro, music"]
+  C -->|"a.mp3：足す"| D["home, taro, music, a.mp3"]
+  D --> R["/home/taro/music/a.mp3"]
+```
+
+`find_files`は、フォルダを見つけるたびに自分自身を呼んで、下の階層へ入っていきます。
+
+```mermaid
+flowchart TD
+  F0["find_files(sandbox)"] --> L["logs/"]
+  F0 --> SC["school/"]
+  F0 --> SP["scripts/"]
+  SC --> R["README.md"]
+  SC --> A["class-a/"] --> AM["members.txt ✅"]
+  SC --> B["class-b/"] --> BM["members.txt ✅"]
+  L --> LG["app.log"]
+  SP --> H["hello.sh"]
+```
+
 **作るファイル：** `02-os/02-files/paths.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

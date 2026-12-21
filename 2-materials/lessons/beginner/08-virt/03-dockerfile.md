@@ -189,6 +189,17 @@ curl http://localhost:8000/
 
 `-t my-api`は、作ったイメージに`my-api`という名前を付けるオプションです。最後の引数は、Dockerfileがあるフォルダです。
 
+```mermaid
+flowchart TD
+  subgraph PC["あなたのパソコン"]
+    A["08-virt/03-dockerfile<br>Dockerfile と app.py"]
+    U["curl localhost:8000"]
+  end
+  A -->|"docker build<br>COPY で app.py を入れる"| I["イメージ my-api<br>python:3.14-slim ＋ /app/app.py"]
+  I -->|"docker run"| C["コンテナ<br>python app.py が<br>8000番で待つ"]
+  U -->|"-p 8000:8000"| C
+```
+
 **確認：** `{"message": "コンテナの中から、こんにちは"}`と表示されれば成功です。
 
 !!! warning "8000番ポートについて"
@@ -206,6 +217,23 @@ curl http://localhost:8000/
 ただし、ある層を作り直すと、**それより下の層は、すべて作り直し**になります。層は、上の層の上に積み重なっているからです。
 
 この規則を、Pythonで書いて確かめます。Dockerがなくても動きます。
+
+`app.py`だけを変えたとき、2つの順番では、作り直しになる層が次のように違います（オレンジが作り直し）。
+
+```mermaid
+flowchart LR
+  subgraph G["よい順番"]
+    direction TB
+    G0["FROM python:3.14-slim"] --> G1["WORKDIR /app"] --> G2["COPY requirements.txt ."] --> G3["RUN pip install"] --> G4["COPY app.py ."] --> G5["CMD"]
+  end
+  subgraph B["よくない順番"]
+    direction TB
+    B0["FROM python:3.14-slim"] --> B1["WORKDIR /app"] --> B2["COPY . ."] --> B3["RUN pip install"] --> B4["CMD"]
+  end
+  G ~~~ B
+  classDef redo fill:#ffe0b2,stroke:#e65100,color:#000
+  class G4,G5,B2,B3,B4 redo
+```
 
 **作るファイル：** `08-virt/03-dockerfile/layers.py`（作業フォルダ`1-workspace`の中）
 

@@ -72,6 +72,13 @@ flowchart TB
 
 同じ項目が複数の場所にあるときは、ローカル → 共有 → ユーザーの順に優先されます（会社が管理する設定は、さらにその上）。`allow`などのリストは、上書きではなく**合わさります**。
 
+```mermaid
+flowchart TB
+  MG["会社が管理する設定"] -->|"次に強い"| L[".claude/settings.local.json<br>自分・このプロジェクトだけ"]
+  L -->|"次に強い"| P[".claude/settings.json<br>プロジェクトの全員"]
+  P -->|"次に強い"| U["~/.claude/settings.json<br>自分・すべてのプロジェクト"]
+```
+
 このリポジトリの`.claude/settings.json`の一部です。
 
 ```json

@@ -192,6 +192,29 @@ button.addEventListener("click", () => {
 
 `06-web/02-html/`の3つのファイルのTODOを書きます。
 
+3つのファイルは、次のようにつながっています。
+
+```mermaid
+flowchart LR
+  H["index.html<br>段落 id=count<br>ボタン id=count-button"] -->|"link で読み込む"| C["style.css<br>#count の見た目"]
+  H -->|"script で読み込む"| J["script.js"]
+  J -->|"getElementById で<br>要素を探す"| H
+```
+
+ボタンを押すと、次の順番で表示が変わります。
+
+```mermaid
+sequenceDiagram
+  participant U as あなた
+  participant B as ボタン
+  participant J as script.js
+  participant P as 段落 #count
+  U->>B: クリックする
+  B->>J: click のイベントを知らせる
+  J->>J: count を1増やす
+  J->>P: textContent を「1 回」に変える
+```
+
 | ファイル | TODO |
 |---|---|
 | `index.html` | TODO 1：`id`が`count`の段落（`<p>`）を作り、中身を「0 回」にする |

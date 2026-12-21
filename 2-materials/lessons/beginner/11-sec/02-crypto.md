@@ -139,6 +139,22 @@ notAfter=Feb 22 23:53:08 2027 GMT
 
 ## 自分で書いてみよう　`B01-SEC-002-H1`
 
+作る2つの関数は、登録のときとログインのときに、次のように使われます。
+
+```mermaid
+flowchart TD
+  subgraph R["登録：hash_password"]
+    P1["パスワード"] --> H1["pbkdf2_hmac"]
+    S1["ランダムなソルト"] --> H1
+    H1 --> D1["保存する<br>ソルト と ハッシュ"]
+  end
+  subgraph L["ログイン：verify_password"]
+    P2["入力されたパスワード"] --> H2["pbkdf2_hmac"]
+    D1 -->|"保存したソルト"| H2
+    H2 --> Q{"保存したハッシュと同じ？"}
+  end
+```
+
 **作るファイル：** `11-sec/02-crypto/password.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -217,6 +233,18 @@ python check.py B01-SEC-002-H1
 ハッシュの使い道は、パスワードだけではありません。**改ざんの検出**にも使います。
 
 ログインしたユーザーの名前を、Cookie（06章）に`yamada`とだけ入れておくと、利用者はブラウザでそれを`admin`に書き換えられます。そこでサーバーは、自分だけが知っている**鍵**を混ぜて値のハッシュ（**署名**）を計算し、値と一緒に渡します。鍵を知らない利用者は、書き換えた値の正しい署名を作れません。この仕組みを**HMAC**と呼びます。
+
+署名付きのCookieは、次のように改ざんを見破ります。
+
+```mermaid
+flowchart TD
+  S["サーバー<br>make_cookie(yamada)"] -->|"yamada.署名"| B["ブラウザ"]
+  B -->|"そのまま返す"| OK["read_cookie<br>sign(yamada) と署名が一致<br>→ yamada"]
+  B -->|"admin.署名 に書き換え"| NG["read_cookie<br>sign(admin) と署名が違う<br>→ None"]
+  K["サーバーだけが知っている鍵"] -.-> S
+  K -.-> OK
+  K -.-> NG
+```
 
 **作るファイル：** `11-sec/02-crypto/signed_cookie.py`（作業フォルダ`1-workspace`の中）
 
@@ -308,6 +336,17 @@ admin に書き換える → None
 暗号の強さは、「鍵が何通りあるか」で大きく変わります。とても古い**シーザー暗号**は、アルファベットを決まった数（鍵）の分ずらすだけです。鍵は26通りしかないので、すべて試せば（**総当たり攻撃**）すぐに破れます。
 
 自分で暗号を作り、自分で破ってみます。
+
+`brute_force`は、鍵を0から順に試して、ヒントの単語が出てきたところで止まります。
+
+```mermaid
+flowchart TD
+  C["暗号文<br>tlla tl ha aol …"] --> K0["鍵 0 で戻す<br>tlla tl …"]
+  K0 -->|"station がない"| K1["鍵 1 で戻す<br>skkz sk …"]
+  K1 -->|"station がない"| K["…"]
+  K --> K7["鍵 7 で戻す<br>meet me at the station …"]
+  K7 -->|"station がある"| F["(7, 元の文) を返す"]
+```
 
 **作るファイル：** `11-sec/02-crypto/caesar.py`（作業フォルダ`1-workspace`の中）
 

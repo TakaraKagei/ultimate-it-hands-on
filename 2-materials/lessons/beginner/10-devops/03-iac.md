@@ -103,6 +103,27 @@ Terraformの中でしていることを、小さく再現します。IaCのツ�
 
 まず、2つのJSONファイルをVS Codeで開き、違いを自分の目で探してから始めましょう。
 
+最初から置いてある2つのファイルを比べると、計画は次のようになります。
+
+```mermaid
+flowchart LR
+  subgraph D["あるべき姿 desired.json"]
+    D1["database"]
+    D2["photos"]
+    D3["web-server（2台）"]
+  end
+  subgraph C["今の状態 current.json"]
+    C1["database"]
+    C2["old-batch"]
+    C3["web-server（1台）"]
+  end
+  D1 ---|"同じ：何もしない"| C1
+  D3 ---|"台数が違う"| C3
+  D2 -->|"＋ 作る"| N["計画"]
+  C2 -->|"－ 消す"| N
+  D3 -->|"～ 変える"| N
+```
+
 **作るファイル：** `10-devops/03-iac/mini_iac.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

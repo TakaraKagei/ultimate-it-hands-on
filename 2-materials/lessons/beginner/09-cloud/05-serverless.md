@@ -128,6 +128,21 @@ CLOUD-004で選んだクラウドを、そのまま使います。
 | ないパス | 404 |
 | GET以外のメソッド | 405（そのメソッドは使えない） |
 
+`handle`は、次の順番で調べて、返すものを決めます。
+
+```mermaid
+flowchart TD
+  H["handle(method, path, params)"] --> M{"method は GET？"}
+  M -->|"いいえ"| E405["405"]
+  M -->|"はい"| P{"path は？"}
+  P -->|"/"| R1["200<br>あいさつと、パスの一覧"]
+  P -->|"/add"| N{"a と b は数？"}
+  N -->|"はい"| R2["200<br>a、b、合計"]
+  N -->|"いいえ"| E400["400"]
+  P -->|"/echo"| R3["200<br>文字と文字数"]
+  P -->|"それ以外"| E404["404"]
+```
+
 **作るファイル：** `09-cloud/05-serverless/api_core.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -246,6 +261,14 @@ python 09-cloud/05-serverless/api_core.py
 ```
 
 クエリがないリクエストでは、`queryStringParameters`がイベントに入っていません。返す辞書の`statusCode`・`headers`・`body`が、そのままHTTPのレスポンスになります。
+
+`lambda_handler`は、イベントから3つを取り出して`handle`に渡し、結果をHTTPのレスポンスの形に戻します。
+
+```mermaid
+flowchart TD
+  EV["イベント（辞書）<br>requestContext.http.method<br>rawPath<br>queryStringParameters"] -->|"取り出す"| H["handle(method, path, params)"]
+  H -->|"(200, 辞書)"| RS["返す辞書<br>statusCode・headers・body"]
+```
 
 **作るファイル：** `09-cloud/05-serverless/lambda_function.py`（作業フォルダ`1-workspace`の中）
 

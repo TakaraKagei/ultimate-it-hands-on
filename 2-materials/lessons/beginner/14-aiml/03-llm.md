@@ -88,6 +88,31 @@ flowchart LR
 
 ## 自分で書いてみよう　`B01-AIML-003-H1`
 
+`count_next("あいあう")`は、となり合う2文字を1組ずつ数えます。
+
+```mermaid
+flowchart LR
+  T["あいあう"] --> P1["あ → い"]
+  T --> P2["い → あ"]
+  T --> P3["あ → う"]
+  P1 --> C["counts<br>あ の次：い 1回、う 1回<br>い の次：あ 1回"]
+  P2 --> C
+  P3 --> C
+```
+
+`generate`は、「いちばん来やすい次の文字」を足すことを、くり返します。
+
+```mermaid
+flowchart TD
+  S["text ＝ start の1文字"] --> M["most_likely_next<br>最後の1文字の次に<br>いちばん多く来た文字"]
+  M --> Q{"None？"}
+  Q -->|"はい"| E["そこで止めて返す"]
+  Q -->|"いいえ"| A["text の後ろに足す"]
+  A --> R{"length 回<br>くり返した？"}
+  R -->|"いいえ"| M
+  R -->|"はい"| E
+```
+
 **作るファイル：** `14-aiml/03-llm/next_char.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

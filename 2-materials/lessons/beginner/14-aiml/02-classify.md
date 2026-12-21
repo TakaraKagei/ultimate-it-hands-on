@@ -92,6 +92,18 @@ for flower, label in zip(new_flowers, model.predict(new_flowers)):
 
 ## 自分で書いてみよう　`B01-AIML-002-H1`
 
+作る4つの関数は、次の順番でつながります。
+
+```mermaid
+flowchart TD
+  D["花のデータ"] -->|"split"| TR["学習用 70%"]
+  D -->|"split"| TE["テスト用 30%"]
+  TR -->|"train"| M["決定木のモデル"]
+  M -->|"evaluate"| S["正解率"]
+  TE --> S
+  TR -.->|"compare_depths<br>深さ 1〜4 でくり返す"| M
+```
+
 **作るファイル：** `14-aiml/02-classify/classify.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

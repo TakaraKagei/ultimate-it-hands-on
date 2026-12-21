@@ -129,6 +129,18 @@ AIが作った文章・画像・コードを使うときは、次のことに気
 
 新しいパッケージは`License-Expression`という項目に、古いパッケージは`Classifier`という項目に、ライセンスを書いています。
 
+作るプログラムは、次の流れでライセンスを調べます。
+
+```mermaid
+flowchart TD
+  R["requirements.txt<br>pytest==9.2.0 …"] -->|"read_requirements"| N["パッケージ名のリスト<br>pytest, zensical, …"]
+  N -->|"license_of(名前)"| M{"License-Expression<br>がある？"}
+  M -->|"はい"| A["その値<br>例：MIT"]
+  M -->|"いいえ"| C{"Classifier に<br>License :: がある？"}
+  C -->|"はい"| D["最後の :: の後ろ<br>例：MIT License"]
+  C -->|"いいえ"| X["License の項目<br>それもなければ 不明"]
+```
+
 **作るファイル：** `11-sec/04-law/licenses.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

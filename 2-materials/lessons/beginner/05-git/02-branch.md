@@ -197,6 +197,17 @@ git log --oneline --graph
 
 ブランチは、どこに保存されているのでしょうか。正体は、`.git/refs/heads/`の中にある小さなファイルで、中身はコミットのハッシュ1行だけです。`git`コマンドを使わずに、`.git`の中を直接読んで、`git log`のようなものを作ります。
 
+`.git`の中では、ファイルが次のようにつながっています。作る関数は、この矢印を1つずつたどります。
+
+```mermaid
+flowchart TD
+  H[".git/HEAD<br>ref: refs/heads/main"] -->|"current_branch"| B[".git/refs/heads/main<br>d3fdea3…"]
+  B -->|"branch_commit"| C1["コミット d3fdea3<br>バナナを追加"]
+  C1 -->|"read_commit の parent"| C2["コミット bf89a79<br>みかんを追加"]
+  C2 -->|"parent"| C3["コミット b55731d<br>買い物メモを作る"]
+  C3 -->|"parent なし"| E["log はここで終わる"]
+```
+
 **作るファイル：** `05-git/02-branch/git_peek.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

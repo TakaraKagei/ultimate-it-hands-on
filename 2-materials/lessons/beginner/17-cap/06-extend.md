@@ -36,6 +36,16 @@ sources:
 
 CAP-001の`B01-CAP-001-Q2`で考えた設計をもとに作ります。
 
+削除の機能は、3つの層とデータベースのすべてに手を入れます。手順の3〜5は、下の層から順に作る流れです。
+
+```mermaid
+flowchart TD
+  B["app.js<br>手順5：削除のボタン"] -->|"DELETE /api/notes/id"| S["server.py<br>手順4：do_DELETE"]
+  S -->|"削除の関数を呼ぶ"| D["notes_db.py<br>手順3：削除の関数"]
+  D -->|"DELETE … WHERE id = ?"| DB[("notes.db")]
+  S -->|"成功、またはなければ 404"| B
+```
+
 1. 新しいブランチを作る（`git switch -c cap-delete`）
 2. 設計を`progress/notes.md`に書く（APIのメソッド・パス・返すステータスコード、データベースの関数）
 3. `notes_db.py`に削除の関数を足し、Pythonから呼んで確かめる

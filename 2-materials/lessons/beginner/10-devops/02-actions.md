@@ -172,7 +172,7 @@ jobs:
 
 - TODO 1：`push`と`pull_request`のときに動く
 - TODO 2：`ubuntu-latest`の上で動かす
-- TODO 3：`python -m pytest 10-devops/02-actions/app`を実行する
+- TODO 3：`python -m pytest 1-workspace/10-devops/02-actions/app`を実行する（リポジトリのフォルダから見たパス）
 
 ```bash
 python check.py B01-DEVOPS-002-H1
@@ -190,6 +190,18 @@ python check.py B01-DEVOPS-002-H1
 ```
 
 ### STEP 2：自分のForkで動かす
+
+```mermaid
+sequenceDiagram
+  participant Y as あなた
+  participant G as GitHub（自分のFork）
+  participant R as 実行環境（ubuntu-latest）
+  Y->>G: git push
+  G->>R: on の push で、ワークフローを起動
+  R->>R: checkout → setup-python → pip install → pytest
+  R-->>G: 合格か失敗か
+  G-->>Y: Actions タブに結果が出る
+```
 
 ワークフローのファイルをPushするには、GitHub CLIに`workflow`の権限を追加する必要があります（最初の1回だけ）。
 

@@ -210,6 +210,27 @@ Forkでは、Issueが最初は無効になっています。
 
 GitHubの画面でできることの多くは、プログラム用の窓口（**API**）からもできます。CIのツールやbotも、APIを使ってGitHubを操作しています。`gh api`でAPIを呼び、返ってきたJSONを自分のコードで読み解きます。
 
+作るプログラムと、GitHubのAPIの関係は次のとおりです。
+
+```mermaid
+flowchart LR
+  P["gh_api.py"] -->|"call_api<br>gh api repos/…"| G["GitHub の API"]
+  G -->|"JSON"| P
+  P --> S["summarize_repo<br>名前・既定のブランチ・Fork の元"]
+  P --> C["count_pulls<br>open・merged・closed の数"]
+```
+
+`count_pulls`は、プルリクエストを1つずつ、次のように仕分けます。
+
+```mermaid
+flowchart TD
+  P["プルリクエスト1つ"] --> Q{"state は open？"}
+  Q -->|"はい"| O["open を1増やす"]
+  Q -->|"いいえ"| M{"merged_at に<br>日時が入っている？"}
+  M -->|"はい"| G["merged を1増やす"]
+  M -->|"いいえ"| X["closed を1増やす"]
+```
+
 **作るファイル：** `05-git/03-pull-request/gh_api.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。

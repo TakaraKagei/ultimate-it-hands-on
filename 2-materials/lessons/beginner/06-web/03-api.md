@@ -133,6 +133,16 @@ class Handler(BaseHTTPRequestHandler):
 
 ### STEP 1：サーバーを起動する
 
+`do_GET`は、届いたパスを見て、返すものを選びます。
+
+```mermaid
+flowchart TD
+  R["GET リクエスト<br>self.path を見る"] --> A{"どのパス？"}
+  A -->|"/api/hello"| H["200<br>message: こんにちは"]
+  A -->|"/api/items"| I["200<br>ITEMS（果物の一覧）"]
+  A -->|"それ以外"| N["404<br>error: 見つかりません"]
+```
+
 **作るファイル：** `06-web/03-api/server.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -293,6 +303,21 @@ Linux・WSL2では`[Errno 98]`と表示されます。
 ## ルーターを自分で作ろう　`B01-WEB-003-H2`
 
 H1では、`do_GET`の中で`if self.path == …`と書いて、パスごとに処理を分けました。パスが増えると、この`if`はどんどん長くなります。FlaskやFastAPIのようなWebフレームワークは、「メソッドとパスの形」と「呼ぶ関数」の対応表（**ルーター**）で、この問題を解決しています。その中身を自分で作ります。
+
+`dispatch("GET", "/notes/2")`は、対応表`routes`を上から順に見ていきます。
+
+```mermaid
+flowchart TD
+  D["dispatch(GET, /notes/2)"] --> N{"routes に<br>次の行がある？"}
+  N -->|"はい"| M{"match(パスの形, パス)"}
+  M -->|"None：合わない"| N
+  M -->|"note_id: 2"| K{"メソッドも同じ？"}
+  K -->|"はい"| F["get_note(note_id=2) を呼ぶ<br>(200, 宿題をする)"]
+  K -->|"いいえ：パスだけ合った"| N
+  N -->|"いいえ：全部見た"| E{"パスが合った行は<br>あった？"}
+  E -->|"はい"| X["(405, Method Not Allowed)"]
+  E -->|"いいえ"| Y["(404, Not Found)"]
+```
 
 **作るファイル：** `06-web/03-api/router.py`（作業フォルダ`1-workspace`の中）
 
