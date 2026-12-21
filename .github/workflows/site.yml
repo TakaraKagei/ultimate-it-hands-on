@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -r requirements-ml.txt
       - name: 教材の構造チェック（ID・front matter・答え合わせファイル）
         run: python tools/check_content.py
       - name: 演習のチェック（模範解答が合格し、雛形が不合格になるか）

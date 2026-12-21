@@ -57,5 +57,8 @@ lessons:
   B01-OPS-003: docs/beginner/12-ops/03-review.md
   B01-DATA-001: docs/beginner/13-data/01-pipeline.md
   B01-DATA-002: docs/beginner/13-data/02-csv.md
+  B01-AIML-001: docs/beginner/14-aiml/01-ml.md
+  B01-AIML-002: docs/beginner/14-aiml/02-classify.md
+  B01-AIML-003: docs/beginner/14-aiml/03-llm.md
 
 renamed: {}

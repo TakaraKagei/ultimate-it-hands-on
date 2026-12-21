@@ -1,0 +1,141 @@
+---
+id: B01-AIML-002
+title: 分類のモデルを作ろう
+level: 初級
+area: AI・機械学習
+required: true
+time_min: 35
+cost: 無料
+env: [macOS, Linux, WSL2]
+checked: 2026-12-21
+versions:
+  python: "3.14"
+  scikit-learn: "1.10"
+sources:
+  - title: "scikit-learn：train_test_split"
+    url: "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+  - title: "UCI Machine Learning Repository：Iris"
+    url: "https://archive.ics.uci.edu/dataset/53/iris"
+---
+
+# 分類のモデルを作ろう
+
+## このページでできるようになること
+
+- scikit-learnで、データを学習用とテスト用に分けられる
+- 分類のモデルを学習させ、テスト用のデータで評価できる
+- できたモデルで、新しいデータを推論できる
+
+## まずイメージをつかもう
+
+アヤメという花には、見た目のよく似た3つの品種があります。花の4つの長さ（がく・花びらの長さと幅）を測ったデータ150件から、品種を見分けるモデルを作ります。機械学習の練習で、昔からよく使われるデータセットです。
+
+```mermaid
+flowchart LR
+  I["花の測定値<br>[5.0, 3.5, 1.4, 0.2]"] --> M["モデル<br>決定木"] --> O["品種<br>setosa"]
+```
+
+**決定木**は、「花びらの幅は0.75cm以下？→はい→setosa」のように、質問を重ねて答えを決めるモデルです（この演習で実際にできるモデルの、最初の質問です）。
+
+## 準備：scikit-learnを入れる
+
+機械学習のライブラリscikit-learnを、仮想環境に入れます（数百MBのダウンロードがあります）。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+pip install -r requirements-ml.txt
+```
+
+**確認：** `python -c "import sklearn; print(sklearn.__version__)"`で`1.10.0`と表示されれば成功です。
+
+## 仕組みを知ろう
+
+| 関数・メソッド | 意味 |
+|---|---|
+| `train_test_split(データ, 正解, test_size=0.3)` | データを学習用とテスト用に分ける（30%をテスト用に） |
+| `model.fit(X_train, y_train)` | 学習する |
+| `model.predict(X)` | 推論する |
+| `accuracy_score(正解, 予測)` | 正解率を計算する |
+
+`X`は特徴量（入力）、`y`は正解（ラベル）を表す名前として、よく使われます。`random_state=0`は、ランダムな分け方を毎回同じにするための指定です（結果を再現できるように）。
+
+## コードを読もう
+
+`exercises/beginner/aiml/002/starter/classify.py`の最後の部分です。
+
+```python
+iris = load_iris()
+X_train, X_test, y_train, y_test = split(iris.data, iris.target)
+model = train(X_train, y_train)
+print(f"テスト用データでの正解率: {evaluate(model, X_test, y_test):.3f}")
+
+new_flowers = [[5.0, 3.5, 1.4, 0.2], [6.5, 3.0, 5.5, 2.0]]
+for flower, label in zip(new_flowers, model.predict(new_flowers)):
+    print(flower, "→", iris.target_names[label])
+```
+
+!!! question "読んで説明しよう　`B01-AIML-002-Q1`"
+
+    - この部分の中で、「学習」「評価」「推論」にあたる行はどれでしょうか。
+    - `evaluate`に`X_test`ではなく`X_train`を渡したら、正解率はどうなると思いますか。
+
+## 自分で書いてみよう　`B01-AIML-002-H1`
+
+`classify.py`の`____`を書き換えます。
+
+- TODO 1：`train_test_split`で、学習用70%・テスト用30%に分ける
+- TODO 2：`model.fit`で学習させる
+- TODO 3：`model.predict`で推論し、`accuracy_score`で正解率を返す
+
+```bash
+python exercises/beginner/aiml/002/check.py
+```
+
+## 結果を確認しよう
+
+```text
+✅ 1 学習用とテスト用に分ける
+✅ 2 学習する
+✅ 3 テスト用データで評価する
+
+合格：3/3。Claudeと答え合わせをしてみよう。
+```
+
+合格したら、実行してみます。
+
+```bash
+python exercises/beginner/aiml/002/starter/classify.py
+```
+
+```text
+学習用: 105 件、テスト用: 45 件
+テスト用データでの正解率: 0.978
+[5.0, 3.5, 1.4, 0.2] → setosa
+[6.5, 3.0, 5.5, 2.0] → virginica
+```
+
+!!! question "考えてみよう　`B01-AIML-002-Q2`"
+
+    テスト用データでの正解率は0.978（97.8%）でした。
+
+    1. 45件のうち、何件くらい間違えたことになるでしょうか。
+    2. このモデルを、「病気かどうかを判定する」ような大事な場面で使うとしたら、正解率97.8%だけを見て使ってよいでしょうか。ほかに何を確かめるべきでしょうか。
+
+## Claudeと答え合わせしよう
+
+```text
+B01-AIML-002-Q2
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - 学習用とテスト用にデータを分け、テスト用で評価する
+    - `fit`で学習、`predict`で推論、`accuracy_score`で評価
+    - 正解率が高くても、間違えたときの影響と、データの偏りを確かめる
+
+!!! next "次のレベル"
+
+    中級では、ほかのモデル（ロジスティック回帰など）との比べ方や、交差検証、ハイパーパラメータの調整を学びます。

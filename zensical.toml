@@ -110,6 +110,12 @@ nav = [
       "beginner/13-data/01-pipeline.md",
       "beginner/13-data/02-csv.md",
     ] },
+    { "14 AI・機械学習" = [
+      "beginner/14-aiml/index.md",
+      "beginner/14-aiml/01-ml.md",
+      "beginner/14-aiml/02-classify.md",
+      "beginner/14-aiml/03-llm.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

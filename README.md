@@ -4,7 +4,7 @@ IT全般を初級からSpecialistまで段階的に学べる、オープンな�
 
 - **読む・考える・手を動かす**をくり返して学びます。
 - 答え合わせは、Claude Code との対話で行います（Claudeの有料プランが必要です）。
-- 教材サイト：<https://takarakagei.github.io/ultimate-it-hands-on/>（公開準備中）
+- 教材サイト：<https://takarakagei.github.io/ultimate-it-hands-on/>
 
 ## はじめ方
 
@@ -20,6 +20,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 zensical serve          # http://localhost:8000 を開く
+
+# （14章 AI・機械学習の演習を行うときだけ）追加のパッケージを入れる
+pip install -r requirements-ml.txt
 ```
 
 ## フォルダ構成
