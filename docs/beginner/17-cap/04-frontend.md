@@ -1,0 +1,136 @@
+---
+id: B01-CAP-004
+title: 画面を作ろう
+level: 初級
+area: 総合プロジェクト
+required: true
+time_min: 35
+cost: 無料
+env: [macOS, Linux, WSL2]
+checked: 2026-12-21
+sources:
+  - title: "MDN：フェッチ API の使用"
+    url: "https://developer.mozilla.org/ja/docs/Web/API/Fetch_API/Using_Fetch"
+---
+
+# 画面を作ろう
+
+## このページでできるようになること
+
+- JavaScriptの`fetch`で、APIからデータを取り出して画面に表示できる
+- フォームの入力を、JSONにしてAPIに送れる
+- アプリ全体（画面・API・データベース）を動かして確かめられる
+
+## まずイメージをつかもう
+
+```mermaid
+sequenceDiagram
+  participant U as あなた
+  participant B as ブラウザ（app.js）
+  participant S as server.py
+  B->>S: ページを開いたら GET /api/notes
+  S-->>B: 一覧と合計
+  B->>B: 画面に表示
+  U->>B: フォームに入力して「記録する」
+  B->>S: POST /api/notes（JSON）
+  S-->>B: 201 または 400
+  B->>S: もう一度 GET /api/notes
+  B->>B: 表示を更新
+```
+
+## 仕組みを知ろう
+
+| 書き方 | 意味 |
+|---|---|
+| `await fetch("/api/notes")` | GETでAPIを呼び、返事（response）を待つ |
+| `await response.json()` | 返事の本文をJSONとして読み、JavaScriptのデータにする |
+| `fetch(url, { method: "POST", headers: {...}, body: ... })` | POSTで送る |
+| `JSON.stringify(note)` | JavaScriptのデータを、JSONの文字列にする |
+| `response.ok` | ステータスコードが200番台なら`true` |
+
+`async`と`await`は、「返事が来るまで待ってから、次に進む」という書き方です。
+
+!!! warning "表示には textContent を使う"
+
+    メモの文字を`innerHTML`で画面に入れると、メモに`<script>`などのタグが書かれていたとき、それが動いてしまいます（XSS、11章）。`app.js`では`textContent`を使っています。
+
+## コードを読もう
+
+`exercises/beginner/cap/app/static/app.js`の、`loadNotes`の後半（`for`の部分）と、フォームの`submit`の後半（`response.ok`の部分）を読みます。
+
+!!! question "読んで説明しよう　`B01-CAP-004-Q1`"
+
+    1. `event.preventDefault()`がないと、「記録する」を押したときに何が起きるでしょうか（ヒント：フォームの送信の、もともとの動き）。
+    2. 記録に成功したとき、`loadNotes()`をもう一度呼んでいるのはなぜでしょうか。
+
+## 自分で書いてみよう　`B01-CAP-004-H1`
+
+`app.js`の2つの`____`を書き換えます。
+
+- TODO 8：`fetch`で一覧を取り出し、`response.json()`で`data`にする
+- TODO 9：`fetch`で`POST`する
+
+```bash
+python exercises/beginner/cap/004/check.py
+```
+
+```text
+✅ 1 画面のファイルが配られる
+✅ 2 一覧を取り出す
+✅ 3 メモを送る
+
+合格：3/3。Claudeと答え合わせをしてみよう。
+```
+
+## 動かしてみよう
+
+`check.py`は、書き方を確かめるだけです。動きは、ブラウザで自分の目で確かめます。
+
+```bash
+python exercises/beginner/cap/app/server.py
+```
+
+ブラウザで <http://127.0.0.1:8005> を開き、次のことを確かめます。
+
+1. メモを記録すると、一覧のいちばん上に出て、合計が増える
+2. 学んだことを空白だけにして記録すると、赤い文字でエラーが出る
+3. ページを再読み込みしても、記録したメモが残っている（データベースに保存されている）
+
+うまく動かないときは、ブラウザの開発者ツール（06章）の「コンソール」と「ネットワーク」を見ます。
+
+確かめたら、サーバーを`Ctrl + C`で止めて、コミットします。
+
+```bash
+git add exercises/beginner/cap/app/static/app.js
+git commit -m "Connect notes page to API"
+```
+
+!!! question "考えてみよう　`B01-CAP-004-Q2`"
+
+    ブラウザで確かめた3つのうち、3番目（再読み込みしても残っている）は、アプリのどの層のおかげでしょうか。もし`server.py`がデータベースを使わず、Pythonのリストにメモを入れていたら、どうなるでしょうか。
+
+## Claudeと答え合わせしよう
+
+```text
+B01-CAP-004-Q2
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - 画面は`fetch`でAPIを呼び、JSONでやり取りする
+    - 利用者が入力した文字は`textContent`で表示する
+    - 自動のチェックに加えて、実際にブラウザで動かして確かめる
+
+## よくあるつまずき
+
+| 症状 | 原因と対処 |
+|---|---|
+| 一覧が表示されない | 開発者ツールのコンソールのエラーを読みます。`fetch`のパスや、`await`の書き忘れを確認します |
+| 記録しても何も起きない | ネットワークのタブで、POSTのステータスコードを見ます。400なら、返ってきたエラーの文を読みます |
+| ページが真っ白 | サーバーが起動しているか、URLのポート番号（8005）を確認します |
+
+!!! next "次のレベル"
+
+    中級では、ReactなどのUIライブラリや、TypeScriptを使った画面づくりを学びます。

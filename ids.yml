@@ -67,5 +67,11 @@ lessons:
   B01-AIDEV-005: docs/beginner/15-aidev/05-review.md
   B01-MAP-001: docs/beginner/16-map/01-landscape.md
   B01-MAP-002: docs/beginner/16-map/02-jobs.md
+  B01-CAP-001: docs/beginner/17-cap/01-design.md
+  B01-CAP-002: docs/beginner/17-cap/02-database.md
+  B01-CAP-003: docs/beginner/17-cap/03-api.md
+  B01-CAP-004: docs/beginner/17-cap/04-frontend.md
+  B01-CAP-005: docs/beginner/17-cap/05-release.md
+  B01-CAP-006: docs/beginner/17-cap/06-extend.md
 
 renamed: {}

@@ -38,3 +38,5 @@ exercises/beginner/db/data/*.db
 *.tfstate.backup
 exercises/beginner/devops/003/practice/hello.txt
 exercises/beginner/data/002/starter/summary.csv
+exercises/beginner/cap/app/data/
+answers/beginner/cap/app/data/

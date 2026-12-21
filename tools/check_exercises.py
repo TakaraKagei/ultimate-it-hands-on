@@ -33,6 +33,12 @@ def run_check(exercise_dir: Path, target: Path) -> subprocess.CompletedProcess:
     )
 
 
+def starter_of(exercise_dir: Path) -> Path:
+    """学習者が書き換える場所。exercise.yml の starter（リポジトリからのパス）、なければ starter/。"""
+    meta = yaml.safe_load((exercise_dir / "exercise.yml").read_text(encoding="utf-8"))
+    return ROOT / meta["starter"] if meta.get("starter") else exercise_dir / "starter"
+
+
 def all_exercises() -> list[Path]:
     return sorted(p.parent for p in (ROOT / "exercises").rglob("exercise.yml"))
 
@@ -46,7 +52,7 @@ def changed_exercises(base: str) -> list[Path]:
     for name in out:
         path = (ROOT / name).resolve()
         for exercise in all_exercises():
-            if exercise in path.parents:
+            if exercise in path.parents or starter_of(exercise) in path.parents:
                 dirs.add(exercise)
     return sorted(dirs)
 
@@ -58,7 +64,7 @@ def author_mode() -> int:
         rel = ex.relative_to(ROOT)
         solution = ROOT / meta["solution"]
         ok_solution = run_check(ex, solution).returncode == 0
-        ok_starter_fails = run_check(ex, ex / "starter").returncode != 0
+        ok_starter_fails = run_check(ex, starter_of(ex)).returncode != 0
         if ok_solution and ok_starter_fails:
             print(f"✅ {meta['id']}（{rel}）")
         else:
@@ -66,7 +72,7 @@ def author_mode() -> int:
             if not ok_solution:
                 print(f"❌ {meta['id']}: 模範解答 {meta['solution']} が check.py に合格しません")
             if not ok_starter_fails:
-                print(f"❌ {meta['id']}: 雛形 starter/ が最初から check.py に合格してしまいます")
+                print(f"❌ {meta['id']}: 雛形 {starter_of(ex).relative_to(ROOT)} が最初から check.py に合格してしまいます")
     return 1 if failures else 0
 
 
@@ -77,7 +83,7 @@ def learner_mode(base: str) -> int:
         return 0
     failures = 0
     for ex in targets:
-        result = run_check(ex, ex / "starter")
+        result = run_check(ex, starter_of(ex))
         print(f"===== {ex.relative_to(ROOT)} =====")
         print(result.stdout)
         failures += result.returncode != 0

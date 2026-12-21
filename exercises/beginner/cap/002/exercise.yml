@@ -1,0 +1,6 @@
+# 演習の情報（tools/check_exercises.py が使う）
+id: B01-CAP-002-H1
+lesson: B01-CAP-002
+# 学習者が書き換えるのは、3つの演習で共通の app/ フォルダ
+starter: exercises/beginner/cap/app
+solution: answers/beginner/cap/app

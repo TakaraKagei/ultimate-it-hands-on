@@ -129,6 +129,15 @@ nav = [
       "beginner/16-map/01-landscape.md",
       "beginner/16-map/02-jobs.md",
     ] },
+    { "17 総合プロジェクト" = [
+      "beginner/17-cap/index.md",
+      "beginner/17-cap/01-design.md",
+      "beginner/17-cap/02-database.md",
+      "beginner/17-cap/03-api.md",
+      "beginner/17-cap/04-frontend.md",
+      "beginner/17-cap/05-release.md",
+      "beginner/17-cap/06-extend.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
