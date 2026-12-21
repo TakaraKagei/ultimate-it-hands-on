@@ -4,7 +4,7 @@ title: APIとJSON
 level: 初級
 area: Web・アプリケーション
 required: true
-time_min: 45
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -210,6 +210,34 @@ Linux・WSL2では`[Errno 98]`と表示されます。
         ```
 
     3. このエラーを解決する方法を、2つ考えてください。
+
+## ルーターを自分で作ろう　`B01-WEB-003-H2`
+
+H1では、`do_GET`の中で`if self.path == …`と書いて、パスごとに処理を分けました。パスが増えると、この`if`はどんどん長くなります。FlaskやFastAPIのようなWebフレームワークは、「メソッドとパスの形」と「呼ぶ関数」の対応表（**ルーター**）で、この問題を解決しています。その中身を自分で作ります。
+
+`exercises/beginner/web/003-h2/starter/router.py`の`____`を書き換えます。
+
+- TODO 1：`match`　`/notes/{id}`のような形と、実際のパスを1区切りずつ比べる
+- TODO 2：`dispatch`　メソッドも合えば、関数を呼ぶ
+- TODO 3：`dispatch`　パスは合うがメソッドが違えば405、どれにも合わなければ404
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/web/003-h2/check.py
+python exercises/beginner/web/003-h2/starter/router.py
+```
+
+```text
+GET    /notes     → (200, {'1': '牛乳を買う', '2': '宿題をする'})
+GET    /notes/2   → (200, '宿題をする')
+DELETE /notes/2   → (405, 'Method Not Allowed')
+GET    /users     → (404, 'Not Found')
+```
+
+ファイルの下のほうにある`@router.route("GET", "/notes/{note_id}")`は、Flaskの`@app.route`と同じ形です。フレームワークの「魔法」に見える部分も、中身は辞書やリストと`for`です。
+
+**確認：** `check.py`で3/3になれば成功です。
 
 ## Claudeと答え合わせしよう
 

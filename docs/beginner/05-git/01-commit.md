@@ -4,7 +4,7 @@ title: Gitで変更を記録しよう
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 35
+time_min: 55
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -170,6 +170,48 @@ eeac995 買い物メモを作る
     コミットメッセージを「更新」や「修正」だけにすると、後で困ることがあります。どんなときに困るでしょうか。
 
     よいコミットメッセージにするには、何を書けばよいでしょうか。
+
+## Gitの中身をのぞこう　`B01-GIT-001-H2`
+
+`git add`をすると、Gitはファイルの中身を**blob（ブロブ）**というデータにして、`.git/objects`に保存します。blobの名前は、中身から計算した**ハッシュ**です。この計算を自分で書き、Gitと同じ答えになるかを確かめます。
+
+`exercises/beginner/git/001/starter/git_objects.py`の`____`を書き換えます。
+
+- TODO 1：`blob_hash`　中身の前に付ける見出し（`blob 中身のバイト数\0`）を作る
+- TODO 2：`read_object`　`.git/objects`のファイルは圧縮されているので、`zlib`で元に戻す
+
+H1で作った`~/git-practice`を調べます。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/git/001/check.py
+python exercises/beginner/git/001/starter/git_objects.py ~/git-practice
+```
+
+```text
+memo.md
+  自分の計算    27d2270c7810790e8de30f841b886d578bed90c2
+  git の計算    27d2270c7810790e8de30f841b886d578bed90c2
+  .git から読む 種類=blob 中身='# 買い物メモ\n- りんご\n- みかん\n'
+```
+
+H1と同じ中身なら、ハッシュも上と同じ`27d2270…`になります。ハッシュは中身だけで決まるので、誰のパソコンで計算しても同じです。1文字でも変えると、まったく違うハッシュになります。`memo.md`に1行足して、もう一度実行してみましょう。
+
+```text
+memo.md
+  自分の計算    1fe9e6c33f564921a0788fa9790571741136dd45
+  git の計算    1fe9e6c33f564921a0788fa9790571741136dd45
+  .git から読む まだ保存されていません（git add すると保存されます）
+```
+
+`git add memo.md`をしてから実行すると、`.git`から読めるようになります。確かめたら、`git restore --staged memo.md`と`git restore memo.md`で元に戻しておきます。
+
+**確認：** `check.py`で3/3になり、自分の計算とGitの計算が同じになれば成功です。
+
+!!! question "考えてみよう　`B01-GIT-001-Q3`"
+
+    中身がまったく同じファイルが、フォルダの中に100個あったとします。Gitは、blobをいくつ保存するでしょうか。ハッシュの仕組みから考えてください。
 
 ## Claudeと答え合わせしよう
 

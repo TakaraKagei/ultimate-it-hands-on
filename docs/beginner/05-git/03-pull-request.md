@@ -4,7 +4,7 @@ title: GitHubとプルリクエスト
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 45
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2, ブラウザ]
 checked: 2026-12-21
@@ -196,6 +196,41 @@ Forkでは、Issueが最初は無効になっています。
 1. あなたのForkの「Settings」→「General」→「Features」で、「Issues」にチェックを入れる。
 2. 「Issues」タブ→「New issue」で、「B01-PROG-003 を解く」というIssueを作る。
 3. 次にPROG-003のPRを作るとき、説明に`Closes #1`（`1`はIssueの番号）と書くと、マージしたときにIssueが自動で閉じる。
+
+## GitHubをAPIで操作しよう　`B01-GIT-003-H2`
+
+GitHubの画面でできることの多くは、プログラム用の窓口（**API**）からもできます。CIのツールやbotも、APIを使ってGitHubを操作しています。`gh api`でAPIを呼び、返ってきたJSONを自分のコードで読み解きます。
+
+`exercises/beginner/git/003/starter/gh_api.py`の`____`を書き換えます。
+
+- TODO 1：`summarize_repo`　リポジトリのJSONから、名前・既定のブランチ・Forkかどうかを取り出す
+- TODO 2：`count_pulls`　プルリクエストを「開いている・マージ済み・閉じた」に分けて数える
+
+まず、APIが返すJSONを、そのまま見てみます。`あなたの名前`は、自分のGitHubのユーザー名に置き換えます。
+
+```bash
+gh api repos/あなたの名前/ultimate-it-hands-on | head -20
+```
+
+次に、自分のプログラムで読み解きます。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/git/003/check.py
+python exercises/beginner/git/003/starter/gh_api.py あなたの名前/ultimate-it-hands-on
+```
+
+```text
+リポジトリ：あなたの名前/ultimate-it-hands-on
+既定のブランチ：main
+Fork：True（元：TakaraKagei/ultimate-it-hands-on）
+プルリクエスト：{'open': 0, 'merged': 1, 'closed': 0}
+```
+
+上は表示の例です。H1でプルリクエストをマージしていれば、`merged`が1以上になります。
+
+**確認：** `check.py`で2/2になり、自分のForkの情報が表示されれば成功です。
 
 ## Claudeと答え合わせしよう
 

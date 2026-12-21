@@ -4,7 +4,7 @@ title: データベースとSQLの基本
 level: 初級
 area: データベース
 required: true
-time_min: 30
+time_min: 50
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -158,6 +158,47 @@ SELECT name, price FROM products ORDER BY price DESC;
     2. 値段が100円より安い商品の名前
 
 終わったら、`.quit`と打って終了します。
+
+## SELECTの裏側を自分で書こう　`B01-DB-001-H2`
+
+SQLは「何がほしいか」を書く言葉で、「どうやって探すか」はデータベースが考えます。データベースの中では、`SELECT`が次の順番で処理されています。
+
+1. `FROM`：表の行を用意する
+2. `WHERE`：条件に合う行だけを残す
+3. `ORDER BY`：並べ替える
+4. `SELECT`：必要な列だけを取り出す
+
+書く順番（`SELECT`が最初）と、処理される順番が違うことに注意しましょう。この流れをPythonで書いて、SQLの結果と比べます。
+
+`exercises/beginner/db/001/starter/mini_select.py`の`____`を書き換えます。
+
+- TODO 1：`where`　条件に合う行だけを残す
+- TODO 2：`order_by`　並べ替える
+- TODO 3：`select`　必要な列だけをタプルにする
+- TODO 4：同じ結果になるSQLを書く
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/db/data/setup.py
+python exercises/beginner/db/001/check.py
+python exercises/beginner/db/001/starter/mini_select.py
+```
+
+```text
+① FROM     5行
+② WHERE    2行
+③ ORDER BY ['お茶', '牛乳']
+④ SELECT   [('お茶', 120), ('牛乳', 200)]
+
+SQL の結果 [('お茶', 120), ('牛乳', 200)]
+```
+
+**確認：** `check.py`で4/4になり、Pythonの結果とSQLの結果が同じなら成功です。
+
+!!! question "考えてみよう　`B01-DB-001-Q3`"
+
+    商品が1000万件ある表で、`WHERE`と`ORDER BY`のどちらを先に処理するほうが速いでしょうか。自分の書いた関数を、どの順番で呼ぶかで考えてください。
 
 ## Claudeと答え合わせしよう
 

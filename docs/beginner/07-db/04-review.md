@@ -4,9 +4,9 @@ title: 第2部 確認問題
 level: 初級
 area: データベース
 required: true
-time_min: 20
+time_min: 50
 cost: 無料
-env: [ブラウザ]
+env: [macOS, Linux, WSL2]
 checked: 2026-12-21
 ---
 
@@ -44,6 +44,46 @@ checked: 2026-12-21
 !!! question "`B01-DB-004-Q5`"
 
     「テストが合格した」「レビューで指摘がなかった」「`WHERE`を付けた」。どれも安全のための工夫ですが、それでも問題が起きることはあります。第2部で学んだことの中から、問題を防ぐ・小さくする仕組みを3つ挙げて、それぞれが何を防ぐのか説明してください。
+
+## 第2部をつなげよう：集計APIを作ろう　`B01-DB-004-H1`
+
+第2部で学んだ「プログラム・データベース・Web API」を1本につなげます。データベースを`JOIN`と`GROUP BY`で集計し、結果をJSONで返すAPIを作ります。多くのWebサービスの裏側は、この形でできています。
+
+`exercises/beginner/db/004/starter/stats_api.py`の`____`を書き換えます。
+
+- TODO 1：カテゴリごとの売上（値段×個数の合計）を、大きい順に取り出すSQL
+- TODO 2：1人の客の名前と、注文の合計金額を取り出すSQL
+- TODO 3：その客がいなければ404を返す
+
+`GROUP BY`は「同じ値の行をまとめる」、`SUM`は「まとめた行の合計」です。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/db/data/setup.py
+python exercises/beginner/db/004/check.py
+python exercises/beginner/db/004/starter/stats_api.py
+```
+
+別のターミナルから、APIを呼びます。
+
+```bash
+curl http://127.0.0.1:8010/stats/category
+curl http://127.0.0.1:8010/stats/customer/1
+curl -i http://127.0.0.1:8010/stats/customer/99
+```
+
+```text
+[{"category": "果物", "sales": 2050}, {"category": "飲み物", "sales": 440}]
+{"name": "山田", "total": 650}
+HTTP/1.0 404 Not Found
+…
+{"error": "その客はいません"}
+```
+
+終わったら、1つ目のターミナルで`Ctrl+C`を押して止めます。
+
+**確認：** `check.py`で3/3になり、`curl`で3つの結果が返れば成功です。
 
 ## Claudeと答え合わせしよう
 

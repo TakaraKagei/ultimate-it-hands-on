@@ -4,9 +4,9 @@ title: Webの仕組み
 level: 初級
 area: Web・アプリケーション
 required: true
-time_min: 30
+time_min: 50
 cost: 無料
-env: [ブラウザ]
+env: [macOS, Linux, WSL2]
 checked: 2026-12-21
 sources:
   - title: "MDN：URL とは何か"
@@ -99,6 +99,39 @@ https://example.com:443/beginner/index.html?lang=ja
 !!! question "考えてみよう　`B01-WEB-001-Q2`"
 
     1つのページを表示するのに、なぜたくさんのファイルを受け取っているのでしょうか。「Type」（種類）の列を見て考えてください。
+
+## URLを分解して、小さなWebサーバーを作ろう　`B01-WEB-001-H2`
+
+URLは「どの方法で・どのサーバーの・どの番号の窓口に・何を頼むか」を1行にまとめたものです。URLを自分で分解し、静的なページと動的なページの両方を返す、小さなWebサーバーを作ります。
+
+`exercises/beginner/web/001/starter/mini_web.py`の`____`を書き換えます。
+
+- TODO 1：`parse_url`　ホストとポートに分ける。ポートがなければ、httpは80、httpsは443
+- TODO 2：`parse_query`　`?`の後ろの`name=値&…`を辞書にする
+- TODO 3：`make_response`　`/hello`は、名前を入れたページをその場で作って返す（動的なページ）
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/web/001/check.py
+python exercises/beginner/web/001/starter/mini_web.py
+```
+
+```text
+{'scheme': 'https', 'host': 'example.com', 'port': 443, 'path': '/', 'query': {}}
+{'scheme': 'http', 'host': '127.0.0.1', 'port': 8009, 'path': '/hello', 'query': {'name': '太郎'}}
+
+http://127.0.0.1:8009/index.html で待っています（Ctrl+C で止まります）
+```
+
+ブラウザで次の2つを開き、開発者ツールの「ネットワーク」タブも見てみましょう。
+
+- `http://127.0.0.1:8009/index.html`：`public/index.html`の中身が、そのまま届く（静的なページ）
+- `http://127.0.0.1:8009/hello?name=花子`：URLの名前を変えるたびに、中身が変わる（動的なページ）
+
+ターミナルには、届いたリクエストの記録が表示されます。日本語の名前は`%E8%8A%B1…`のような形に変換されて届きます（URLエンコード）。終わったら`Ctrl+C`で止めます。
+
+**確認：** `check.py`で4/4になり、ブラウザで2つのページを開ければ成功です。
 
 ## Claudeと答え合わせしよう
 

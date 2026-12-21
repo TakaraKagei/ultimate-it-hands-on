@@ -4,7 +4,7 @@ title: ブランチとマージ
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 35
+time_min: 55
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -183,6 +183,40 @@ git log --oneline --graph
 ```
 
 **確認：** `--graph`で、枝分かれして合流した線が表示されれば成功です。
+
+## ブランチの正体を確かめよう　`B01-GIT-002-H2`
+
+ブランチは、どこに保存されているのでしょうか。正体は、`.git/refs/heads/`の中にある小さなファイルで、中身はコミットのハッシュ1行だけです。`git`コマンドを使わずに、`.git`の中を直接読んで、`git log`のようなものを作ります。
+
+`exercises/beginner/git/002/starter/git_peek.py`の`____`を書き換えます。
+
+- TODO 1：`current_branch`　`.git/HEAD`から、今いるブランチの名前を取り出す
+- TODO 2：`branch_commit`　ブランチのファイルから、コミットのハッシュを読む
+- TODO 3：`read_commit`　コミットの`parent`（1つ前のコミット）を取り出す
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/git/002/check.py
+python exercises/beginner/git/002/starter/git_peek.py ~/git-practice
+```
+
+```text
+今いるブランチ：main
+  add-banana → d3fdea3
+  main       → d3fdea3
+
+main の履歴：
+  d3fdea3 バナナを追加
+  bf89a79 みかんを追加
+  b55731d 買い物メモを作る
+```
+
+ハッシュは人によって違います。R1でコンフリクトを解消した人は、マージのコミットも表示されます。マージのコミットには`parent`が2つありますが、このプログラムは1つ目だけをたどります。`git log --oneline`と比べてみましょう。
+
+コミットは「1つ前のコミット」を指していて、それをたどると最初のコミットまで戻れます。ブランチは、その列の先頭を指す「しおり」にすぎません。だから、ブランチを作るのは一瞬で終わります。
+
+**確認：** `check.py`で3/3になり、`git log --oneline`と同じ履歴が表示されれば成功です。
 
 ## Claudeと答え合わせしよう
 
