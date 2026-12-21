@@ -85,6 +85,13 @@ nav = [
       "beginner/09-cloud/02-services.md",
       "beginner/09-cloud/03-try-cloud.md",
     ] },
+    { "10 DevOps・CI/CD・IaC" = [
+      "beginner/10-devops/index.md",
+      "beginner/10-devops/01-cicd.md",
+      "beginner/10-devops/02-actions.md",
+      "beginner/10-devops/03-iac.md",
+      "beginner/10-devops/04-review.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

@@ -1,0 +1,31 @@
+# Pythonのテストを自動で実行するワークフロー
+# 完成したら、.github/workflows/python-tests.yml にコピーして使う
+
+name: python-tests
+
+# TODO 1: push と pull_request のときに動くようにしよう
+# ヒント：
+#   on:
+#     push:
+#     pull_request:
+____
+
+jobs:
+  test:
+    # TODO 2: ubuntu-latest の上で動かそう
+    ____
+    steps:
+      # リポジトリのファイルを取ってくる
+      - uses: actions/checkout@v7
+
+      # Python 3.14 を使えるようにする
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      # 必要なパッケージを入れる
+      - run: pip install -r requirements.txt
+
+      # TODO 3: テストを実行しよう
+      # ヒント：- run: python -m pytest exercises/beginner/devops/002/app
+      ____

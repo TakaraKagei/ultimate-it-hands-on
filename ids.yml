@@ -44,5 +44,9 @@ lessons:
   B01-CLOUD-001: docs/beginner/09-cloud/01-cloud.md
   B01-CLOUD-002: docs/beginner/09-cloud/02-services.md
   B01-CLOUD-003: docs/beginner/09-cloud/03-try-cloud.md
+  B01-DEVOPS-001: docs/beginner/10-devops/01-cicd.md
+  B01-DEVOPS-002: docs/beginner/10-devops/02-actions.md
+  B01-DEVOPS-003: docs/beginner/10-devops/03-iac.md
+  B01-DEVOPS-004: docs/beginner/10-devops/04-review.md
 
 renamed: {}

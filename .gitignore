@@ -30,3 +30,10 @@ Thumbs.db
 
 # 演習で作るデータベース
 exercises/beginner/db/data/*.db
+
+# Terraform の練習で作られるファイル
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+exercises/beginner/devops/003/practice/hello.txt
