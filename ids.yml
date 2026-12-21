@@ -12,5 +12,9 @@ lessons:
   B01-COMP-001: docs/beginner/01-comp/01-parts.md
   B01-COMP-002: docs/beginner/01-comp/02-binary.md
   B01-COMP-003: docs/beginner/01-comp/03-encoding.md
+  B01-OS-001: docs/beginner/02-os/01-os.md
+  B01-OS-002: docs/beginner/02-os/02-files.md
+  B01-OS-003: docs/beginner/02-os/03-permissions.md
+  B01-OS-004: docs/beginner/02-os/04-process.md
 
 renamed: {}

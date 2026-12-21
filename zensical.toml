@@ -28,6 +28,13 @@ nav = [
       "beginner/01-comp/02-binary.md",
       "beginner/01-comp/03-encoding.md",
     ] },
+    { "02 OS・Linux" = [
+      "beginner/02-os/index.md",
+      "beginner/02-os/01-os.md",
+      "beginner/02-os/02-files.md",
+      "beginner/02-os/03-permissions.md",
+      "beginner/02-os/04-process.md",
+    ] },
     { "04 プログラミング・コンピュータサイエンス" = [
       "beginner/04-prog/index.md",
       "beginner/04-prog/01-first-program.md",
