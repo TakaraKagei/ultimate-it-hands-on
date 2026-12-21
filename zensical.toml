@@ -116,6 +116,14 @@ nav = [
       "beginner/14-aiml/02-classify.md",
       "beginner/14-aiml/03-llm.md",
     ] },
+    { "15 AI開発ツール — Claude Code" = [
+      "beginner/15-aidev/index.md",
+      "beginner/15-aidev/01-basics.md",
+      "beginner/15-aidev/02-config.md",
+      "beginner/15-aidev/03-skill-style.md",
+      "beginner/15-aidev/04-own-env.md",
+      "beginner/15-aidev/05-review.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
