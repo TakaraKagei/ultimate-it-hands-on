@@ -11,30 +11,32 @@ argument-hint: "[作業内容（例：NET章を制作）]"
 
 ## 最初に読むもの
 
-1. `spec/DECISIONS.md`（決定事項）
-2. `spec/PROJECT_RULES.md`（制作ルール・色・ID・分量の目安）
-3. `spec/BEGINNER_SPEC.md`（初級編の仕様・リポジトリ構成）
-4. `spec/BEGINNER_CURRICULUM.md`（章・用語★/☆）
-5. `spec/LESSON_TEMPLATE.md`（ページと答え合わせファイルのテンプレート）
-6. 作業に応じて `spec/CLAUDE_CODE_WORKFLOW_PROMPTS.md` の該当手順
+1. `3-documents/DECISIONS.md`（決定事項）
+2. `3-documents/PROJECT_RULES.md`（制作ルール・色・ID・分量の目安）
+3. `3-documents/BEGINNER_SPEC.md`（初級編の仕様・リポジトリ構成）
+4. `3-documents/BEGINNER_CURRICULUM.md`（章・用語★/☆）
+5. `3-documents/LESSON_TEMPLATE.md`（ページと答え合わせファイルのテンプレート）
+6. `3-documents/REVIEW_HANDS_ON.md`（ハンズオン重視の方針と、レッスンごとの演習の一覧）
+7. 作業に応じて `3-documents/CLAUDE_CODE_WORKFLOW_PROMPTS.md` の該当手順
 
 ## 制作の手順
 
 1. 作業の範囲を確認する。一度に複数の章を作らない。
 2. 公式ドキュメントを確認し、確認日・バージョン・出典を front matter に記録する。
-3. テンプレートに沿ってページを書く（コードありは「読む → 実行 → 書く」の順）。
-4. 問題ID（Q/H/R）ごとに `answers/` の答え合わせファイルを書く。
-5. 演習があれば `exercises/.../`（`starter/`・`broken/`・`check.py`・`tests/`・`exercise.yml`）と、模範解答のコードを用意する。複数の演習で1つのフォルダを共有するときは、`exercise.yml` の `starter:` にそのパスを書く（例：CAP章）。
-6. 新しいレッスンを `ids.yml` と `zensical.toml` の `nav` に登録する（`python tools/register_ids.py` と `python tools/build_nav.py`）。
-7. 用語辞典 `docs/glossary/index.md` を作り直す（`python tools/build_glossary.py`。各レッスンの「覚えておく言葉」の表から自動で作るので、直接編集しない）。
-8. コマンドとコードは実際に実行し、出力例は実行結果を使う。実行していないものは「未検証」と書く。
+3. テンプレートに沿ってページ（`2-materials/lessons/`）を書く。**ハンズオンを最優先**にし、ほぼすべてのレッスンで、学習者が自分でコードを書く演習を入れる。
+4. 演習は「穴埋め」にしない。学習者が自分でフォルダとファイルを作り（`mkdir -p`・`touch`のコマンドを毎回示す）、ページに載せた骨組みを自分で打ち込み、`...`の部分を自分で考えて書く。完成したコードや雛形のファイルを`1-workspace`に置かない。`1-workspace`に置くのは、演習で使うデータや、調べる対象のプログラムだけ。
+5. 学習者のファイルの場所は `1-workspace/<章フォルダ>/<レッスンのファイル名>/`。ページの最初の「このレッスンで使うファイル」に、作るファイルと、最初から置いてあるファイルを書く。
+6. 問題ID（Q/H/R）ごとに `2-materials/answers/` の答え合わせファイルを書く。動作確認がある演習は、模範解答のコードを `2-materials/answers/beginner/<分野>/<レッスンID>/` に、テストを `2-materials/checks/<章>/<レッスン>/<H番号>/`（`exercise.yml` と `test_*.py`）に置く。テストは環境変数 `UITHO_TARGET`（学習者のフォルダ）と `UITHO_WORKSPACE`（作業フォルダ）を使う。
+7. 新しいレッスンを `2-materials/ids.yml` と `zensical.toml` の `nav` に登録する（`python 2-materials/tools/register_ids.py` と `python 2-materials/tools/build_nav.py`）。
+8. 用語辞典と学習時間を作り直す（`python 2-materials/tools/build_glossary.py`、`python 2-materials/tools/sync_times.py`。直接編集しない）。
+9. コマンドとコードは実際に実行し、出力例は実行結果を使う。実行していないものは「未検証」と書く。
 
 ## 品質チェック（すべて通してから報告する）
 
 ```bash
 source .venv/bin/activate
-python tools/check_content.py
-python tools/check_exercises.py
+python 2-materials/tools/check_content.py
+python 2-materials/tools/check_exercises.py
 zensical build --strict
 npm run lint        # textlint と markdownlint（初回は npm ci）
 ```

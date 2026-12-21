@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-DATA-002-H2
+lesson: B01-DATA-002
+target: 13-data/02-csv            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/data/B01-DATA-002
+files:                         # 学習者が作るファイル
+  - load_db.py

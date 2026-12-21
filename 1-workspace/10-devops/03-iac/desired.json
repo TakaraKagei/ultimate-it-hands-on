@@ -1,0 +1,5 @@
+{
+  "web-server": {"type": "server", "size": "small", "count": 2},
+  "database": {"type": "database", "size": "large"},
+  "photos": {"type": "storage", "public": false}
+}

@@ -17,15 +17,16 @@
 ```bash
 source .venv/bin/activate
 pip install -r requirements.txt
-python tools/check_content.py
-python tools/check_exercises.py
+python 2-materials/tools/check_content.py
+python 2-materials/tools/check_exercises.py
 zensical build --strict
 npm ci && npm run lint
 ```
 
 ## 書き方のルール
 
-- 設計とルールは [`spec/`](spec/) にあります。特に [`spec/PROJECT_RULES.md`](spec/PROJECT_RULES.md) と [`spec/LESSON_TEMPLATE.md`](spec/LESSON_TEMPLATE.md) を読んでください。
+- 設計とルールは [`3-documents/`](../3-documents/) にあります。特に [`PROJECT_RULES.md`](../3-documents/PROJECT_RULES.md) と [`LESSON_TEMPLATE.md`](../3-documents/LESSON_TEMPLATE.md) を読んでください。
+- 教材本文は `2-materials/lessons/`、答え合わせは `2-materials/answers/`、演習の動作確認は `2-materials/checks/` にあります。学習者の作業フォルダ `1-workspace/` には、演習で使うデータだけを置きます（完成したコードや雛形は置きません）。
 - 文章は中学生でも読みやすく、内容は実務で通用する正確さにします。
 - コマンドやコードは、実際に実行して確かめたものだけを書きます。
 

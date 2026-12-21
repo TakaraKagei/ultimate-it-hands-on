@@ -10,7 +10,7 @@ import csv
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-INPUT = HERE.parent / "data" / "sales.csv"
+INPUT = HERE / "data" / "sales.csv"
 OUTPUT = HERE / "summary.csv"
 
 

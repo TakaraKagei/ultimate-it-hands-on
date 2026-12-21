@@ -4,7 +4,7 @@ title: ITと法律・ルール
 level: 初級
 area: セキュリティ
 required: true
-time_min: 25
+time_min: 40
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -38,7 +38,11 @@ sources:
 
 ## このレッスンで使うファイル
 
-このレッスンでは、作業フォルダ（`1-workspace`）のファイルは使いません。
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `11-sec/04-law/licenses.py` | 自分で作る（`B01-SEC-004-H2`） |
 
 ## まずイメージをつかもう
 
@@ -118,6 +122,87 @@ AIが作った文章・画像・コードを使うときは、次のことに気
 !!! question "考えてみよう　`B01-SEC-004-Q2`"
 
     この教材の文章（CC BY 4.0）の一部を使って、学校の発表資料を作りたいとします。何をすれば、ライセンスを守って使えるでしょうか。
+
+## 使っているOSSのライセンスを一覧にしよう　`B01-SEC-004-H2`
+
+`pip`で入れたパッケージには、名前・バージョン・ライセンスなどの情報（**メタデータ**）が付いています。この教材で使っているパッケージのライセンスを、プログラムで一覧にします。会社では、製品に含まれるOSSのライセンスを、このように一覧にして確かめます。
+
+新しいパッケージは`License-Expression`という項目に、古いパッケージは`Classifier`という項目に、ライセンスを書いています。
+
+**作るファイル：** `11-sec/04-law/licenses.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 11-sec/04-law
+touch 11-sec/04-law/licenses.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="11-sec/04-law/licenses.py"
+"""仮想環境に入っているパッケージの、ライセンスの一覧を作るプログラム。
+
+pip で入れたパッケージには、名前・バージョン・ライセンスなどの「メタデータ」が付いています。
+新しいパッケージは License-Expression に、古いパッケージは License や Classifier に書いています。
+"""
+import importlib.metadata
+from pathlib import Path
+
+
+def license_of(name):
+    """パッケージのライセンス名を返す。分からなければ "不明"。"""
+    meta = importlib.metadata.metadata(name)
+    # TODO 1: meta.get("License-Expression") があればそれを返そう
+    ...
+    # Classifier に "License :: OSI Approved :: MIT License" のように書かれていることもある
+    for classifier in meta.get_all("Classifier") or []:
+        if classifier.startswith("License ::"):
+            # TODO 2: いちばん最後の「 :: 」の後ろ（例：MIT License）を返そう
+            return ...
+    return meta.get("License") or "不明"
+
+
+def read_requirements(path):
+    """requirements.txt から、パッケージ名のリストを返す（# の行と空の行は飛ばす）。"""
+    names = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        # TODO 3: "pytest==9.2.0" から "pytest" だけを取り出して names に足そう（"==" で分ける）
+        ...
+    return names
+
+
+if __name__ == "__main__":
+    print(f"{'パッケージ':<14}{'バージョン':<12}ライセンス")
+    for name in read_requirements("../requirements.txt"):
+        print(f"{name:<14}{importlib.metadata.version(name):<12}{license_of(name)}")
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：`License-Expression`があれば、それを返す
+- TODO 2：`Classifier`の最後の` :: `の後ろを返す
+- TODO 3：`pytest==9.2.0`から`pytest`だけを取り出す
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-SEC-004-H2
+python 11-sec/04-law/licenses.py
+```
+
+```text
+パッケージ         バージョン       ライセンス
+zensical      0.1.7       MIT
+pytest        9.2.0       MIT
+pyyaml        6.0.5       MIT License
+```
+
+**確認：** `check.py`で2/2になり、3つのパッケージのライセンスが表示されれば成功です。`../requirements-ml.txt`に変えて、機械学習のパッケージも調べてみましょう（14章で入れた場合）。
 
 ## Claudeと答え合わせしよう
 

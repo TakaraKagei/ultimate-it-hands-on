@@ -4,7 +4,7 @@ title: IT周辺領域を見渡そう
 level: 初級
 area: IT周辺領域・職種マップ
 required: true
-time_min: 30
+time_min: 45
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -35,7 +35,11 @@ sources:
 
 ## このレッスンで使うファイル
 
-このレッスンでは、作業フォルダ（`1-workspace`）のファイルは使いません。
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `16-map/01-landscape/queue_cache.py` | 自分で作る（`B01-MAP-001-H2`） |
 
 ## まずイメージをつかもう
 
@@ -111,6 +115,116 @@ flowchart LR
 !!! question "考えてみよう　`B01-MAP-001-Q1`"
 
     キャッシュを使うと速くなりますが、困ることもあります。自動販売機の在庫の数をキャッシュに置いていた場合、どんな困ったことが起きるでしょうか。
+
+## キューとキャッシュを作ろう　`B01-MAP-001-H2`
+
+地図に出てきた技術のうち、**キュー**と**キャッシュ**を、小さく作って仕組みを確かめます。どちらも、大きなシステムのあちこちで使われています。
+
+| 技術 | 仕組み | 例 |
+|---|---|---|
+| キュー | 届いた仕事を順番にためておき、処理する側が自分のペースで取り出す。先に入れたものが先に出る | 全国の自販機のデータを、分析サーバーが追いつくペースで処理する |
+| キャッシュ | 一度計算した結果を覚えておき、同じ質問にはすぐ答える。入りきらなければ、いちばん長く使っていないものを捨てる（**LRU**） | 同じ集計を、毎回データベースで計算しない |
+
+**作るファイル：** `16-map/01-landscape/queue_cache.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 16-map/01-landscape
+touch 16-map/01-landscape/queue_cache.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="16-map/01-landscape/queue_cache.py"
+"""地図に出てきた「キュー」と「キャッシュ」を、小さく作って確かめるプログラム。
+
+キュー　　：届いた仕事を順番にためておき、処理する側が自分のペースで取り出す（先に入れたものが先に出る）
+キャッシュ：一度計算した結果を覚えておき、同じ質問にはすぐ答える。入りきらなければ、いちばん長く使っていないものを捨てる（LRU）
+"""
+from collections import OrderedDict, deque
+
+
+class Queue:
+    def __init__(self):
+        self.items = deque()
+
+    def put(self, item):
+        # TODO 1: items の右端（後ろ）に足そう（append）
+        ...
+
+    def get(self):
+        """いちばん先に入れたものを取り出す。空なら None。"""
+        # TODO 2: 空でなければ、左端（前）から取り出して返そう（popleft）
+        return ...
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = OrderedDict()     # 使った順に並ぶ辞書（最後が、いちばん最近使ったもの）
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, key, compute):
+        """key の値を返す。覚えていなければ compute(key) で計算して覚える。"""
+        if key in self.data:
+            self.hits += 1
+            # TODO 3: 使ったので、key をいちばん後ろに動かそう（move_to_end）
+            ...
+            return self.data[key]
+        self.misses += 1
+        value = compute(key)
+        self.data[key] = value
+        if len(self.data) > self.capacity:
+            # TODO 4: いちばん前（いちばん長く使っていないもの）を捨てよう（popitem(last=False)）
+            ...
+        return value
+
+
+def slow_total(store):
+    """データベースで集計する（つもりの）遅い処理。"""
+    return sum(ord(c) for c in store) * 100
+
+
+if __name__ == "__main__":
+    q = Queue()
+    for n in range(1, 6):
+        q.put(f"自販機{n}のデータ")
+    print("処理する順番：", [q.get() for _ in range(5)])
+
+    cache = LRUCache(capacity=2)
+    for store in ["東京", "大阪", "東京", "名古屋", "大阪", "東京"]:
+        cache.get(store, slow_total)
+    print(f"キャッシュ：当たり {cache.hits} 回、外れ {cache.misses} 回、今覚えているもの {list(cache.data)}")
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1・2：後ろに足し、前から取り出す（`deque`の`append`と`popleft`）
+- TODO 3：使ったものを、いちばん後ろ（いちばん最近）に動かす
+- TODO 4：入りきらないときは、いちばん前（いちばん長く使っていないもの）を捨てる
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-MAP-001-H2
+python 16-map/01-landscape/queue_cache.py
+```
+
+```text
+処理する順番： ['自販機1のデータ', '自販機2のデータ', '自販機3のデータ', '自販機4のデータ', '自販機5のデータ']
+キャッシュ：当たり 1 回、外れ 5 回、今覚えているもの ['大阪', '東京']
+```
+
+キャッシュには2つまでしか入らないので、「東京→大阪→東京→名古屋→大阪→東京」の順に聞くと、当たりは1回だけです。容量を3に変えて、当たりが何回になるか確かめてみましょう。
+
+**確認：** `check.py`で3/3になれば成功です。
+
+!!! question "考えてみよう　`B01-MAP-001-Q2`"
+
+    キャッシュで覚えている集計結果は、データベースの売上が増えると、古くなってしまいます。古い結果を返さないようにするには、どんな工夫が考えられるでしょうか。
 
 ## Claudeと答え合わせしよう
 

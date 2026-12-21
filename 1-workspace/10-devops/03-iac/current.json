@@ -1,0 +1,5 @@
+{
+  "web-server": {"type": "server", "size": "small", "count": 1},
+  "database": {"type": "database", "size": "large"},
+  "old-batch": {"type": "server", "size": "small", "count": 1}
+}

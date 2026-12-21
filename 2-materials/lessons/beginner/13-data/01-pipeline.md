@@ -4,7 +4,7 @@ title: データ活用の全体像
 level: 初級
 area: データエンジニアリング
 required: true
-time_min: 25
+time_min: 50
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -30,7 +30,12 @@ sources:
 
 ## このレッスンで使うファイル
 
-このレッスンでは、作業フォルダ（`1-workspace`）のファイルは使いません。
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `13-data/01-pipeline/batch_stream.py` | 自分で作る（`B01-DATA-001-H2`） |
+| `12-ops/02-incident/logs/` | 調べるログ |
 
 ## まずイメージをつかもう
 
@@ -123,6 +128,127 @@ Google CloudのBigQueryのように、大量のデータにSQL（07章）で問�
 - Load：どこに書き込むか
 
 **確認：** 3つの段階それぞれに、具体的な内容を1つ以上書けたら成功です。
+
+## バッチとストリームを書き比べよう　`B01-DATA-001-H2`
+
+同じアクセスログ（`12-ops/02-incident/logs/access.log`）を、2つのやり方で処理して、違いを確かめます。
+
+| やり方 | 処理のしかた | 向いていること |
+|---|---|---|
+| バッチ | データをためておき、あとでまとめて処理する | 毎晩の集計、月ごとの報告 |
+| ストリーム | データが届くたびに、1件ずつ処理する | 異常をすぐ見つけて知らせる |
+
+ストリームでは、全部のデータを持っていません。「今の1分」と「その中のエラーの数」のように、必要な分だけを覚えておきながら進みます。
+
+**作るファイル：** `13-data/01-pipeline/batch_stream.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 13-data/01-pipeline
+touch 13-data/01-pipeline/batch_stream.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="13-data/01-pipeline/batch_stream.py"
+"""同じログを「バッチ」と「ストリーム」の2つのやり方で処理して、違いを確かめるプログラム。
+
+バッチ    ：データをためておき、あとでまとめて処理する（例：毎晩0時に、前の日の分を集計）
+ストリーム：データが届くたびに1件ずつ処理する（例：エラーが増えたら、すぐ知らせる）
+"""
+LOG = "12-ops/02-incident/logs/access.log"
+
+
+def minute_of(line):
+    """"2026-12-21T10:00:08 ..." から "10:00" を取り出す。"""
+    return line.split()[0][11:16]
+
+
+def batch_errors_per_minute(lines):
+    """バッチ：すべての行を読んでから、1分ごとの 5xx の数を {"10:00": 0, ...} で返す。"""
+    counts = {}
+    for line in lines:
+        # TODO 1: その行の分を counts に入れ（最初は0）、ステータス（4つ目）が500以上なら1増やそう
+        ...
+    return counts
+
+
+class StreamDetector:
+    """ストリーム：1行ずつ受け取り、同じ1分の中の 5xx が limit 件になった瞬間に知らせる。"""
+
+    def __init__(self, limit=3):
+        self.limit = limit
+        self.minute = None
+        self.errors = 0
+
+    def add(self, line):
+        """1行を受け取る。知らせるときは文字列、それ以外は None を返す。"""
+        minute = minute_of(line)
+        # TODO 2: 前の行と分が変わったら、errors を0に戻す
+        ...
+        if int(line.split()[3]) >= 500:
+            self.errors += 1
+            # TODO 3: errors がちょうど limit になったら、"⚠ {minute} にエラーが{limit}件" の文字列を返そう
+            ...
+        return None
+
+
+if __name__ == "__main__":
+    with open(LOG, encoding="utf-8") as f:
+        lines = [line for line in f if line.strip()]
+
+    print("■ バッチ（全部読んでから集計）")
+    for minute, n in batch_errors_per_minute(lines).items():
+        if n:
+            print(f"  {minute}  エラー {n}件")
+
+    print("■ ストリーム（1行ずつ処理して、すぐ知らせる）")
+    detector = StreamDetector()
+    for number, line in enumerate(lines, start=1):
+        alert = detector.add(line)
+        if alert:
+            print(f"  {number}行目を読んだ時点で：{alert}")
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：1分ごとの5xxの数を数える（最初は0）
+- TODO 2：前の行と分が変わったら、数え直す
+- TODO 3：同じ1分の中の5xxが、ちょうど`limit`件になった瞬間、知らせる
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-DATA-001-H2
+python 13-data/01-pipeline/batch_stream.py
+```
+
+```text
+■ バッチ（全部読んでから集計）
+  10:12  エラー 2件
+  10:13  エラー 2件
+  10:14  エラー 3件
+  10:15  エラー 3件
+  10:16  エラー 3件
+  10:17  エラー 3件
+  10:18  エラー 2件
+  10:19  エラー 1件
+■ ストリーム（1行ずつ処理して、すぐ知らせる）
+  71行目を読んだ時点で：⚠ 10:14 にエラーが3件
+  79行目を読んだ時点で：⚠ 10:15 にエラーが3件
+  84行目を読んだ時点で：⚠ 10:16 にエラーが3件
+  88行目を読んだ時点で：⚠ 10:17 にエラーが3件
+```
+
+バッチは、144行すべてを読み終わってから結果が出ます。ストリームは、71行目を読んだ時点で、もう異常に気付いています。
+
+**確認：** `check.py`で3/3になれば成功です。
+
+!!! question "考えてみよう　`B01-DATA-001-Q3`"
+
+    「毎月の売上の報告書」と「クレジットカードの不正利用を見つける」は、それぞれバッチとストリームのどちらが向いているでしょうか。上の結果の「いつ結果が出るか」をもとに説明してください。
 
 ## Claudeと答え合わせしよう
 

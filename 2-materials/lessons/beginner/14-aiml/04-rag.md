@@ -106,7 +106,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次のコ�
 import sys
 from pathlib import Path
 
-DOCS = Path(__file__).resolve().parent.parent / "docs"
+DOCS = Path(__file__).resolve().parent / "docs"
 
 INSTRUCTION = (
     "次の資料だけを使って、質問に答えてください。"

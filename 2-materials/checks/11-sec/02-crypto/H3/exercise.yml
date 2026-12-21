@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-SEC-002-H3
+lesson: B01-SEC-002
+target: 11-sec/02-crypto            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/sec/B01-SEC-002
+files:                         # 学習者が作るファイル
+  - caesar.py

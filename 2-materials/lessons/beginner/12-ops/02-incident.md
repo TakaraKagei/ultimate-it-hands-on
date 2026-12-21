@@ -123,7 +123,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次のコ�
 
 from pathlib import Path
 
-LOG = Path(__file__).resolve().parents[1] / "logs" / "access.log"
+LOG = Path(__file__).resolve().parent / "logs" / "access.log"
 
 
 def parse(line):

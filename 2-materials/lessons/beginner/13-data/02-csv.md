@@ -4,7 +4,7 @@ title: CSVを整えて集計しよう
 level: 初級
 area: データエンジニアリング
 required: true
-time_min: 40
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -30,6 +30,7 @@ sources:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `13-data/02-csv/clean.py` | 自分で作る（`B01-DATA-002-H1`） |
+| `13-data/02-csv/load_db.py` | 自分で作る（`B01-DATA-002-H2`） |
 | `13-data/02-csv/data/` | 演習で使うデータ |
 
 ## まずイメージをつかもう
@@ -116,7 +117,7 @@ import csv
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-INPUT = HERE.parent / "data" / "sales.csv"
+INPUT = HERE / "data" / "sales.csv"
 OUTPUT = HERE / "summary.csv"
 
 
@@ -239,6 +240,90 @@ category,sales
     もし、`category`の空白を取らずに集計していたら、結果はどうなっていたでしょうか。
 
     また、今回は不正な行を「除く」ことにしましたが、除くと困る場面はあるでしょうか。（ヒント：売上の合計を会社に報告するとき）
+
+## データベースに読み込もう　`B01-DATA-002-H2`
+
+ETLの最後の**Load**を、CSVではなくデータベースに書き込む形でやってみます。H1で作った`clean.py`の関数で整えた行を、SQLiteのテーブルに入れ、07章のSQLで集計します。
+
+`load_db.py`は、同じフォルダの`clean.py`から関数を読み込んで（`import`して）使います。先にH1を終わらせておきましょう。
+
+**作るファイル：** `13-data/02-csv/load_db.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 13-data/02-csv
+touch 13-data/02-csv/load_db.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="13-data/02-csv/load_db.py"
+"""整えた売上データを、データベース（SQLite）に読み込み（Load）、SQL で集計するプログラム。
+
+H1 の clean.py で整えた行（Transform まで終わったもの）を使います。
+データが大きくなると、データベースに入れてから SQL で集計するほうが、速くて柔軟です。
+"""
+import sqlite3
+
+from clean import clean_rows, read_rows   # H1 で作った関数を使う（同じフォルダにある clean.py）
+
+DB_PATH = "13-data/02-csv/sales.db"
+
+
+def load(rows, conn):
+    """整えた行を sales テーブルに入れ、入れた行数を返す。"""
+    conn.execute("DROP TABLE IF EXISTS sales")
+    conn.execute("""CREATE TABLE sales (
+        date TEXT, store TEXT, product TEXT, category TEXT, quantity INTEGER, price INTEGER)""")
+    values = [(r["date"], r["store"], r["product"], r["category"], r["quantity"], r["price"]) for r in rows]
+    # TODO 1: executemany と ? のプレースホルダー6つで、values をまとめて INSERT しよう
+    ...
+    conn.commit()
+    return len(values)
+
+
+def sales_by_store(conn):
+    """店ごとの売上（数量×単価の合計）を、多い順に [(店, 売上), ...] で返す。"""
+    # TODO 2: GROUP BY store と SUM(quantity * price) と ORDER BY を使う SQL を書こう
+    sql = ...
+    return conn.execute(sql).fetchall()
+
+
+if __name__ == "__main__":
+    conn = sqlite3.connect(DB_PATH)
+    print(f"{load(clean_rows(read_rows()), conn)}行を {DB_PATH} に入れました")
+    for store, total in sales_by_store(conn):
+        print(f"  {store}：{total:,}円")
+    conn.close()
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：`executemany`と`?`を6つ使って、まとめて`INSERT`する
+- TODO 2：`GROUP BY`と`SUM`と`ORDER BY`で、店ごとの売上を多い順に出す
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-DATA-002-H2
+python 13-data/02-csv/load_db.py
+```
+
+```text
+8行を 13-data/02-csv/sales.db に入れました
+  東京店：2,110円
+  大阪店：890円
+```
+
+元のCSVは12行ですが、H1の整え方で不正な行と重なった行を除いたので、8行になっています。何度実行しても、テーブルを作り直す（`DROP TABLE IF EXISTS`）ので、データが2倍になりません。
+
+**確認：** `check.py`で2/2になれば成功です。
+
+!!! question "考えてみよう　`B01-DATA-002-Q3`"
+
+    `load`の最初で`DROP TABLE IF EXISTS sales`をしないと、2回実行したときに何が起きるでしょうか。毎日新しいデータが届く場合は、テーブルを毎回作り直す以外に、どんなやり方が考えられるでしょうか。
 
 ## Claudeと答え合わせしよう
 

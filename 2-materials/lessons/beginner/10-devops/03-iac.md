@@ -4,7 +4,7 @@ title: IaCとTerraformを読もう
 level: 初級
 area: DevOps・CI/CD・IaC
 required: true
-time_min: 25
+time_min: 45
 cost: 無料
 env: [ブラウザ, macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -34,7 +34,10 @@ sources:
 
 | ファイル・フォルダ | 使い方 |
 |---|---|
+| `10-devops/03-iac/mini_iac.py` | 自分で作る（`B01-DEVOPS-003-H2`） |
 | `10-devops/03-iac/read/` | 読む練習用のTerraformのファイル |
+| `10-devops/03-iac/desired.json` | 最初から置いてある。読む・実行する |
+| `10-devops/03-iac/current.json` | 最初から置いてある。読む・実行する |
 
 ## まずイメージをつかもう
 
@@ -88,6 +91,116 @@ flowchart LR
     3. `var.app_name`を`"shop-app"`に変えると、何が変わるでしょうか。
     4. このファイルの中で、`Environment = "dev"`は何を表していると思いますか。
 
+## planとapplyの仕組みを作ろう　`B01-DEVOPS-003-H2`
+
+Terraformの中でしていることを、小さく再現します。IaCのツールは、次の3つを比べて計画を立てます。
+
+| 比べるもの | 意味 | この演習のファイル |
+|---|---|---|
+| あるべき姿（desired） | コードに書いた、こうなってほしい状態 | `10-devops/03-iac/desired.json`（最初から置いてある） |
+| 今の状態（current） | 実際に今ある状態 | `10-devops/03-iac/current.json`（最初から置いてある） |
+| 計画（plan） | 足りないものは作る（`+`）、違うものは変える（`~`）、いらないものは消す（`-`） | プログラムが表示する |
+
+まず、2つのJSONファイルをVS Codeで開き、違いを自分の目で探してから始めましょう。
+
+**作るファイル：** `10-devops/03-iac/mini_iac.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 10-devops/03-iac
+touch 10-devops/03-iac/mini_iac.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="10-devops/03-iac/mini_iac.py"
+"""Terraform の plan と apply の考え方を、小さく再現するプログラム。
+
+IaC では「あるべき姿（desired）」をコードに書きます。ツールは「今の状態（current）」と比べて、
+足りないものは作り（+）、違うものは変え（~）、いらないものは消す（-）計画を立ててから、実行します。
+"""
+import json
+import sys
+from pathlib import Path
+
+
+def plan(desired, current):
+    """計画を (記号, 名前) のリストで返す。名前の順に並べる。"""
+    actions = []
+    for name in sorted(set(desired) | set(current)):
+        # TODO 1: desired にだけあれば "+"（作る）、current にだけあれば "-"（消す）、
+        #         両方にあって中身が違えば "~"（変える）。同じなら何もしない
+        ...
+    return actions
+
+
+def apply(desired, current, actions):
+    """計画どおりに今の状態を変え、新しい状態を返す。"""
+    state = dict(current)
+    for sign, name in actions:
+        # TODO 2: "+" と "~" なら state[name] を desired[name] にし、"-" なら state から消そう
+        ...
+    return state
+
+
+if __name__ == "__main__":
+    folder = Path("10-devops/03-iac")
+    desired = json.loads((folder / "desired.json").read_text(encoding="utf-8"))
+    # 今の状態：一度 apply したら state.json（Terraform の terraform.tfstate にあたる）、まだなら current.json
+    state_file = folder / "state.json"
+    current_file = state_file if state_file.exists() else folder / "current.json"
+    current = json.loads(current_file.read_text(encoding="utf-8"))
+    actions = plan(desired, current)
+    print(f"今の状態：{current_file.name}")
+    print("計画（plan）：")
+    for sign, name in actions:
+        print(f"  {sign} {name}")
+    print(f"作る {sum(s == '+' for s, _ in actions)}、変える {sum(s == '~' for s, _ in actions)}、消す {sum(s == '-' for s, _ in actions)}")
+    if "--apply" in sys.argv:
+        new_state = apply(desired, current, actions)
+        state_file.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("実行（apply）して、新しい状態を state.json に保存しました。")
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：`desired`にだけあれば`+`、`current`にだけあれば`-`、両方にあって中身が違えば`~`
+- TODO 2：計画どおりに状態を変える（`-`なら消す、それ以外は`desired`の中身にする）
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-DEVOPS-003-H2
+python 10-devops/03-iac/mini_iac.py
+python 10-devops/03-iac/mini_iac.py --apply
+python 10-devops/03-iac/mini_iac.py
+```
+
+```text
+今の状態：current.json
+計画（plan）：
+  - old-batch
+  + photos
+  ~ web-server
+作る 1、変える 1、消す 1
+（--apply を付けると）
+実行（apply）して、新しい状態を state.json に保存しました。
+（もう一度 plan すると）
+今の状態：state.json
+計画（plan）：
+作る 0、変える 0、消す 0
+```
+
+実行した後の状態は、`state.json`に保存されます。Terraformも、同じように今の状態を`terraform.tfstate`というファイルに保存しています。もう一度実行すると計画が空になるのは、「あるべき姿」と「今」が同じになったからです。何度実行しても同じ結果になる性質を、**冪等性（べきとうせい）**と呼びます。
+
+**確認：** `check.py`で3/3になり、2回目の`plan`が「作る 0、変える 0、消す 0」になれば成功です。やり直すときは、`state.json`を消します。
+
+!!! question "考えてみよう　`B01-DEVOPS-003-Q2`"
+
+    誰かが、クラウドの管理画面から`database`の大きさを手で`small`に変えてしまいました。このあと`plan`を実行すると、どう表示されるでしょうか。IaCを使っているチームが「管理画面で手作業の変更をしない」と決めている理由を説明してください。
+
 ## やってみよう（任意）　`B01-DEVOPS-003-H1`
 
 Terraformが入っている場合は、練習用の設定ファイルで流れを体験します。この練習は、**クラウドではなく、自分のパソコンにファイルを1つ作るだけ**です。費用はかかりません。
@@ -97,7 +210,7 @@ Terraformのインストールは、[公式の手順](https://developer.hashicor
 ### STEP 1：書き方を整える
 
 ```bash
-cd ~/ultimate-it-hands-on/10-devops/03-iac/practice
+cd ~/ultimate-it-hands-on/1-workspace/10-devops/03-iac/practice
 terraform fmt -diff
 ```
 

@@ -4,7 +4,7 @@ title: Dockerfileを書こう
 level: 初級
 area: 仮想化・コンテナ
 required: true
-time_min: 30
+time_min: 50
 cost: 無料（Docker Desktopは条件あり）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -33,6 +33,7 @@ sources:
 |---|---|
 | `08-virt/03-dockerfile/Dockerfile` | 自分で作る（`B01-VIRT-003-H1`） |
 | `08-virt/03-dockerfile/app.py` | 自分で作る（`B01-VIRT-003-H1`） |
+| `08-virt/03-dockerfile/layers.py` | 自分で作る（`B01-VIRT-003-H2`） |
 
 ## まずイメージをつかもう
 
@@ -201,6 +202,113 @@ curl http://localhost:8000/
 !!! question "考えてみよう　`B01-VIRT-003-Q2`"
 
     この`my-api`イメージを、チームの別の人のパソコンやサーバーでも動かしたいとき、どうすればよいでしょうか。「レジストリ」という言葉を使って説明してください。
+
+## 層（レイヤー）の仕組みをコードで確かめよう　`B01-VIRT-003-H2`
+
+`docker build`は、Dockerfileの命令を上から順に実行し、命令ごとに**層（レイヤー）**を作って保存します。2回目のビルドでは、前と同じ命令で、使うファイルも変わっていなければ、保存した層をそのまま使います（**キャッシュ**）。
+
+ただし、ある層を作り直すと、**それより下の層は、すべて作り直し**になります。層は、上の層の上に積み重なっているからです。
+
+この規則を、Pythonで書いて確かめます。Dockerがなくても動きます。
+
+**作るファイル：** `08-virt/03-dockerfile/layers.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 08-virt/03-dockerfile
+touch 08-virt/03-dockerfile/layers.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="08-virt/03-dockerfile/layers.py"
+"""Docker のビルドで、どの層（レイヤー）が作り直しになるかを計算するプログラム。
+
+Docker は Dockerfile の命令を上から順に実行し、命令ごとに「層」を作って保存（キャッシュ）します。
+次のビルドでは、前と同じ命令で、使うファイルも変わっていなければ、保存した層をそのまま使います。
+ただし、ある層を作り直すと、それより下の層は、すべて作り直しになります（上の層の上に積み重なっているため）。
+"""
+
+
+def uses_changed_file(instruction, changed):
+    """命令が、変更されたファイルを使うかを返す。COPY の命令だけがファイルを使うとする。"""
+    parts = instruction.split()
+    if parts[0] != "COPY":
+        return False
+    sources = parts[1:-1]                 # COPY 元1 元2 … 先 の「元」の部分
+    # TODO 1: sources に "." がある（全部コピーする）か、changed のファイルが sources にあれば True
+    return ...
+
+
+def rebuild_steps(instructions, changed):
+    """作り直しになる命令の番号（0から）のリストを返す。"""
+    result = []
+    rebuilding = False
+    for i, instruction in enumerate(instructions):
+        # TODO 2: まだ作り直しが始まっていなくても、この命令が変更されたファイルを使うなら、作り直しが始まる。
+        #         作り直しが始まったら、それより下の命令は、すべて作り直しにする
+        ...
+    return result
+
+
+GOOD = [  # 先に必要なパッケージだけを入れ、アプリのコードは最後にコピーする
+    "FROM python:3.14-slim",
+    "WORKDIR /app",
+    "COPY requirements.txt .",
+    "RUN pip install -r requirements.txt",
+    "COPY app.py .",
+    'CMD ["python", "app.py"]',
+]
+BAD = [  # 最初に全部コピーしてから、パッケージを入れる
+    "FROM python:3.14-slim",
+    "WORKDIR /app",
+    "COPY . .",
+    "RUN pip install -r requirements.txt",
+    'CMD ["python", "app.py"]',
+]
+
+if __name__ == "__main__":
+    for name, dockerfile in [("よい順番", GOOD), ("よくない順番", BAD)]:
+        steps = rebuild_steps(dockerfile, ["app.py"])
+        print(f"{name}：app.py だけを変えたとき、作り直す命令")
+        for i in steps:
+            print(f"  {i}: {dockerfile[i]}")
+        slow = any(dockerfile[i].startswith("RUN pip") for i in steps)
+        print(f"  → パッケージの入れ直し：{'あり（遅い）' if slow else 'なし（速い）'}\n")
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：`COPY`の命令が、変更されたファイルを使うか（`.`は「全部」）
+- TODO 2：作り直しが始まったら、それより下はすべて作り直し
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-VIRT-003-H2
+python 08-virt/03-dockerfile/layers.py
+```
+
+```text
+よい順番：app.py だけを変えたとき、作り直す命令
+  4: COPY app.py .
+  5: CMD ["python", "app.py"]
+  → パッケージの入れ直し：なし（速い）
+
+よくない順番：app.py だけを変えたとき、作り直す命令
+  2: COPY . .
+  3: RUN pip install -r requirements.txt
+  4: CMD ["python", "app.py"]
+  → パッケージの入れ直し：あり（遅い）
+```
+
+**確認：** `check.py`で3/3になり、2つの順番で結果が違えば成功です。
+
+!!! question "考えてみよう　`B01-VIRT-003-Q3`"
+
+    Dockerfileでは、「`requirements.txt`だけを先にコピーして`pip install`し、アプリのコードは最後にコピーする」書き方がよく使われます。上の結果をもとに、その理由を説明してください。
 
 ## Claudeと答え合わせしよう
 

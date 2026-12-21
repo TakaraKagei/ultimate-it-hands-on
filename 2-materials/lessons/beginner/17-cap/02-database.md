@@ -171,7 +171,7 @@ print(notes_db.list_notes(conn))
 print(notes_db.total_minutes(conn))
 "
 python -m sqlite3 data/notes.db "SELECT * FROM notes"
-cd ~/ultimate-it-hands-on
+cd ~/ultimate-it-hands-on/1-workspace
 ```
 
 ```text

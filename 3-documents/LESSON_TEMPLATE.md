@@ -47,6 +47,15 @@ sources:                  # 学習に直接関係する公式資料（2〜3件�
 - [到達目標1]
 - [到達目標2]
 
+## このレッスンで使うファイル
+
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `area/01-lesson/task.py` | 自分で作る（`B01-AREA-001-H1`） |
+| `area/data/` | 最初から置いてある（演習で使うデータ） |
+
 ## まずイメージをつかもう
 
 [専門用語より先に、身近な例えや利用場面から短く説明する。]
@@ -71,10 +80,9 @@ sources:                  # 学習に直接関係する公式資料（2〜3件�
 
 ## コードを読もう
 
-まだ実行しないでください。まずコードを読んで、何をするか考えます。
+まだ実行しないでください。まずコードを読んで、何をするか考えます。例のコードは、作業フォルダには置かず、このようにページに載せます。
 
-```python
-# exercises/beginner/area/001/starter/sample.py
+```python title="area/01-lesson/sample.py"
 # 短いコード（20行程度まで）
 ```
 
@@ -92,9 +100,19 @@ sources:                  # 学習に直接関係する公式資料（2〜3件�
 
 [何をするか、なぜするかを1〜2文で。]
 
+まず、フォルダと空のファイルを作ります（作業フォルダ`1-workspace`の中）。
+
 ```bash
-cd exercises/beginner/area/001/starter
-python sample.py
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p area/01-lesson
+touch area/01-lesson/sample.py
+```
+
+VS Codeで作ったファイルを開き、上のコードを自分で打ち込んでから実行します。
+
+```bash
+source ../.venv/bin/activate
+python area/01-lesson/sample.py
 ```
 
 **確認：** [成功したと判断できる状態]
@@ -103,17 +121,26 @@ python sample.py
 
 ## 自分で書いてみよう　`B01-AREA-001-H1`
 
-```python
-# exercises/beginner/area/001/starter/task.py
+**作るファイル：** `area/01-lesson/task.py`（作業フォルダ`1-workspace`の中）
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p area/01-lesson
+touch area/01-lesson/task.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。
+
+```python title="area/01-lesson/task.py"
 def example(values):
-    # TODO: [学習者が実装する内容をコメントで示す]
+    # TODO: [学習者が書く内容をコメントで示す]
     ...
 ```
 
-書けたら、動作確認スクリプトを実行します。
+骨組みの`...`の部分を、自分で書きます。書けたら、動作確認をします。
 
 ```bash
-python ../check.py
+python check.py B01-AREA-001-H1
 ```
 
 ## 結果を確認しよう
@@ -121,7 +148,7 @@ python ../check.py
 [期待する出力・画面・状態。実際に検証したものを使う。環境によって変わる部分を明記する。]
 
 ```text
-✅ 3/3 passed
+合格：3/3。Claudeと答え合わせをしてみよう。
 ```
 
 ## Claudeと答え合わせしよう
@@ -239,7 +266,7 @@ B01-AREA-002-Q1
 
 ---
 
-## 模範解答ファイルのテンプレート（`answers/`）
+## 模範解答ファイルのテンプレート（`2-materials/answers/`）
 
 Claudeが答え合わせの根拠にするファイル。サイトには表示しない。レッスン1つにつき1ファイル。
 

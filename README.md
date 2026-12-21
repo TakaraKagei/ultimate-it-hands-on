@@ -2,44 +2,47 @@
 
 IT全般を初級からSpecialistまで段階的に学べる、オープンな実践教材です（初級編を制作中）。
 
-- **読む・考える・手を動かす**をくり返して学びます。
+- **自分の手でファイルを作り、コードを打ち込んで**学びます。穴埋めではなく、毎回、自分で一から作ります。
 - 答え合わせは、Claude Code との対話で行います（Claudeの有料プランが必要です）。
 - 教材サイト：<https://takarakagei.github.io/ultimate-it-hands-on/>
 
 ## はじめ方
 
-詳しい手順は、教材の「[00 学習の始め方](docs/beginner/00-start/index.md)」にあります。
+詳しい手順は、教材の「[00 学習の始め方](2-materials/lessons/beginner/00-start/index.md)」にあります。
 
 ```bash
 # 1. このリポジトリを自分のアカウントにForkしてから、Forkをcloneする
 git clone https://github.com/<あなたのユーザー名>/ultimate-it-hands-on.git
 cd ultimate-it-hands-on
 
-# 2. 教材サイトをローカルで起動する
+# 2. 仮想環境を作り、必要なパッケージを入れる
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-zensical serve          # http://localhost:8000 を開く
+# （14章 AI・機械学習の演習を行うときだけ）pip install -r requirements-ml.txt
 
-# （14章 AI・機械学習の演習を行うときだけ）追加のパッケージを入れる
-pip install -r requirements-ml.txt
+# 3. 作業フォルダをVS Codeで開く（ここでファイルを作っていく）
+code 1-workspace
+
+# 4. 演習の動作確認（作業フォルダの中で）
+cd 1-workspace
+python check.py B01-PROG-001-H1
 ```
 
 ## フォルダ構成
 
-| パス | 内容 |
-|---|---|
-| `docs/` | 教材本文（Markdown） |
-| `exercises/` | 演習の雛形・不具合調査・動作確認スクリプト |
-| `answers/` | 模範解答と答え合わせの観点（Claudeが答え合わせに使う） |
-| `progress/` | 自分の学習メモ（GitHubには送られません） |
-| `spec/` | 設計資料（まず [`spec/DECISIONS.md`](spec/DECISIONS.md)） |
-| `tools/` | 教材の検査スクリプト |
-| `.claude/` | Claude Code の設定（先生役 `tutor`、制作用 `authoring`） |
+大きく3つに分かれています。学習者が触るのは、基本的に`1-workspace`だけです。
+
+| パス | 内容 | 学習者は |
+|---|---|---|
+| [`1-workspace/`](1-workspace/) | **作業フォルダ**。自分でフォルダとファイルを作り、コードを書く場所。演習で使うデータと、動作確認の入口`check.py`、学習メモ`progress/`がある | VS Codeで開いて作業する |
+| `2-materials/` | **教材**。`lessons/`（教材サイトの本文）、`answers/`（模範解答と答え合わせの観点）、`checks/`（動作確認のテスト）、`tools/`（検査スクリプト） | 教材サイトで読む（直接開かなくてよい） |
+| `3-documents/` | **設計資料**。方針は [`3-documents/DECISIONS.md`](3-documents/DECISIONS.md) | 読まなくてよい |
+| `.claude/` | Claude Code の設定（先生役 `tutor`、制作用 `authoring`） | — |
 
 ## 参加する
 
-誤りの報告や改善の提案は [CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
+誤りの報告や改善の提案は [CONTRIBUTING.md](.github/CONTRIBUTING.md) をご覧ください。
 
 ## ライセンス
 

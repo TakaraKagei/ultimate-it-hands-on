@@ -4,7 +4,7 @@ title: クラウドの主なサービス
 level: 初級
 area: クラウド
 required: true
-time_min: 30
+time_min: 50
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -27,7 +27,11 @@ sources:
 
 ## このレッスンで使うファイル
 
-このレッスンでは、作業フォルダ（`1-workspace`）のファイルは使いません。
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `09-cloud/02-services/services.py` | 自分で作る（`B01-CLOUD-002-H2`） |
 
 ## まずイメージをつかもう
 
@@ -103,6 +107,126 @@ flowchart LR
 | APIサーバーを動かす | | |
 
 **確認：** 4つすべてに、上の表の「主なサービスの種類」から1つ選び、理由を書けたら成功です。さらに、AWS・Google Cloud・Azureのどれか1社のサービス名も書いてみましょう。
+
+## サービスの仕組みをコードで作ろう　`B01-CLOUD-002-H2`
+
+クラウドのサービスも、中身はプログラムです。代表的な2つを小さく作って、仕組みを確かめます。
+
+- **オブジェクトストレージ**（AWSのS3など）：「キー（名前）」と「データ」の組を保存する倉庫です。`photos/2026/cat.jpg`のようなキーの`/`は、フォルダではなく、ただの文字です。`photos/`で始まるキーを一覧すると、フォルダのように見えます。
+- **ロードバランサー**：届いたリクエストを、複数のサーバーへ順番に振り分けます（**ラウンドロビン**）。止まっているサーバー（ヘルスチェックに失敗したもの）は飛ばします。
+
+**作るファイル：** `09-cloud/02-services/services.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 09-cloud/02-services
+touch 09-cloud/02-services/services.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="09-cloud/02-services/services.py"
+"""クラウドの代表的なサービスを、小さく作って仕組みを確かめるプログラム。
+
+1. オブジェクトストレージ（S3 など）：「キー（名前）」で「データ」を出し入れする倉庫
+2. ロードバランサー：届いたリクエストを、複数のサーバーに順番に振り分ける
+"""
+from pathlib import Path
+
+
+class ObjectStorage:
+    """フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。"""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+
+    def _path(self, key):
+        return self.folder / key.replace("/", "__")     # キーをファイル名にする（「/」を置き換える）
+
+    def put(self, key, data):
+        """キーに、データ（文字列）を保存する。同じキーなら上書きする。"""
+        # TODO 1: self._path(key) のファイルに data を書き込もう（write_text、encoding="utf-8"）
+        ...
+
+    def get(self, key):
+        """キーのデータを返す。なければ KeyError を起こす。"""
+        path = self._path(key)
+        if not path.exists():
+            raise KeyError(key)
+        return path.read_text(encoding="utf-8")
+
+    def list(self, prefix=""):
+        """prefix で始まるキーを、名前順のリストで返す。"""
+        keys = [p.name.replace("__", "/") for p in self.folder.iterdir()]
+        # TODO 2: keys のうち prefix で始まるものだけを、名前順（sorted）に並べて返そう
+        return ...
+
+
+class LoadBalancer:
+    """リクエストを、動いているサーバーに順番に振り分ける（ラウンドロビン）。"""
+
+    def __init__(self, servers):
+        self.servers = list(servers)
+        self.down = set()            # 止まっているサーバー（ヘルスチェックに失敗したもの）
+        self.position = 0
+
+    def mark_down(self, server):
+        self.down.add(server)
+
+    def next_server(self):
+        """次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。"""
+        for _ in range(len(self.servers)):
+            # TODO 3: 今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る：% を使う）。
+            #         そのサーバーが止まっていなければ、それを返す
+            ...
+        return None
+
+
+if __name__ == "__main__":
+    storage = ObjectStorage("09-cloud/02-services/bucket")
+    storage.put("photos/2026/cat.txt", "ねこの写真（のつもり）")
+    storage.put("photos/2026/dog.txt", "いぬの写真（のつもり）")
+    storage.put("docs/memo.txt", "メモ")
+    print("photos/ で始まるキー：", storage.list("photos/"))
+    print("cat の中身：", storage.get("photos/2026/cat.txt"))
+
+    lb = LoadBalancer(["サーバーA", "サーバーB", "サーバーC"])
+    print("\n6回のリクエスト：", [lb.next_server() for _ in range(6)])
+    lb.mark_down("サーバーB")
+    print("Bが止まった後：", [lb.next_server() for _ in range(4)])
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：キーのファイルにデータを書き込む
+- TODO 2：`prefix`で始まるキーだけを、名前順に返す
+- TODO 3：今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る）
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-CLOUD-002-H2
+python 09-cloud/02-services/services.py
+```
+
+```text
+photos/ で始まるキー： ['photos/2026/cat.txt', 'photos/2026/dog.txt']
+cat の中身： ねこの写真（のつもり）
+
+6回のリクエスト： ['サーバーA', 'サーバーB', 'サーバーC', 'サーバーA', 'サーバーB', 'サーバーC']
+Bが止まった後： ['サーバーA', 'サーバーC', 'サーバーA', 'サーバーC']
+```
+
+実行すると、`09-cloud/02-services/bucket/`ができます。中を見ると、キーの`/`が`__`に置き換わった、平らなファイルが並んでいます。「フォルダのように見えて、実はキーで並んでいるだけ」という、オブジェクトストレージの考え方そのものです。
+
+**確認：** `check.py`で4/4になり、Bが止まった後はAとCだけに振り分けられれば成功です。
+
+!!! question "考えてみよう　`B01-CLOUD-002-Q2`"
+
+    ロードバランサーの後ろにサーバーを3台置くと、1台が止まってもサービスは続きます。では、APIサーバーが「ログイン中のユーザー」を自分のメモリーに覚えている場合、どんな困ったことが起きるでしょうか。どこに保存すればよいでしょうか。
 
 ## Claudeと答え合わせしよう
 

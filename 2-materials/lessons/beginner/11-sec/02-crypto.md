@@ -4,7 +4,7 @@ title: 暗号化とハッシュ
 level: 初級
 area: セキュリティ
 required: true
-time_min: 35
+time_min: 70
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -33,6 +33,8 @@ sources:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `11-sec/02-crypto/password.py` | 自分で作る（`B01-SEC-002-H1`） |
+| `11-sec/02-crypto/signed_cookie.py` | 自分で作る（`B01-SEC-002-H2`） |
+| `11-sec/02-crypto/caesar.py` | 自分で作る（`B01-SEC-002-H3`） |
 
 ## まずイメージをつかもう
 
@@ -218,6 +220,170 @@ python check.py B01-SEC-002-H1
 !!! info "実際の開発では"
 
     パスワードの保存は、自分で作らず、実績のあるライブラリやサービスの仕組みを使うのが基本です。この演習は、仕組みを理解するためのものです。
+
+## 改ざんを見破る署名を作ろう　`B01-SEC-002-H2`
+
+ハッシュの使い道は、パスワードだけではありません。**改ざんの検出**にも使います。
+
+ログインしたユーザーの名前を、Cookie（06章）に`yamada`とだけ入れておくと、利用者はブラウザでそれを`admin`に書き換えられます。そこでサーバーは、自分だけが知っている**鍵**を混ぜて値のハッシュ（**署名**）を計算し、値と一緒に渡します。鍵を知らない利用者は、書き換えた値の正しい署名を作れません。この仕組みを**HMAC**と呼びます。
+
+**作るファイル：** `11-sec/02-crypto/signed_cookie.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 11-sec/02-crypto
+touch 11-sec/02-crypto/signed_cookie.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="11-sec/02-crypto/signed_cookie.py"
+"""改ざんを見破る「署名付きのCookie」を作るプログラム。
+
+サーバーだけが知っている鍵（SECRET）で、値の「署名」を計算して、値と一緒に渡します。
+利用者が値を書き換えても、鍵を知らないので、正しい署名は作れません。これを HMAC と呼びます。
+"""
+import hashlib
+import hmac
+
+SECRET = b"server-only-secret"   # 本物のサービスでは、環境変数などから読む（コードに書かない）
+
+
+def sign(value):
+    """値の署名（HMAC-SHA256 の16進数の文字列）を返す。"""
+    # TODO 1: hmac.new(鍵, 値をバイト列にしたもの, hashlib.sha256).hexdigest() を返そう
+    return ...
+
+
+def make_cookie(user):
+    """「ユーザー名.署名」の形の Cookie を作る。"""
+    return f"{user}.{sign(user)}"
+
+
+def read_cookie(cookie):
+    """Cookie が正しければユーザー名を、書き換えられていれば None を返す。"""
+    user, _, signature = cookie.rpartition(".")
+    # TODO 2: sign(user) と signature が同じなら user を、違えば None を返そう。
+    #         比べるときは == ではなく hmac.compare_digest を使う（比べる時間から、正解を推測されないため）
+    ...
+
+
+if __name__ == "__main__":
+    cookie = make_cookie("yamada")
+    print("サーバーが渡した Cookie：", cookie)
+    print("そのまま送り返す　→", read_cookie(cookie))
+    forged = cookie.replace("yamada", "admin", 1)
+    print("admin に書き換える →", read_cookie(forged))
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：`hmac.new(鍵, 値のバイト列, hashlib.sha256).hexdigest()`で署名を作る
+- TODO 2：計算し直した署名と、届いた署名を`hmac.compare_digest`で比べる
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-SEC-002-H2
+python 11-sec/02-crypto/signed_cookie.py
+```
+
+```text
+サーバーが渡した Cookie： yamada.a594644c4bcf5dc55cfc13e1154ef3884baf6e1069a1ddf07254e6aff120ca48
+そのまま送り返す　→ yamada
+admin に書き換える → None
+```
+
+**確認：** `check.py`で3/3になり、書き換えたCookieが`None`になれば成功です。
+
+!!! question "考えてみよう　`B01-SEC-002-Q2`"
+
+    署名付きのCookieでは、中身（`yamada`）は誰でも読めます。署名が守ってくれるのは何で、守ってくれないのは何でしょうか。Cookieにパスワードやクレジットカード番号を入れてはいけない理由も説明してください。
+
+## 弱い暗号を破ってみよう　`B01-SEC-002-H3`
+
+暗号の強さは、「鍵が何通りあるか」で大きく変わります。とても古い**シーザー暗号**は、アルファベットを決まった数（鍵）の分ずらすだけです。鍵は26通りしかないので、すべて試せば（**総当たり攻撃**）すぐに破れます。
+
+自分で暗号を作り、自分で破ってみます。
+
+**作るファイル：** `11-sec/02-crypto/caesar.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 11-sec/02-crypto
+touch 11-sec/02-crypto/caesar.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+
+```python title="11-sec/02-crypto/caesar.py"
+"""シーザー暗号を作り、すべての鍵を試して破るプログラム。
+
+シーザー暗号は、アルファベットを決まった数（鍵）だけずらす、とても古い暗号です。
+鍵は 0〜25 の26通りしかないので、コンピューターなら一瞬で全部試せます（総当たり攻撃）。
+"""
+import string
+
+LETTERS = string.ascii_lowercase   # "abcdefghijklmnopqrstuvwxyz"
+
+
+def encrypt(text, key):
+    """小文字のアルファベットだけを key 文字ずらす。それ以外の文字はそのまま。"""
+    result = ""
+    for ch in text:
+        if ch in LETTERS:
+            # TODO 1: ch の位置（LETTERS.index）に key を足し、26 で割った余りの位置の文字にしよう
+            ...
+        else:
+            result += ch
+    return result
+
+
+def decrypt(text, key):
+    """暗号を元に戻す。逆向きにずらせばよい。"""
+    return encrypt(text, -key)
+
+
+def brute_force(cipher, hint):
+    """すべての鍵を試し、hint（元の文に入っているはずの単語）を含む (鍵, 文) を返す。"""
+    for key in range(26):
+        # TODO 2: decrypt(cipher, key) が hint を含んでいれば、(key, その文) を返そう
+        ...
+    return None
+
+
+if __name__ == "__main__":
+    secret = encrypt("meet me at the station at noon", 7)
+    print("暗号文：", secret)
+    print("総当たりの結果：", brute_force(secret, "station"))
+```
+
+骨組みの`...`の部分を、自分で書きます。
+
+- TODO 1：文字の位置に鍵を足し、26で割った余りの位置の文字にする（`z`の次は`a`に戻る）
+- TODO 2：0〜25のすべての鍵で戻してみて、ヒントの単語が入っている文を返す
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-SEC-002-H3
+python 11-sec/02-crypto/caesar.py
+```
+
+```text
+暗号文： tlla tl ha aol zahapvu ha uvvu
+総当たりの結果： (7, 'meet me at the station at noon')
+```
+
+**確認：** `check.py`で3/3になり、鍵7が見つかれば成功です。
+
+!!! question "考えてみよう　`B01-SEC-002-Q3`"
+
+    今のHTTPS（03章）で使われるAESという暗号の鍵は、128ビット（2の128乗通り）以上です。1秒間に1兆通り試せるコンピューターでも、総当たりで破るのにどのくらいかかるか、Pythonで計算してみましょう（`2**128 / 10**12 / 60 / 60 / 24 / 365`年）。シーザー暗号との違いを、鍵の数で説明してください。
 
 ## Claudeと答え合わせしよう
 

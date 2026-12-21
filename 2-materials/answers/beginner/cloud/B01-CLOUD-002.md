@@ -48,3 +48,58 @@ checked: 2026-12-21
 ### 理解を深める追加質問
 
 - 世界中の利用者に写真をすばやく届けるには、どんな工夫がある？（CDN：中級）
+
+## B01-CLOUD-002-H2
+
+### 模範解答
+
+```python
+def put(self, key, data):
+    self._path(key).write_text(data, encoding="utf-8")
+
+def list(self, prefix=""):
+    keys = [p.name.replace("__", "/") for p in self.folder.iterdir()]
+    return sorted(k for k in keys if k.startswith(prefix))
+
+def next_server(self):
+    for _ in range(len(self.servers)):
+        server = self.servers[self.position]
+        self.position = (self.position + 1) % len(self.servers)
+        if server not in self.down:
+            return server
+    return None
+```
+
+### 確認ポイント
+
+- `check.py`で4/4になった
+- キーの`/`はフォルダではなく、文字列の一部だと説明できる
+- `%`で「最後まで行ったら0に戻る」を書けている
+- `for _ in range(len(self.servers))`で、すべて止まっているときに無限ループにならない理由を説明できる
+
+### よくある誤解
+
+- 「S3にはフォルダがある」 → 画面ではフォルダのように表示されるが、中身はキーの一覧。`bucket/`の中のファイルを見させる
+
+### 理解を深める追加質問
+
+- 本物のロードバランサーは、どうやって「サーバーが止まった」と知る？（ヘルスチェック：決まったURLに定期的にアクセスする）
+
+## B01-CLOUD-002-Q2
+
+### 模範解答
+
+リクエストは毎回ちがうサーバーに振り分けられるので、サーバーAでログインしても、次のリクエストがサーバーBに届くと「ログインしていない」扱いになる。また、サーバーが止まると、覚えていた情報が消える。ログイン情報は、どのサーバーからも読める共通の場所（データベースや、Redisのようなキャッシュ用のサービス）に保存する。サーバー自身は状態を持たない（**ステートレス**）ようにすると、台数を増やしたり減らしたりしやすい。
+
+### 必ず押さえる観点
+
+- 振り分けで、同じ利用者のリクエストが別のサーバーに届く
+- 状態はサーバーの外（共通の保存場所）に置く
+
+### よくある誤解
+
+- 「同じ人は同じサーバーに振り分ければよい」 → その方法（スティッキーセッション）もあるが、そのサーバーが止まると情報が消える点を聞く
+
+### 理解を深める追加質問
+
+- 06章のCookieとセッションは、この問題とどうつながる？

@@ -111,7 +111,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
-CORPUS = Path(__file__).resolve().parent.parent / "data" / "corpus.txt"
+CORPUS = Path(__file__).resolve().parent / "data" / "corpus.txt"
 
 
 def count_next(text):

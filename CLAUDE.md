@@ -15,20 +15,21 @@ IT全般を初級からSpecialistまで段階的に学べる、オープンな�
 
 | パス | 内容 |
 |---|---|
-| `docs/` | 教材本文（Markdown）。サイトに表示される |
-| `exercises/` | 演習の雛形（`starter/`）、不具合調査（`broken/`）、動作確認（`check.py`） |
-| `answers/` | 模範解答と答え合わせの観点。答え合わせの根拠にする（サイトには非表示） |
-| `progress/` | 学習者の個人メモ（Git管理外） |
-| `spec/` | 設計書。方針は `spec/DECISIONS.md` |
-| `ids.yml` | レッスンIDの台帳 |
-| `tools/` | 検査スクリプト |
+| `1-workspace/` | 作業フォルダ。学習者が自分でフォルダ・ファイルを作ってコードを書く。演習のデータ、`check.py`（動作確認の入口）、`progress/`（学習者の個人メモ。Git管理外）がある |
+| `2-materials/lessons/` | 教材本文（Markdown）。サイトに表示される |
+| `2-materials/answers/` | 模範解答と答え合わせの観点。答え合わせの根拠にする（サイトには非表示） |
+| `2-materials/checks/` | 演習の動作確認（`exercise.yml` とテスト）。`1-workspace` と同じ章・レッスンのフォルダ構成 |
+| `2-materials/ids.yml` | レッスンIDの台帳 |
+| `2-materials/tools/` | 検査スクリプト |
+| `3-documents/` | 設計書。方針は `3-documents/DECISIONS.md` |
 
 ## ID の形式
 
 `B01-NET-003-Q1` ＝ 初級第1版・分野コード・レッスン番号・問題種別（Q=思考問題、H=ハンズオン、R=調査/レビュー）と番号。
 
-- レッスンのページ：`ids.yml` で引く（`docs/` の front matter の `id` と一致）
-- 答え合わせの観点：`answers/beginner/<分野コード小文字>/<レッスンID>.md` の「## 問題ID」見出し
+- レッスンのページ：`2-materials/ids.yml` で引く（front matter の `id` と一致）
+- 答え合わせの観点：`2-materials/answers/beginner/<分野コード小文字>/<レッスンID>.md` の「## 問題ID」見出し
+- 学習者のファイル：`1-workspace/<章フォルダ>/<レッスンのファイル名>/`（例：`1-workspace/04-prog/01-first-program/`）。演習ごとの場所は `2-materials/checks/**/exercise.yml` の `target`
 
 ## よく使うコマンド
 
@@ -36,9 +37,9 @@ IT全般を初級からSpecialistまで段階的に学べる、オープンな�
 source .venv/bin/activate          # 仮想環境
 zensical serve                     # 教材サイトをローカルで起動（http://localhost:8000）
 zensical build --strict            # サイトのビルド
-python tools/check_content.py      # ID・front matter・答え合わせファイルの検査
-python tools/check_exercises.py    # 演習の模範解答・雛形の検査
-python exercises/beginner/<分野>/<番号>/check.py   # 学習者の演習の動作確認
+python 2-materials/tools/check_content.py      # ID・front matter・答え合わせファイルの検査
+python 2-materials/tools/check_exercises.py    # 演習の検査（模範解答は合格・何もない状態は不合格）
+cd 1-workspace && python check.py <問題ID>      # 学習者の演習の動作確認（例：B01-PROG-001-H1）
 ```
 
 ## 安全のルール

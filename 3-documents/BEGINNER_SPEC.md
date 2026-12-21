@@ -338,31 +338,26 @@ Claude / Claude Codeの学習は独立した章（AIDEV）で扱う。詳細は`
 
 ```text
 ultimate-it-hands-on/
-├─ docs/                       # 教材の原本（サイトに表示）
-│  ├─ index.md                 # トップ・学習ロードマップ
-│  ├─ beginner/
-│  │  ├─ 00-start/             # 章ごとのフォルダ。1レッスン＝1ファイル
-│  │  └─ ...
-│  ├─ glossary/                # 用語辞典（用語説明の唯一の定義元）
-│  └─ assets/diagrams/         # .drawio.svg など
-├─ exercises/beginner/<分野>/<レッスン番号>/
-│  ├─ starter/                 # 学習者が編集するファイル
-│  ├─ broken/                  # 不具合調査用
-│  ├─ tests/                   # チェックの中身（pytest互換）
-│  ├─ check.py                 # 動作確認スクリプト（✅/❌で結果を表示）
-│  └─ exercise.yml             # 演習ID・模範解答の場所
-├─ answers/beginner/<分野>/     # 模範解答・観点（Claudeの答え合わせ用。サイトに載せない）
-│  ├─ <レッスンID>.md          # 問題ごとの模範解答・観点
-│  └─ <レッスンID>/            # コードの模範解答
-├─ progress/                   # 学習者のローカル進捗・メモ（.gitignore対象。例ファイルのみ同梱）
-├─ spec/                       # 設計書
-├─ tools/                      # ID台帳検査、用語網羅チェックなどのスクリプト
-├─ ids.yml                     # レッスン・問題IDの台帳
-├─ .claude/                    # skills/tutor, skills/authoring, output-styles, settings.json
-├─ .github/                    # workflows, PRテンプレート, Issueテンプレート
+├─ 1-workspace/                # 作業フォルダ（学習者がVS Codeで開く）
+│  ├─ check.py                 # 動作確認の入口（python check.py <問題ID>）
+│  ├─ progress/                # 学習者のメモ（README以外は .gitignore 対象）
+│  ├─ 02-os/sandbox/ など      # 演習で使うデータ・調べる対象のプログラムだけを置く
+│  └─ <章>/<レッスン>/          # 学習者が自分で作るフォルダ（例：04-prog/01-first-program/）
+├─ 2-materials/                # 教材
+│  ├─ lessons/                 # 教材の原本（サイトに表示）。beginner/<章>/<レッスン>.md、glossary/
+│  ├─ answers/beginner/<分野>/  # 模範解答・観点（Claudeの答え合わせ用。サイトに載せない）
+│  │  ├─ <レッスンID>.md       # 問題ごとの模範解答・観点
+│  │  └─ <レッスンID>/         # コードの模範解答
+│  ├─ checks/<章>/<レッスン>/<H番号>/  # exercise.yml と test_*.py（チェックの中身はpytest互換）
+│  ├─ tools/                   # 検査スクリプト・動作確認の実行役（runner.py）
+│  ├─ theme/                   # サイトのテーマ（overrides・includes）
+│  └─ ids.yml                  # レッスン・問題IDの台帳
+├─ 3-documents/                # 設計書
+├─ .claude/                    # skills/tutor, skills/authoring, settings.json
+├─ .github/                    # workflows, PRテンプレート, Issueテンプレート, CONTRIBUTING.md
 ├─ CLAUDE.md
 ├─ README.md
-└─ CONTRIBUTING.md
+└─ zensical.toml
 ```
 
 ライセンスは文章・図がCC BY 4.0（`LICENSE-CONTENT`）、コードがMIT（`LICENSE`）。

@@ -15,7 +15,7 @@
 |---|---|---|---|
 | `B01-VIRT-001` | [仮想化とコンテナ](01-virtualization.md) | 必須 | 35分 |
 | `B01-VIRT-002` | [Dockerでコンテナを動かそう](02-docker.md) | 必須 | 35分 |
-| `B01-VIRT-003` | [Dockerfileを書こう](03-dockerfile.md) | 必須 | 30分 |
+| `B01-VIRT-003` | [Dockerfileを書こう](03-dockerfile.md) | 必須 | 50分 |
 
 !!! warning "Dockerのコマンドについて"
 

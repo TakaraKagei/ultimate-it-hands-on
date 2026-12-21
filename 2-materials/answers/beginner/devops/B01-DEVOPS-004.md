@@ -116,3 +116,63 @@ checked: 2026-12-21
 ### 理解を深める追加質問
 
 - 予算アラートの通知が届いたら、最初に何をする？
+
+## B01-DEVOPS-004-H1
+
+### 模範解答
+
+```python
+def run_checks(commands):
+    for command in commands:
+        print(f"▶ {' '.join(command)}", flush=True)
+        if subprocess.run(command).returncode != 0:
+            return False
+    return True
+
+
+def next_version(releases):
+    releases.mkdir(parents=True, exist_ok=True)
+    numbers = [int(p.name[1:]) for p in releases.iterdir() if p.is_dir() and p.name.startswith("v")]
+    return f"v{max(numbers, default=0) + 1}"
+
+
+def release(app, releases):
+    version = next_version(releases)
+    shutil.copytree(app, releases / version, ignore=shutil.ignore_patterns("__pycache__"))
+    (releases / "current.txt").write_text(version, encoding="utf-8")
+    return version
+```
+
+### 確認ポイント
+
+- `check.py`で3/3になった
+- 終了コード0が「成功」だと説明できる（02章、DEVOPS-001の`set -e`と同じ考え方）
+- `calc.py`を壊すとリリースされないことを、実際に確かめた
+- 古い版を残すことで、ロールバックできると説明できる
+
+### よくある誤解
+
+- 「`subprocess.run`は失敗すると例外を起こす」 → `check=True`を付けない限り、終了コードを返すだけ。`returncode`を見させる
+
+### 理解を深める追加質問
+
+- GitHub Actionsで、この`pipeline.py`と同じことをするには、ワークフローに何を書けばよい？（DEVOPS-002）
+
+## B01-DEVOPS-004-Q6
+
+### 模範解答
+
+`releases/current.txt`を`v2`に書き換えれば、v2に戻せる（古い版を残しているので、作り直す必要がない）。ただし、v3でデータベースの形（列の追加・削除など）を変えていた場合、コードだけをv2に戻すと、v2のコードが新しい形のデータベースを読めずに壊れることがある。データベースの変更は、古いコードでも動くように段階的に行う（列を足すだけにして、消すのは後にする）などの工夫が必要。
+
+### 必ず押さえる観点
+
+- 古い版を残しておけば、切り替えるだけで戻せる
+- コードは戻せても、データは簡単には戻らない
+
+### よくある誤解
+
+- 「Gitで戻せば全部戻る」 → データベースの中身はGitに入っていない。07章を思い出させる
+
+### 理解を深める追加質問
+
+- リリースの前にデータベースのバックアップを取ると、どんな時に役立つ？

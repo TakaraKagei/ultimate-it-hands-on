@@ -74,8 +74,15 @@ def author_mode() -> int:
 def learner_mode(base: str) -> int:
     changed = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"],
                              capture_output=True, text=True, check=True, cwd=ROOT).stdout.split()
-    targets = [m for m in exercises()
-               if any(name.startswith(f"1-workspace/{m['target']}/") for name in changed)]
+    def touched(m: dict) -> bool:
+        # 学習者が作るファイル（files）が決まっていれば、そのファイルが変わったときだけ確かめる。
+        # 決まっていなければ（置いてあるファイルを直す演習）、フォルダの中が変わったときに確かめる。
+        prefix = f"1-workspace/{m['target']}/"
+        if m.get("files"):
+            return any(prefix + f in changed for f in m["files"])
+        return any(name.startswith(prefix) for name in changed)
+
+    targets = [m for m in exercises() if touched(m)]
     if not targets:
         print("変更された演習はありません。")
         return 0

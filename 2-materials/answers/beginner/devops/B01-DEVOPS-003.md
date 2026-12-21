@@ -53,3 +53,64 @@ checked: 2026-12-21
 ### 理解を深める追加質問
 
 - チームで、`plan`の結果をレビューしてから`apply`するには、どんな流れにするとよい？（PRに`plan`の結果を表示する）
+
+## B01-DEVOPS-003-H2
+
+### 模範解答
+
+```python
+def plan(desired, current):
+    actions = []
+    for name in sorted(set(desired) | set(current)):
+        if name not in current:
+            actions.append(("+", name))
+        elif name not in desired:
+            actions.append(("-", name))
+        elif desired[name] != current[name]:
+            actions.append(("~", name))
+    return actions
+
+
+def apply(desired, current, actions):
+    state = dict(current)
+    for sign, name in actions:
+        if sign == "-":
+            del state[name]
+        else:
+            state[name] = desired[name]
+    return state
+```
+
+### 確認ポイント
+
+- `check.py`で3/3になった
+- `set(desired) | set(current)`で、両方の名前をもれなく調べている
+- `apply`で`dict(current)`のコピーを作り、元の辞書を変えていない
+- 2回目の`plan`が空になる理由（冪等性）を説明できる
+
+### よくある誤解
+
+- 「applyは、書いたものを毎回すべて作り直す」 → 計画で「違うものだけ」を選んでいることを、演習の出力で確かめさせる
+
+### 理解を深める追加質問
+
+- `state.json`を消してから`plan`すると、どうなる？本物のTerraformで状態ファイルをなくすと、何が困る？
+
+## B01-DEVOPS-003-Q2
+
+### 模範解答
+
+今の状態の`database`が`small`、あるべき姿が`large`なので、`~ database`（変える）と表示され、`apply`すると`large`に戻される。手作業の変更は、コードにも履歴にも残らず、次の`apply`で知らないうちに元に戻されたり、ほかの人が気付かなかったりする。変更はすべてコードに書き、PRでレビューしてから`apply`する、と決めておくと、誰がいつ何を変えたかがGitに残る。
+
+### 必ず押さえる観点
+
+- コードと実際の状態のずれ（ドリフト）が、計画に表れる
+- 変更の記録とレビューを、Gitに一本化するため
+
+### よくある誤解
+
+- 「手で直したほうが速いので問題ない」 → 次の`apply`で何が起きるかを、演習のプログラムで試させる
+
+### 理解を深める追加質問
+
+- `terraform plan`を、GitHub ActionsのPRで自動実行すると、レビューにどう役立つ？

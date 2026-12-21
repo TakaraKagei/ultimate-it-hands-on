@@ -119,10 +119,10 @@ cd ~/ultimate-it-hands-on
 git switch main
 git pull
 git switch -c review/B01-GIT-004
-python 05-git/04-review/apply.py
+python 1-workspace/05-git/04-review/apply.py
 ```
 
-`apply.py`は、「クーポン割引を追加する」という変更を、`05-git/04-review/shopping.py`に加えます。
+`apply.py`は、「クーポン割引を追加する」という変更を、`1-workspace/05-git/04-review/shopping.py`に加えます。
 
 **確認：** `✅ レビューしてもらう変更を適用しました。`と表示されれば成功です。
 
