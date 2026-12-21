@@ -22,7 +22,13 @@ nav = [
       "beginner/00-start/04-claude.md",
       "beginner/00-start/05-windows-wsl.md",
     ] },
-    { "04 プログラミング・CS" = [
+    { "01 コンピュータ基礎" = [
+      "beginner/01-comp/index.md",
+      "beginner/01-comp/01-parts.md",
+      "beginner/01-comp/02-binary.md",
+      "beginner/01-comp/03-encoding.md",
+    ] },
+    { "04 プログラミング・コンピュータサイエンス" = [
       "beginner/04-prog/index.md",
       "beginner/04-prog/01-first-program.md",
     ] },

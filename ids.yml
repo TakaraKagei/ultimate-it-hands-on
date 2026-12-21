@@ -9,5 +9,8 @@ lessons:
   B01-START-004: docs/beginner/00-start/04-claude.md
   B01-START-005: docs/beginner/00-start/05-windows-wsl.md
   B01-PROG-001: docs/beginner/04-prog/01-first-program.md
+  B01-COMP-001: docs/beginner/01-comp/01-parts.md
+  B01-COMP-002: docs/beginner/01-comp/02-binary.md
+  B01-COMP-003: docs/beginner/01-comp/03-encoding.md
 
 renamed: {}
