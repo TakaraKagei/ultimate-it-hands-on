@@ -4,9 +4,9 @@ title: 仮想化とコンテナ
 level: 初級
 area: 仮想化・コンテナ
 required: true
-time_min: 25
+time_min: 35
 cost: 無料
-env: [ブラウザ]
+env: [macOS, Linux, WSL2]
 checked: 2026-12-21
 sources:
   - title: "Docker Docs：What is Docker?"
@@ -99,10 +99,100 @@ flowchart TB
 
     「WindowsのパソコンでmacOS用のアプリを試したい」とき、仮想マシンとコンテナのどちらが向いているでしょうか。「カーネル」という言葉を使って理由を説明してください。
 
+## やってみよう
+
+### STEP 1：自分のパソコンの仮想化を見つける　`B01-VIRT-001-H1`
+
+=== "macOS"
+
+    ```bash
+    uname -sr
+    sysctl kern.hv_support
+    ```
+
+    ```text
+    Darwin 25.5.0
+    kern.hv_support: 1
+    ```
+
+    `uname -sr`は、OSのカーネルの名前とバージョンです。`kern.hv_support: 1`は、このMacが仮想マシンを動かす仕組み（ハイパーバイザー）に対応している、という意味です。
+
+=== "WSL2（Windows）"
+
+    ```bash
+    uname -sr
+    ```
+
+    表示に`microsoft`や`WSL2`という文字が入っていれば、あなたは今、**Windowsの上の仮想マシンの中のLinux**を使っています。00章で準備したWSL2は、仮想マシンの仕組みを使っているのです。
+
+=== "Linux"
+
+    ```bash
+    uname -sr
+    systemd-detect-virt
+    ```
+
+    `systemd-detect-virt`は、仮想マシンの中なら`kvm`などの種類を、仮想マシンでなければ`none`を表示します。
+
+!!! info "制作時の確認"
+
+    出力例は、制作時にmacOSで確かめたものです。WSL2とLinuxの表示は、制作時には確かめていません（未検証）。
+
+**確認：** 自分のパソコンのカーネルの名前を確かめ、自分が仮想マシンの中にいるかどうかを`progress/notes.md`に書けたら成功です。
+
+### STEP 2：「自分の環境では動かない」を体験する　`B01-VIRT-001-H2`
+
+`exercises/beginner/virt/001/env_check.py`は、あるアプリに必要なものがそろっているかを確かめるスクリプトです。必要なものは、Python 3.14以上と、パッケージの`pytest`と`flask`です。まず、コードを読んでから実行します。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/virt/001/env_check.py
+```
+
+```text
+【この環境】
+  OS        : Darwin 25.5.0
+  CPUの種類 : arm64
+  Python    : 3.14.6（…/ultimate-it-hands-on/.venv/bin/python）
+
+【必要なものがそろっているか】
+  ✅ Python 3.14 以上
+  ✅ パッケージ pytest
+  ❌ パッケージ flask が入っていません
+
+このままでは、このアプリは動きません
+```
+
+次に、パソコンに最初から入っている別のPythonで、同じスクリプトを実行します（`/usr/bin/python3`がない場合は飛ばしてかまいません）。
+
+```bash
+/usr/bin/python3 exercises/beginner/virt/001/env_check.py
+```
+
+制作時のmacOSでは、次のように表示されました。
+
+```text
+  Python    : 3.9.6（/Library/Developer/CommandLineTools/usr/bin/python3）
+…
+  ❌ Python 3.14 以上が必要です（今は 3.9.6）
+  ❌ パッケージ pytest が入っていません
+  ❌ パッケージ flask が入っていません
+```
+
+**確認：** 同じパソコンでも、使うPythonによって結果が変わることを確かめられたら成功です。
+
+!!! question "考えてみよう　`B01-VIRT-001-Q3`"
+
+    STEP 2では、同じパソコンの中でさえ、「動く環境」と「動かない環境」がありました。
+
+    1. チームの5人が、それぞれ自分のパソコンでこのアプリを動かそうとすると、どんなことが起きそうでしょうか。
+    2. コンテナのイメージに「Python 3.14と`pytest`と`flask`を入れる」と書いておくと、なぜこの問題が起きにくくなるのでしょうか。
+
 ## Claudeと答え合わせしよう
 
 ```text
-B01-VIRT-001-Q2
+B01-VIRT-001-Q3
 私の考え：
 （ここに書く）
 ```

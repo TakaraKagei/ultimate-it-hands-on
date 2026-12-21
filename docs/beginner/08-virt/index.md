@@ -13,7 +13,7 @@
 
 | ID | レッスン | 必須/任意 | 目安 |
 |---|---|---|---|
-| `B01-VIRT-001` | [仮想化とコンテナ](01-virtualization.md) | 必須 | 25分 |
+| `B01-VIRT-001` | [仮想化とコンテナ](01-virtualization.md) | 必須 | 35分 |
 | `B01-VIRT-002` | [Dockerでコンテナを動かそう](02-docker.md) | 必須 | 35分 |
 | `B01-VIRT-003` | [Dockerfileを書こう](03-dockerfile.md) | 必須 | 30分 |
 

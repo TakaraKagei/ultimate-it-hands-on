@@ -4,9 +4,9 @@ title: DevOpsとCI/CD
 level: 初級
 area: DevOps・CI/CD・IaC
 required: true
-time_min: 25
+time_min: 35
 cost: 無料
-env: [ブラウザ]
+env: [macOS, Linux, WSL2]
 checked: 2026-12-21
 sources:
   - title: "GitHub Docs：GitHub Actions を理解する"
@@ -107,10 +107,79 @@ flowchart LR
 
 **確認：** 「PRとmainへのPushで動く」「教材の構造・演習・ビルド・文章をチェックしている」「GitHub Pagesに公開している」の3つが読み取れれば成功です。
 
+## 自分のパソコンでCIを再現しよう　`B01-DEVOPS-001-H2`
+
+CIがしていることは、「決められたチェックを順番に実行し、1つでも失敗したら止めて知らせる」ことです。これを小さなシェルスクリプトで再現してみます。
+
+`exercises/beginner/devops/001/ci.sh`を読みます。
+
+| 行 | 意味 |
+|---|---|
+| `set -e` | どれかのコマンドが失敗したら、そこでスクリプトを止める |
+| `python -m py_compile` | Pythonの文法が正しいかだけを確かめる |
+| `grep -rn --include="*.py" "API_KEY"` | `.py`ファイルに`API_KEY`という文字がないか探す |
+| `exit 1` | 「失敗」としてスクリプトを終える |
+
+### STEP 1：まず、そのまま実行する
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+bash exercises/beginner/devops/001/ci.sh
+echo $?
+```
+
+```text
+1. Pythonの文法チェック
+2. テスト
+3. 秘密情報が書かれていないかチェック
+✅ すべてのチェックに合格しました
+0
+```
+
+`echo $?`は、直前のコマンドの**終了コード**を表示します。`0`は成功、`0`以外は失敗です。GitHub Actionsも、この終了コードで✅か❌かを決めています。
+
+!!! question "考えてみよう　`B01-DEVOPS-001-Q3`"
+
+    「2. テスト」はまだTODOのままで、テストは1つも実行されていません。それなのに「すべてのチェックに合格しました」と表示されました。このようなCIには、どんな危険があるでしょうか。
+
+### STEP 2：テストを足して、わざと失敗させる
+
+`ci.sh`のTODOの場所に、テストを実行する1行を書きます。
+
+```bash
+python -m pytest -q "$APP"
+```
+
+もう一度実行して、`3 passed`と表示されることを確かめます。次に、`exercises/beginner/devops/001/app/calc.py`の`return a + b`を、わざと`return a - b`に変えて実行します。
+
+```bash
+bash exercises/beginner/devops/001/ci.sh
+echo $?
+```
+
+```text
+1. Pythonの文法チェック
+2. テスト
+F..                                                                      [100%]
+…
+FAILED exercises/beginner/devops/001/app/test_calc.py::test_add - assert -1 == 5
+1 failed, 2 passed in 0.01s
+1
+```
+
+テストが失敗したところで止まり、「3.」は実行されず、終了コードは`1`になりました。確かめたら、元に戻します。
+
+```bash
+git restore exercises/beginner/devops/001/app/calc.py
+```
+
+**確認：** テストの1行を足した`ci.sh`が、成功のときは`0`、テストが失敗したときは`1`を返すことを確かめられたら成功です。
+
 ## Claudeと答え合わせしよう
 
 ```text
-B01-DEVOPS-001-Q1
+B01-DEVOPS-001-Q3
 私の考え：
 （ここに書く）
 ```
