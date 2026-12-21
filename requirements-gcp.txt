@@ -1,0 +1,4 @@
+# 09章の発展レッスン（B01-CLOUD-004・005）で、Google Cloud を選んだ人が使う追加のパッケージ（任意）
+# インストール：pip install -r requirements-gcp.txt
+google-cloud-storage==3.18.2
+functions-framework==3.10.3

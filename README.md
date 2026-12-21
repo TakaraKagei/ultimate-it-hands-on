@@ -20,6 +20,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 # （14章 AI・機械学習の演習を行うときだけ）pip install -r requirements-ml.txt
+# （09章の発展レッスンで、選んだクラウドに合わせて）pip install -r requirements-aws.txt または requirements-gcp.txt
 
 # 3. 作業フォルダをVS Codeで開く（ここでファイルを作っていく）
 code 1-workspace

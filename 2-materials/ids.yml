@@ -44,6 +44,8 @@ lessons:
   B01-CLOUD-001: 2-materials/lessons/beginner/09-cloud/01-cloud.md
   B01-CLOUD-002: 2-materials/lessons/beginner/09-cloud/02-services.md
   B01-CLOUD-003: 2-materials/lessons/beginner/09-cloud/03-try-cloud.md
+  B01-CLOUD-004: 2-materials/lessons/beginner/09-cloud/04-cli-sdk.md
+  B01-CLOUD-005: 2-materials/lessons/beginner/09-cloud/05-serverless.md
   B01-DEVOPS-001: 2-materials/lessons/beginner/10-devops/01-cicd.md
   B01-DEVOPS-002: 2-materials/lessons/beginner/10-devops/02-actions.md
   B01-DEVOPS-003: 2-materials/lessons/beginner/10-devops/03-iac.md

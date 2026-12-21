@@ -1,0 +1,4 @@
+# 09章の発展レッスン（B01-CLOUD-004・005）で、AWS を選んだ人が使う追加のパッケージ（任意）
+# インストール：pip install -r requirements-aws.txt
+# aws login の認証情報を使うため、AWS Common Runtime（crt）付きで入れる
+boto3[crt]==1.45.5

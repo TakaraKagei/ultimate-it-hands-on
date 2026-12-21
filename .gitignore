@@ -5,7 +5,7 @@ __pycache__/
 .pytest_cache/
 
 # サイトのビルド結果・キャッシュ
-site/
+/site/
 .cache/
 
 # Node（textlint / markdownlint）
@@ -43,4 +43,6 @@ Thumbs.db
 2-materials/answers/beginner/cap/app/data/
 1-workspace/09-cloud/02-services/bucket/
 1-workspace/10-devops/03-iac/state.json
+1-workspace/09-cloud/04-cli-sdk/downloaded.html
+1-workspace/09-cloud/05-serverless/function.zip
 1-workspace/10-devops/04-review/releases/

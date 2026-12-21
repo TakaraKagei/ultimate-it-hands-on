@@ -212,6 +212,18 @@
 | <span class="term-star">★</span>サーバーレス | サーバーを意識せず、呼ばれたときだけプログラムが動く仕組み | [クラウドの主なサービス](../beginner/09-cloud/02-services.md) |
 | ☆ブロックストレージ | 仮想サーバーにつなぐディスクのようなストレージ | [クラウドの主なサービス](../beginner/09-cloud/02-services.md) |
 | ☆VPC | クラウドの中の、自分専用のネットワーク | [クラウドの主なサービス](../beginner/09-cloud/02-services.md) |
+| <span class="term-star">★</span>SDK | プログラムからサービスを使うための、ライブラリなどのまとまり | [発展：CLIとSDKでクラウドのストレージを操作しよう](../beginner/09-cloud/04-cli-sdk.md) |
+| <span class="term-star">★</span>認証情報 | 「誰が操作しているか」をクラウドに示す情報 | [発展：CLIとSDKでクラウドのストレージを操作しよう](../beginner/09-cloud/04-cli-sdk.md) |
+| <span class="term-star">★</span>リージョン | クラウドのデータセンターがある地域。東京・大阪・アイオワなど | [発展：CLIとSDKでクラウドのストレージを操作しよう](../beginner/09-cloud/04-cli-sdk.md) |
+| ☆アクセスキー | 長い期間使える認証情報。漏れると、他人に使われてしまう | [発展：CLIとSDKでクラウドのストレージを操作しよう](../beginner/09-cloud/04-cli-sdk.md) |
+| ☆ETag | S3がオブジェクトごとに付ける値。小さなファイルではMD5と同じになる | [発展：CLIとSDKでクラウドのストレージを操作しよう](../beginner/09-cloud/04-cli-sdk.md) |
+| ☆ドライラン（Dry run） | 実際には変更せず、何が起きるかだけを表示すること | [発展：CLIとSDKでクラウドのストレージを操作しよう](../beginner/09-cloud/04-cli-sdk.md) |
+| <span class="term-star">★</span>エンドポイント | APIを呼び出すときの、URLなどの宛先 | [発展：サーバーレスでAPIを公開しよう](../beginner/09-cloud/05-serverless.md) |
+| <span class="term-star">★</span>ハンドラー（Handler） | リクエストやイベントが届いたときに、呼ばれる関数 | [発展：サーバーレスでAPIを公開しよう](../beginner/09-cloud/05-serverless.md) |
+| ☆関数URL | Lambdaの関数に付ける、専用のHTTPSのURL | [発展：サーバーレスでAPIを公開しよう](../beginner/09-cloud/05-serverless.md) |
+| ☆実行ロール | Lambdaの関数が、ほかのサービスを使うときの権限 | [発展：サーバーレスでAPIを公開しよう](../beginner/09-cloud/05-serverless.md) |
+| ☆サービスアカウント | 人ではなく、プログラムが使うためのGoogle Cloudのアカウント | [発展：サーバーレスでAPIを公開しよう](../beginner/09-cloud/05-serverless.md) |
+| ☆コールドスタート | しばらく呼ばれていない関数を、準備から始めるため、最初の呼び出しが遅くなること | [発展：サーバーレスでAPIを公開しよう](../beginner/09-cloud/05-serverless.md) |
 
 ## 10 DevOps・CI/CD・IaC
 

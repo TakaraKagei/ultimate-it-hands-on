@@ -86,6 +86,8 @@ nav = [
       "beginner/09-cloud/01-cloud.md",
       "beginner/09-cloud/02-services.md",
       "beginner/09-cloud/03-try-cloud.md",
+      "beginner/09-cloud/04-cli-sdk.md",
+      "beginner/09-cloud/05-serverless.md",
     ] },
     { "10 DevOps・CI/CD・IaC" = [
       "beginner/10-devops/index.md",
