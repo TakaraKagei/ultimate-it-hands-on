@@ -29,8 +29,9 @@ class Alerter:
         self.alerting = False    # 今、異常を知らせている最中か
 
     def record(self, ok):
-        # TODO 2: 成功したら、知らせている最中なら "RECOVERED" を返して状態を戻す。
-        #         失敗したら回数を1増やし、threshold 回になったときに1回だけ "ALERT" を返す。
+        """1回分の結果（成功なら True）を受け取り、"ALERT"・"RECOVERED"・None のどれかを返す。"""
+        # TODO 2: 成功したとき：知らせている最中なら "RECOVERED" を返し、状態を戻す。
+        #         失敗したとき：回数を1増やし、threshold 回目で1回だけ "ALERT" を返す。
         #         それ以外は None を返す
         if ok:
             self.failures = 0

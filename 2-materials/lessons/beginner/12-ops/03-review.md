@@ -4,7 +4,7 @@ title: 第4部 確認問題
 level: 初級
 area: 運用・監視・SRE
 required: true
-time_min: 45
+time_min: 55
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -45,63 +45,64 @@ mkdir -p 12-ops/03-review
 touch 12-ops/03-review/monitor.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="12-ops/03-review/monitor.py"
-"""Webサーバーを定期的に確かめ、続けて失敗したら知らせる、小さな監視ツール（第4部のまとめ）。
+<!-- design:12-ops/03-review/monitor.py -->
+**`12-ops/03-review/monitor.py`の設計**
 
-1回の失敗ですぐ知らせると、たまたまの失敗で何度も起こされてしまいます。
-「3回続けて失敗したら知らせる」「直ったら知らせる」とするのが、よくある工夫です。
-"""
-import sys
-import time
-import urllib.request
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Webサーバーを定期的に確かめ、続けて失敗したら知らせる、小さな監視ツール（第4部のまとめ）。"""`
+2. 使うモジュールを読み込みます。
 
+    ```python
+    import sys
+    import time
+    import urllib.request
+    ```
 
-def check(url, timeout=2):
-    """URL にアクセスし、(成功したか, かかったミリ秒) を返す。200番台なら成功。"""
-    start = time.perf_counter()
-    try:
-        # TODO 1: urllib.request.urlopen(url, timeout=timeout) で開き、ステータス（status）が 200〜299 なら ok を True にしよう
-        ...
-    except OSError:          # つながらない・時間切れ・404 や 500（HTTPError）など
-        ok = False
-    return ok, round((time.perf_counter() - start) * 1000)
+3. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `check(url, timeout=2)` | URL にアクセスし、`(`成功したか, かかったミリ秒) を返す。200番台なら成功。 |
 
-class Alerter:
-    """結果を順に受け取り、知らせるべきときに文字列を返す。"""
+4. クラス`Alerter`を作ります（1行目は`class Alerter:`）。結果を順に受け取り、知らせるべきときに文字列を返す。
 
-    def __init__(self, threshold=3):
-        self.threshold = threshold
-        self.failures = 0        # 続けて失敗した回数
-        self.alerting = False    # 今、異常を知らせている最中か
+    `Alerter(threshold=3)`で作ったときに、`__init__`で次の属性を用意します。
 
-    def record(self, ok):
-        # TODO 2: 成功したら、知らせている最中なら "RECOVERED" を返して状態を戻す。
-        #         失敗したら回数を1増やし、threshold 回になったときに1回だけ "ALERT" を返す。
-        #         それ以外は None を返す
-        ...
+    | 属性 | 最初の値 | 意味 |
+    |---|---|---|
+    | `self.threshold` | `threshold` | 引数をそのまま覚える |
+    | `self.failures` | `0` | 続けて失敗した回数 |
+    | `self.alerting` | `False` | 今、異常を知らせている最中か |
 
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-if __name__ == "__main__":
-    url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8011/"
-    alerter = Alerter()
-    print(f"{url} を2秒ごとに確かめます。Ctrl+C で終わります。")
-    try:
-        while True:
-            ok, ms = check(url)
-            event = alerter.record(ok)
-            print(f"{time.strftime('%H:%M:%S')} {'OK ' if ok else 'NG '} {ms}ms {event or ''}")
-            time.sleep(2)
-    except KeyboardInterrupt:
-        print("\n終わります")
-```
+    | メソッド | すること |
+    |---|---|
+    | `Alerter.record(ok)` | 1回分の結果（成功なら True）を受け取り、`"ALERT"`・`"RECOVERED"`・None のどれかを返す。 |
 
-骨組みの`...`の部分を、自分で書きます。
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-- TODO 1：`urllib.request.urlopen`でURLを開き、ステータスが200番台なら成功にする
-- TODO 2：続けて失敗した回数を数え、ちょうど3回で1回だけ`ALERT`、成功したら`RECOVERED`
+    ```python
+    if __name__ == "__main__":
+        url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8011/"
+        alerter = Alerter()
+        print(f"{url} を2秒ごとに確かめます。Ctrl+C で終わります。")
+        try:
+            while True:
+                ok, ms = check(url)
+                event = alerter.record(ok)
+                print(f"{time.strftime('%H:%M:%S')} {'OK ' if ok else 'NG '} {ms}ms {event or ''}")
+                time.sleep(2)
+        except KeyboardInterrupt:
+            print("\n終わります")
+    ```
+
+**書き方のヒント**（迷ったときに読みます）
+
+- `check`：`urllib.request.urlopen(url, timeout=timeout)` で開き、ステータス（`status`）が 200〜299 なら `ok` を True にする
+- `Alerter.record`：成功したとき：知らせている最中なら `"RECOVERED"` を返し、状態を戻す。失敗したとき：回数を1増やし、`threshold` 回目で1回だけ `"ALERT"` を返す。それ以外は None を返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

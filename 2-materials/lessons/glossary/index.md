@@ -112,6 +112,8 @@
 | <span class="term-star">★</span>要件 | 作るものに求められること | [テストと開発の流れ](../beginner/04-prog/06-test.md) |
 | ☆assert | 「この条件が正しいはず」と確かめる命令 | [テストと開発の流れ](../beginner/04-prog/06-test.md) |
 | ☆リリース（Release） | 作ったものを公開して使ってもらうこと | [テストと開発の流れ](../beginner/04-prog/06-test.md) |
+| ☆設計（design） | 作るものの形（関数の名前・受け取るもの・返すもの・すること）を、書く前に決めたもの | [設計からプログラムを書こう](../beginner/04-prog/07-from-design.md) |
+| ☆docstring | 関数やファイルの最初に書く、何をするかの説明の文字列（`"""…"""`） | [設計からプログラムを書こう](../beginner/04-prog/07-from-design.md) |
 
 ## 05 Git・GitHub
 

@@ -35,8 +35,8 @@ def evaluate(model, X_test, y_test):
 
 def compare_depths(X_train, X_test, y_train, y_test, depths):
     """木の深さ（max_depth）を変えて学習し、(深さ, 学習用の正解率, テスト用の正解率) のリストを返す。"""
-    # TODO 4: depths の1つずつについて、DecisionTreeClassifier(max_depth=深さ, random_state=0) を作り、
-    #         学習させ、evaluate で学習用とテスト用の正解率を測って、results に追加しよう
+    # TODO 4: depths の1つずつについて、DecisionTreeClassifier(max_depth=深さ, random_state=0) を作って学習させよう。
+    #         evaluate で学習用とテスト用の正解率を測り、results に追加しよう
     results = []
     for depth in depths:
         model = DecisionTreeClassifier(max_depth=depth, random_state=0)

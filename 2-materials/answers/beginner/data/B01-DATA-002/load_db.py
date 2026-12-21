@@ -24,7 +24,7 @@ def load(rows, conn):
 
 def sales_by_store(conn):
     """店ごとの売上（数量×単価の合計）を、多い順に [(店, 売上), ...] で返す。"""
-    # TODO 2: GROUP BY store と SUM(quantity * price) と ORDER BY を使う SQL を書こう
+    # TODO 2: GROUP BY store、SUM(quantity * price)、ORDER BY を使う SQL を書こう
     sql = "SELECT store, SUM(quantity * price) AS total FROM sales GROUP BY store ORDER BY total DESC"
     return conn.execute(sql).fetchall()
 

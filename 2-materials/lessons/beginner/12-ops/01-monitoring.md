@@ -4,7 +4,7 @@ title: 運用と監視
 level: 初級
 area: 運用・監視・SRE
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [ブラウザ, macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -158,59 +158,55 @@ mkdir -p 12-ops/01-monitoring
 touch 12-ops/01-monitoring/slo.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="12-ops/01-monitoring/slo.py"
-"""アクセスログから、監視の数字（可用性・p95・エラーバジェット）を計算するプログラム。
+<!-- design:12-ops/01-monitoring/slo.py -->
+**`12-ops/01-monitoring/slo.py`の設計**
 
-ログの1行： 2026-12-21T10:00:08 GET /api/items 200 51ms
-"""
-LOG = "12-ops/02-incident/logs/access.log"   # 12章 OPS-002 でも使うログ
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アクセスログから、監視の数字（可用性・p95・エラーバジェット）を計算するプログラム。"""`
+2. 決まった値を書きます。
 
+    ```python
+    LOG = "12-ops/02-incident/logs/access.log"   # 12章 OPS-002 でも使うログ
+    ```
 
-def parse(line):
-    """1行から (ステータスコード, 応答時間ミリ秒) を取り出す。"""
-    parts = line.split()
-    # TODO 1: 4つ目（parts[3]）を整数に、5つ目（parts[4]）から "ms" を取り除いて整数にして返そう
-    return ...
+3. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `parse(line)` | 1行から `(`ステータスコード, 応答時間ミリ秒) を取り出す。 |
+    | `availability(statuses)` | `5xx`（サーバーのエラー）ではないリクエストの割合（0〜1）を返す。 |
+    | `percentile(values, p)` | 小さい順に並べて、`p` パーセントの位置にある値を返す（`p95` なら、95% はこれ以下）。 |
 
-def availability(statuses):
-    """5xx（サーバーのエラー）ではないリクエストの割合（0〜1）を返す。"""
-    # TODO 2: 500 未満のステータスの数 ÷ 全体の数 を返そう
-    ...
+4. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def error_budget_minutes(slo, days=30):
+        """SLO（例：0.999）のとき、days 日のうち止まってよい分数を返す。"""
+        return days * 24 * 60 * (1 - slo)
+    ```
 
-def percentile(values, p):
-    """小さい順に並べて、p パーセントの位置にある値を返す（p95 なら、95% はこれ以下）。"""
-    ordered = sorted(values)
-    # TODO 3: 位置は「全体の数 × p ÷ 100 を切り上げた番号」（1から数える）。リストの番号は0からなので、1を引く
-    index = ...
-    return ordered[max(index, 0)]
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        with open(LOG, encoding="utf-8") as f:
+            rows = [parse(line) for line in f if line.strip()]
+        statuses = [s for s, _ in rows]
+        times = [t for _, t in rows]
+        print(f"リクエスト数：{len(rows)}")
+        print(f"可用性　　　：{availability(statuses):.2%}")
+        print(f"p50 の応答　：{percentile(times, 50)}ms")
+        print(f"p95 の応答　：{percentile(times, 95)}ms")
+        print(f"SLO 99.9% の、30日のエラーバジェット：{error_budget_minutes(0.999):.1f}分")
+    ```
 
-def error_budget_minutes(slo, days=30):
-    """SLO（例：0.999）のとき、days 日のうち止まってよい分数を返す。"""
-    return days * 24 * 60 * (1 - slo)
+**書き方のヒント**（迷ったときに読みます）
 
-
-if __name__ == "__main__":
-    with open(LOG, encoding="utf-8") as f:
-        rows = [parse(line) for line in f if line.strip()]
-    statuses = [s for s, _ in rows]
-    times = [t for _, t in rows]
-    print(f"リクエスト数：{len(rows)}")
-    print(f"可用性　　　：{availability(statuses):.2%}")
-    print(f"p50 の応答　：{percentile(times, 50)}ms")
-    print(f"p95 の応答　：{percentile(times, 95)}ms")
-    print(f"SLO 99.9% の、30日のエラーバジェット：{error_budget_minutes(0.999):.1f}分")
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：1行から、ステータスコードと応答時間（`ms`を取り除く）を整数で取り出す
-- TODO 2：500未満の数÷全体の数
-- TODO 3：パーセンタイルの位置を計算する（`-(-a // b)`は、割り算の切り上げです）
+- `parse`：4つ目（`parts[3]`）を整数に、5つ目（`parts[4]`）から `"ms"` を取り除いて整数にして返す
+- `availability`：500 未満のステータスの数 ÷ 全体の数 を返す
+- `percentile`：位置は「全体の数 × `p` ÷ 100 を切り上げた番号」（1から数える）。リストの番号は0からなので、1を引く
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

@@ -33,7 +33,7 @@ class Router:
         params = {}
         for p, a in zip(p_parts, a_parts):
             # TODO 1: p が "{id}" のような形なら、params["id"] = a とする。
-            #         そうでなければ、p と a が同じでないと合わない（None を返す）
+            #         そうでなければ、p と a が同じときだけ合う（違えば None を返す）
             if p.startswith("{") and p.endswith("}"):
                 params[p[1:-1]] = a
             elif p != a:

@@ -4,7 +4,7 @@ title: CSVを整えて集計しよう
 level: 初級
 area: データエンジニアリング
 required: true
-time_min: 60
+time_min: 80
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -102,104 +102,82 @@ mkdir -p 13-data/02-csv
 touch 13-data/02-csv/clean.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="13-data/02-csv/clean.py"
-"""売上のCSVを整えて（不正なデータを除き）、カテゴリーごとに集計するプログラム。
+<!-- design:13-data/02-csv/clean.py -->
+**`13-data/02-csv/clean.py`の設計**
 
-ETL の流れ：
-    Extract（取り出す）  : read_rows で CSV を読む
-    Transform（変える）  : clean_rows で不正なデータを除き、形を整える
-    Load（書き出す）     : write_summary で集計結果を CSV に書く
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""売上のCSVを整えて（不正なデータを除き）、カテゴリーごとに集計するプログラム。"""`
+2. 使うモジュールを読み込みます。
 
-import csv
-from pathlib import Path
+    ```python
+    import csv
+    from pathlib import Path
+    ```
 
-HERE = Path(__file__).resolve().parent
-INPUT = HERE / "data" / "sales.csv"
-OUTPUT = HERE / "summary.csv"
+3. 決まった値を書きます。
 
+    ```python
+    HERE = Path(__file__).resolve().parent
+    INPUT = HERE / "data" / "sales.csv"
+    OUTPUT = HERE / "summary.csv"
+    ```
 
-def read_rows(path=INPUT):
-    """CSVを読み、1行ずつ辞書にしたリストを返す。"""
-    with open(path, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+4. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def read_rows(path=INPUT):
+        """CSVを読み、1行ずつ辞書にしたリストを返す。"""
+        with open(path, encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+    ```
 
-def clean_rows(rows):
-    """不正なデータを除き、整えた行のリストを返す。
+5. 次の関数を、**中身を自分で考えて**書きます。
 
-    - category の前後の空白を取り除く
-    - quantity が整数でない行・1未満の行は除く
-    - まったく同じ内容の行が2回以上あれば、2回目以降は除く
-    - quantity と price は整数（int）にする
-    """
-    cleaned = []
-    seen = set()  # すでに見た行を覚えておく
-    for row in rows:
-        category = row["category"].strip()
+    | 関数 | すること |
+    |---|---|
+    | `clean_rows(rows)` | 不正なデータを除き、整えた行のリストを返す。<br>・`category` の前後の空白を取り除く<br>・`quantity` が整数でない行・1未満の行は除く<br>・まったく同じ内容の行が2回以上あれば、2回目以降は除く<br>・`quantity` と `price` は整数（`int`）にする |
 
-        # TODO 1: quantity が整数に変換できない行は、飛ばそう（continue）
-        # ヒント：
-        #   try:
-        #       quantity = int(row["quantity"])
-        #   except ValueError:
-        #       continue
-        ...
+6. 次の下準備の関数は、このまま打ち込みます。
 
-        # TODO 2: quantity が1未満の行は、飛ばそう
-        ...
+    ```python
+    def summarize(rows):
+        """カテゴリーごとの売上金額（quantity × price）の合計を辞書で返す。"""
+        totals = {}
+        for row in rows:
+            amount = row["quantity"] * row["price"]
+            totals[row["category"]] = totals.get(row["category"], 0) + amount
+        return totals
 
-        key = (row["date"], row["store"], row["product"], category, quantity, row["price"])
-        # TODO 3: key がすでに seen にあれば飛ばし、なければ seen に追加しよう
-        ...
+    def write_summary(totals, path=OUTPUT):
+        """集計結果を CSV に書き出す。"""
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["category", "sales"])
+            for category, sales in sorted(totals.items()):
+                writer.writerow([category, sales])
+    ```
 
-        cleaned.append({
-            "date": row["date"],
-            "store": row["store"],
-            "product": row["product"],
-            "category": category,
-            "quantity": quantity,
-            "price": int(row["price"]),
-        })
-    return cleaned
+7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-
-def summarize(rows):
-    """カテゴリーごとの売上金額（quantity × price）の合計を辞書で返す。"""
-    totals = {}
-    for row in rows:
-        amount = row["quantity"] * row["price"]
-        totals[row["category"]] = totals.get(row["category"], 0) + amount
-    return totals
-
-
-def write_summary(totals, path=OUTPUT):
-    """集計結果を CSV に書き出す。"""
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["category", "sales"])
+    ```python
+    if __name__ == "__main__":
+        rows = read_rows()
+        cleaned = clean_rows(rows)
+        print(f"読み込んだ行: {len(rows)} 行 → 整えた後: {len(cleaned)} 行")
+        totals = summarize(cleaned)
+        write_summary(totals)
         for category, sales in sorted(totals.items()):
-            writer.writerow([category, sales])
+            print(f"{category}: {sales} 円")
+        print(f"{OUTPUT.name} に書き出しました")
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-if __name__ == "__main__":
-    rows = read_rows()
-    cleaned = clean_rows(rows)
-    print(f"読み込んだ行: {len(rows)} 行 → 整えた後: {len(cleaned)} 行")
-    totals = summarize(cleaned)
-    write_summary(totals)
-    for category, sales in sorted(totals.items()):
-        print(f"{category}: {sales} 円")
-    print(f"{OUTPUT.name} に書き出しました")
-```
-
-`13-data/02-csv/clean.py`の`clean_rows`の`...`を自分で書きます。
-
-- TODO 1：`quantity`が整数に変換できない行を飛ばす
-- TODO 2：`quantity`が1未満の行を飛ばす
-- TODO 3：まったく同じ内容の行の、2回目以降を飛ばす
+- `clean_rows`：`quantity` が整数に変換できない行は、飛ばす（`continue`）
+- `clean_rows`：`quantity` が1未満の行は、飛ばす
+- `clean_rows`：`key` がすでに `seen` にあれば飛ばし、なければ `seen` に追加する
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -257,52 +235,48 @@ mkdir -p 13-data/02-csv
 touch 13-data/02-csv/load_db.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="13-data/02-csv/load_db.py"
-"""整えた売上データを、データベース（SQLite）に読み込み（Load）、SQL で集計するプログラム。
+<!-- design:13-data/02-csv/load_db.py -->
+**`13-data/02-csv/load_db.py`の設計**
 
-H1 の clean.py で整えた行（Transform まで終わったもの）を使います。
-データが大きくなると、データベースに入れてから SQL で集計するほうが、速くて柔軟です。
-"""
-import sqlite3
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""整えた売上データを、データベース（SQLite）に読み込み（Load）、SQL で集計するプログラム。"""`
+2. 使うモジュールを読み込みます。
 
-from clean import clean_rows, read_rows   # H1 で作った関数を使う（同じフォルダにある clean.py）
+    ```python
+    import sqlite3
+    from clean import clean_rows, read_rows   # H1 で作った関数を使う（同じフォルダにある clean.py）
+    ```
 
-DB_PATH = "13-data/02-csv/sales.db"
+3. 決まった値を書きます。
 
+    ```python
+    DB_PATH = "13-data/02-csv/sales.db"
+    ```
 
-def load(rows, conn):
-    """整えた行を sales テーブルに入れ、入れた行数を返す。"""
-    conn.execute("DROP TABLE IF EXISTS sales")
-    conn.execute("""CREATE TABLE sales (
-        date TEXT, store TEXT, product TEXT, category TEXT, quantity INTEGER, price INTEGER)""")
-    values = [(r["date"], r["store"], r["product"], r["category"], r["quantity"], r["price"]) for r in rows]
-    # TODO 1: executemany と ? のプレースホルダー6つで、values をまとめて INSERT しよう
-    ...
-    conn.commit()
-    return len(values)
+4. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `load(rows, conn)` | 整えた行を `sales` テーブルに入れ、入れた行数を返す。 |
+    | `sales_by_store(conn)` | 店ごとの売上（数量×単価の合計）を、多い順に `[(`店, 売上`), ...]` で返す。 |
 
-def sales_by_store(conn):
-    """店ごとの売上（数量×単価の合計）を、多い順に [(店, 売上), ...] で返す。"""
-    # TODO 2: GROUP BY store と SUM(quantity * price) と ORDER BY を使う SQL を書こう
-    sql = ...
-    return conn.execute(sql).fetchall()
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        conn = sqlite3.connect(DB_PATH)
+        print(f"{load(clean_rows(read_rows()), conn)}行を {DB_PATH} に入れました")
+        for store, total in sales_by_store(conn):
+            print(f"  {store}：{total:,}円")
+        conn.close()
+    ```
 
-if __name__ == "__main__":
-    conn = sqlite3.connect(DB_PATH)
-    print(f"{load(clean_rows(read_rows()), conn)}行を {DB_PATH} に入れました")
-    for store, total in sales_by_store(conn):
-        print(f"  {store}：{total:,}円")
-    conn.close()
-```
+**書き方のヒント**（迷ったときに読みます）
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`executemany`と`?`を6つ使って、まとめて`INSERT`する
-- TODO 2：`GROUP BY`と`SUM`と`ORDER BY`で、店ごとの売上を多い順に出す
+- `load`：`executemany` と ? のプレースホルダー6つで、`values` をまとめて INSERT する
+- `sales_by_store`：`GROUP BY store`、`SUM(quantity * price)`、ORDER BY を使う SQL を書く
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

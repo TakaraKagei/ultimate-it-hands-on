@@ -4,7 +4,7 @@ title: Webの仕組み
 level: 初級
 area: Web・アプリケーション
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -126,79 +126,67 @@ mkdir -p 06-web/01-web 06-web/01-web/public
 touch 06-web/01-web/mini_web.py 06-web/01-web/public/index.html
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、自分で書きます。Pythonのファイルは、設計を見ながら一から書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。それ以外のファイルは、載せてある内容を、1行ずつ意味を考えながら打ち込みます。
 
-```python title="06-web/01-web/mini_web.py"
-"""URL を分解し、静的なページと動的なページを返す、小さな Web サーバー。
+<!-- design:06-web/01-web/mini_web.py -->
+**`06-web/01-web/mini_web.py`の設計**
 
-使い方:
-    python 06-web/01-web/mini_web.py
-    ブラウザで http://127.0.0.1:8009/index.html と http://127.0.0.1:8009/hello?name=太郎 を開く
-"""
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
-from urllib.parse import unquote
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""URL を分解し、静的なページと動的なページを返す、小さな Web サーバー。"""`
+2. 使うモジュールを読み込みます。
 
-PORT = 8009
-PUBLIC = Path(__file__).parent / "public"     # 静的なファイルを置くフォルダ
+    ```python
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from pathlib import Path
+    from urllib.parse import unquote
+    ```
 
+3. 決まった値を書きます。
 
-def parse_url(url):
-    """URL を、部品ごとの辞書に分ける。例：
-    "https://example.com:8443/search?q=it&page=2#top" →
-    {"scheme": "https", "host": "example.com", "port": 8443, "path": "/search",
-     "query": {"q": "it", "page": "2"}}
-    """
-    url = url.split("#")[0]                               # # から後ろ（ページ内の場所）は使わない
-    scheme, rest = url.split("://", 1)
-    host_port, slash, path_query = rest.partition("/")
-    path, _, query_text = ("/" + path_query).partition("?")
-    # TODO 1: host_port が "example.com:8443" ならホストとポートに分ける。
-    #         ポートがなければ、http なら 80、https なら 443
-    ...
-    return {"scheme": scheme, "host": host, "port": port, "path": path, "query": parse_query(query_text)}
+    ```python
+    PORT = 8009
+    PUBLIC = Path(__file__).parent / "public"     # 静的なファイルを置くフォルダ
+    ```
 
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-def parse_query(text):
-    """"q=it&page=2" を {"q": "it", "page": "2"} にする。"""
-    query = {}
-    for pair in text.split("&"):
-        if not pair:
-            continue
-        # TODO 2: "名前=値" を「=」で分け、値は unquote で日本語などに戻して、query に入れよう
-        ...
-    return query
+    | 関数 | すること |
+    |---|---|
+    | `parse_url(url)` | URL を、部品ごとの辞書に分ける。例： `"https://example.com:8443/search?q=it&page=2#top"` → `{"scheme": "https", "host": "example.com", "port": 8443, "path": "/search"`, `"query": {"q": "it", "page": "2"}}` |
+    | `parse_query(text)` | `"q=it&page=2"` を `{"q": "it", "page": "2"}` にする。 |
+    | `make_response(path_and_query)` | リクエストのパス（例：`"/hello?name=`太郎`"`）から、`(`ステータスコード, 本文) を作る。 |
 
+5. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
 
-def make_response(path_and_query):
-    """リクエストのパス（例："/hello?name=太郎"）から、(ステータスコード, 本文) を作る。"""
-    info = parse_url("http://localhost" + path_and_query)
-    if info["path"] == "/hello":
-        # TODO 3: 動的なページ。名前（なければ「ゲスト」）を入れて「こんにちは、〇〇さん」を返そう
-        ...
-    file = PUBLIC / info["path"].lstrip("/")             # 静的なページ：ファイルをそのまま返す
-    if file.is_file():
-        return 200, file.read_text(encoding="utf-8")
-    return 404, "<h1>ページが見つかりません</h1>"
+    クラスの中の、次の部分は、このまま打ち込みます。
 
+    ```python
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            status, body = make_response(self.path)
+            data = body.encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+    ```
 
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        status, body = make_response(self.path)
-        data = body.encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        for url in ["https://example.com/", "http://127.0.0.1:8009/hello?name=%E5%A4%AA%E9%83%8E#top"]:
+            print(parse_url(url))
+        print(f"\nhttp://127.0.0.1:{PORT}/index.html で待っています（Ctrl+C で止まります）")
+        HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    ```
 
-if __name__ == "__main__":
-    for url in ["https://example.com/", "http://127.0.0.1:8009/hello?name=%E5%A4%AA%E9%83%8E#top"]:
-        print(parse_url(url))
-    print(f"\nhttp://127.0.0.1:{PORT}/index.html で待っています（Ctrl+C で止まります）")
-    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
-```
+**書き方のヒント**（迷ったときに読みます）
+
+- `parse_url`：`host_port` が `"example.com:8443"` ならホストとポートに分ける。ポートがなければ、`http` なら 80、`https` なら 443
+- `parse_query`：`"`名前`=`値`"` を「`=`」で分け、値は `unquote` で日本語などに戻して、`query` に入れる
+- `make_response`：動的なページ。名前（なければ「ゲスト」）を入れて「こんにちは、〇〇さん」を返す
+<!-- /design -->
 
 ```html title="06-web/01-web/public/index.html"
 <!DOCTYPE html>
@@ -211,12 +199,6 @@ if __name__ == "__main__":
 </body>
 </html>
 ```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`parse_url`　ホストとポートに分ける。ポートがなければ、httpは80、httpsは443
-- TODO 2：`parse_query`　`?`の後ろの`name=値&…`を辞書にする
-- TODO 3：`make_response`　`/hello`は、名前を入れたページをその場で作って返す（動的なページ）
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

@@ -4,10 +4,12 @@ title: Dockerfileを書こう
 level: 初級
 area: 仮想化・コンテナ
 required: true
-time_min: 50
+time_min: 60
 cost: 無料（Docker Desktopは条件あり）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
+versions:
+  docker: "29.5"
 sources:
   - title: "Docker Docs：Dockerfile reference"
     url: "https://docs.docker.com/reference/dockerfile/"
@@ -15,9 +17,9 @@ sources:
 
 # Dockerfileを書こう
 
-!!! warning "未検証"
+!!! info "Dockerがなくても進められます"
 
-    `docker build`と`docker run`の手順は、制作時の確認環境にDockerがなかったため、実行して確かめていません。Dockerfileの書き方の確認（`check.py`）は、Dockerがなくても実行できます。
+    Dockerfileの書き方の確認（`check.py`）と、層の仕組みの演習は、Dockerがなくても実行できます。`docker build`・`docker run`の手順は、Docker 29.5で動くことを確かめています。
 
 ## このページでできるようになること
 
@@ -80,7 +82,7 @@ mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/app.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
 ```python title="08-virt/03-dockerfile/app.py"
 """コンテナの中で動かす、小さなAPIサーバー。
@@ -135,7 +137,7 @@ mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/Dockerfile
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、自分で書きます。Pythonのファイルは、設計を見ながら一から書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。それ以外のファイルは、載せてある内容を、1行ずつ意味を考えながら打ち込みます。
 
 ```dockerfile title="08-virt/03-dockerfile/Dockerfile"
 # app.py を動かすコンテナイメージの作り方
@@ -157,12 +159,6 @@ EXPOSE 8000
 # ヒント：CMD ["コマンド", "引数"]
 # ← ここを自分で書く
 ```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：もとにするイメージとして`python:3.14-slim`を指定する
-- TODO 2：`app.py`を作業フォルダにコピーする
-- TODO 3：起動するコマンド`python app.py`を書く
 
 Dockerがなくても、書き方は確かめられます。
 
@@ -221,68 +217,57 @@ mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/layers.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="08-virt/03-dockerfile/layers.py"
-"""Docker のビルドで、どの層（レイヤー）が作り直しになるかを計算するプログラム。
+<!-- design:08-virt/03-dockerfile/layers.py -->
+**`08-virt/03-dockerfile/layers.py`の設計**
 
-Docker は Dockerfile の命令を上から順に実行し、命令ごとに「層」を作って保存（キャッシュ）します。
-次のビルドでは、前と同じ命令で、使うファイルも変わっていなければ、保存した層をそのまま使います。
-ただし、ある層を作り直すと、それより下の層は、すべて作り直しになります（上の層の上に積み重なっているため）。
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Docker のビルドで、どの層（レイヤー）が作り直しになるかを計算するプログラム。"""`
+2. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `uses_changed_file(instruction, changed)` | 命令が、変更されたファイルを使うかを返す。COPY の命令だけがファイルを使うとする。 |
+    | `rebuild_steps(instructions, changed)` | 作り直しになる命令の番号（0から）のリストを返す。 |
 
-def uses_changed_file(instruction, changed):
-    """命令が、変更されたファイルを使うかを返す。COPY の命令だけがファイルを使うとする。"""
-    parts = instruction.split()
-    if parts[0] != "COPY":
-        return False
-    sources = parts[1:-1]                 # COPY 元1 元2 … 先 の「元」の部分
-    # TODO 1: sources に "." がある（全部コピーする）か、changed のファイルが sources にあれば True
-    return ...
+3. 決まった値を書きます。
 
+    ```python
+    GOOD = [  # 先に必要なパッケージだけを入れ、アプリのコードは最後にコピーする
+        "FROM python:3.14-slim",
+        "WORKDIR /app",
+        "COPY requirements.txt .",
+        "RUN pip install -r requirements.txt",
+        "COPY app.py .",
+        'CMD ["python", "app.py"]',
+    ]
+    BAD = [  # 最初に全部コピーしてから、パッケージを入れる
+        "FROM python:3.14-slim",
+        "WORKDIR /app",
+        "COPY . .",
+        "RUN pip install -r requirements.txt",
+        'CMD ["python", "app.py"]',
+    ]
+    ```
 
-def rebuild_steps(instructions, changed):
-    """作り直しになる命令の番号（0から）のリストを返す。"""
-    result = []
-    rebuilding = False
-    for i, instruction in enumerate(instructions):
-        # TODO 2: まだ作り直しが始まっていなくても、この命令が変更されたファイルを使うなら、作り直しが始まる。
-        #         作り直しが始まったら、それより下の命令は、すべて作り直しにする
-        ...
-    return result
+4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        for name, dockerfile in [("よい順番", GOOD), ("よくない順番", BAD)]:
+            steps = rebuild_steps(dockerfile, ["app.py"])
+            print(f"{name}：app.py だけを変えたとき、作り直す命令")
+            for i in steps:
+                print(f"  {i}: {dockerfile[i]}")
+            slow = any(dockerfile[i].startswith("RUN pip") for i in steps)
+            print(f"  → パッケージの入れ直し：{'あり（遅い）' if slow else 'なし（速い）'}\n")
+    ```
 
-GOOD = [  # 先に必要なパッケージだけを入れ、アプリのコードは最後にコピーする
-    "FROM python:3.14-slim",
-    "WORKDIR /app",
-    "COPY requirements.txt .",
-    "RUN pip install -r requirements.txt",
-    "COPY app.py .",
-    'CMD ["python", "app.py"]',
-]
-BAD = [  # 最初に全部コピーしてから、パッケージを入れる
-    "FROM python:3.14-slim",
-    "WORKDIR /app",
-    "COPY . .",
-    "RUN pip install -r requirements.txt",
-    'CMD ["python", "app.py"]',
-]
+**書き方のヒント**（迷ったときに読みます）
 
-if __name__ == "__main__":
-    for name, dockerfile in [("よい順番", GOOD), ("よくない順番", BAD)]:
-        steps = rebuild_steps(dockerfile, ["app.py"])
-        print(f"{name}：app.py だけを変えたとき、作り直す命令")
-        for i in steps:
-            print(f"  {i}: {dockerfile[i]}")
-        slow = any(dockerfile[i].startswith("RUN pip") for i in steps)
-        print(f"  → パッケージの入れ直し：{'あり（遅い）' if slow else 'なし（速い）'}\n")
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`COPY`の命令が、変更されたファイルを使うか（`.`は「全部」）
-- TODO 2：作り直しが始まったら、それより下はすべて作り直し
+- `uses_changed_file`：`sources` に `"."` がある（全部コピーする）か、`changed` のファイルが `sources` にあれば True
+- `rebuild_steps`：まだ作り直しが始まっていなくても、この命令が変更されたファイルを使うなら、作り直しが始まる。作り直しが始まったら、それより下の命令は、すべて作り直しにする
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -305,6 +290,22 @@ python 08-virt/03-dockerfile/layers.py
 ```
 
 **確認：** `check.py`で3/3になり、2つの順番で結果が違えば成功です。
+
+Dockerがある場合は、本物でも確かめられます。よい順番のDockerfileで一度ビルドし、`app.py`を少し書き換えてから、もう一度ビルドします。
+
+```text
+Step 1/6 : FROM python:3.14-slim
+Step 2/6 : WORKDIR /app
+ ---> Using cache
+Step 3/6 : COPY requirements.txt .
+ ---> Using cache
+Step 4/6 : RUN pip install -r requirements.txt
+ ---> Using cache
+Step 5/6 : COPY app.py .
+Step 6/6 : CMD ["python", "app.py"]
+```
+
+`Using cache`は「保存した層をそのまま使った」という意味です。`COPY app.py .`から下だけが作り直しになり、自分のプログラムの結果と同じになります。表示の形は、Dockerの設定（BuildKitを使うかどうか）によって違うことがあります。BuildKitでは、`CACHED`と表示されます。
 
 !!! question "考えてみよう　`B01-VIRT-003-Q3`"
 

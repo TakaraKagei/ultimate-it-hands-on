@@ -4,7 +4,7 @@ title: RAGとAIエージェント
 level: 初級
 area: AI・機械学習
 required: true
-time_min: 30
+time_min: 40
 cost: 無料（Claudeの有料プランを使用）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -90,88 +90,73 @@ mkdir -p 14-aiml/04-rag
 touch 14-aiml/04-rag/rag.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="14-aiml/04-rag/rag.py"
-"""RAG（資料を検索して、答えの材料をLLMに渡す）の、検索とプロンプト作りの部分。
+<!-- design:14-aiml/04-rag/rag.py -->
+**`14-aiml/04-rag/rag.py`の設計**
 
-本物のRAGでは、文章を数字の並び（Embedding）にして意味の近さを測ります。
-ここでは、かんたんのために「同じ2文字の並びが、いくつ共通しているか」で近さを測ります。
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""RAG（資料を検索して、答えの材料をLLMに渡す）の、検索とプロンプト作りの部分。"""`
+2. 使うモジュールを読み込みます。
 
-使い方:
-    python 14-aiml/04-rag/rag.py "質問の文"
-    python 14-aiml/04-rag/rag.py "質問の文" --prompt-only   # プロンプトだけを表示
-"""
+    ```python
+    import sys
+    from pathlib import Path
+    ```
 
-import sys
-from pathlib import Path
+3. 決まった値を書きます。
 
-DOCS = Path(__file__).resolve().parent / "docs"
+    ```python
+    DOCS = Path(__file__).resolve().parent / "docs"
+    INSTRUCTION = (
+        "次の資料だけを使って、質問に答えてください。"
+        "資料に書かれていないことは「資料にはありません」と答えてください。"
+    )
+    ```
 
-INSTRUCTION = (
-    "次の資料だけを使って、質問に答えてください。"
-    "資料に書かれていないことは「資料にはありません」と答えてください。"
-)
+4. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def bigrams(text):
+        """文章を、2文字ずつの並びの集合にする（完成済み）。例：「有給休暇」→ {"有給", "給休", "休暇"}"""
+        text = "".join(text.split())
+        return {text[i:i + 2] for i in range(len(text) - 1)}
+    ```
 
-def bigrams(text):
-    """文章を、2文字ずつの並びの集合にする（完成済み）。例：「有給休暇」→ {"有給", "給休", "休暇"}"""
-    text = "".join(text.split())
-    return {text[i:i + 2] for i in range(len(text) - 1)}
+5. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `score(question, body)` | 質問と資料に、共通する2文字の並びがいくつあるかを返す。 |
+    | `search(question, docs_dir=DOCS)` | `docs_dir` の中の `.md` ファイルを、質問に近い順に並べて `(`点数, ファイル名, 本文) のリストで返す。 |
+    | `build_prompt(question, name, body)` | LLMに渡すプロンプトを作る。INSTRUCTION・資料・質問の順に並べる。 |
 
-def score(question, body):
-    """質問と資料に、共通する2文字の並びがいくつあるかを返す。"""
-    # TODO 1: bigrams(question) と bigrams(body) の両方にある並びの数を返そう
-    #         ヒント：集合の & で、両方にあるものだけを取り出せる
-    ...
+6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-
-def search(question, docs_dir=DOCS):
-    """docs_dir の中の .md ファイルを、質問に近い順に並べて (点数, ファイル名, 本文) のリストで返す。"""
-    results = []
-    for path in sorted(docs_dir.glob("*.md")):
-        body = path.read_text(encoding="utf-8")
-        # TODO 2: score で点数を求めて、(点数, ファイル名, 本文) を results に追加しよう
-        ...
-    # TODO 3: 点数の大きい順に並べて返そう
-    #         ヒント：sorted(results, reverse=True)
-    ...
-
-
-def build_prompt(question, name, body):
-    """LLMに渡すプロンプトを作る。INSTRUCTION・資料・質問の順に並べる。"""
-    # TODO 4: 次の形の文字列を返そう（f文字列を使う）
-    #   INSTRUCTION
-    #   （空行）
-    #   資料（ファイル名）:
-    #   本文
-    #   質問: 質問の文
-    ...
-
-
-if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--prompt-only"]
-    question = args[0] if args else "有給休暇は何日前までに申請しますか？"
-    results = search(question)
-    if "--prompt-only" in sys.argv:
+    ```python
+    if __name__ == "__main__":
+        args = [a for a in sys.argv[1:] if a != "--prompt-only"]
+        question = args[0] if args else "有給休暇は何日前までに申請しますか？"
+        results = search(question)
+        if "--prompt-only" in sys.argv:
+            _, name, body = results[0]
+            print(build_prompt(question, name, body))
+            sys.exit(0)
+        print("【検索の結果（共通する2文字の並びの数）】")
+        for points, name, _ in results:
+            print(f"  {points:3d}  {name}")
         _, name, body = results[0]
+        print()
+        print("【LLMに渡すプロンプト】")
         print(build_prompt(question, name, body))
-        sys.exit(0)
-    print("【検索の結果（共通する2文字の並びの数）】")
-    for points, name, _ in results:
-        print(f"  {points:3d}  {name}")
-    _, name, body = results[0]
-    print()
-    print("【LLMに渡すプロンプト】")
-    print(build_prompt(question, name, body))
-```
+    ```
 
-骨組みの4つの`...`の部分を、自分で書きます。
+**書き方のヒント**（迷ったときに読みます）
 
-- TODO 1：`score`　共通する2文字の並びの数を返す
-- TODO 2・3：`search`　すべての資料に点数を付けて、大きい順に並べる
-- TODO 4：`build_prompt`　指示・資料・質問を並べたプロンプトを作る
+- `score`：`bigrams(question)` と `bigrams(body)` の両方にある並びの数を返す。ヒント：集合の & で、両方にあるものだけを取り出せる
+- `search`：`score` で点数を求めて、`(`点数, ファイル名, 本文) を `results` に追加する
+- `search`：点数の大きい順に並べて返す。ヒント：`sorted(results, reverse=True)`
+- `build_prompt`：次の形の文字列を返す（`f`文字列を使う）INSTRUCTION（空行）資料（ファイル名）:本文質問: 質問の文
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

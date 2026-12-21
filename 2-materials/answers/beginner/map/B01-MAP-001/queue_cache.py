@@ -8,9 +8,10 @@ from collections import OrderedDict, deque
 
 class Queue:
     def __init__(self):
-        self.items = deque()
+        self.items = deque()          # 両端から速く出し入れできるリスト
 
     def put(self, item):
+        """いちばん後ろに入れる。"""
         # TODO 1: items の右端（後ろ）に足そう（append）
         self.items.append(item)
 
@@ -22,10 +23,10 @@ class Queue:
 
 class LRUCache:
     def __init__(self, capacity):
-        self.capacity = capacity
+        self.capacity = capacity      # 覚えておける数
         self.data = OrderedDict()     # 使った順に並ぶ辞書（最後が、いちばん最近使ったもの）
-        self.hits = 0
-        self.misses = 0
+        self.hits = 0                 # 当たり（覚えていた）の回数
+        self.misses = 0               # 外れ（計算した）の回数
 
     def get(self, key, compute):
         """key の値を返す。覚えていなければ compute(key) で計算して覚える。"""

@@ -4,7 +4,7 @@ title: インデックス・トランザクション・NoSQL
 level: 初級
 area: データベース
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -149,86 +149,93 @@ mkdir -p 07-db/03-index-nosql
 touch 07-db/03-index-nosql/index_tx.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="07-db/03-index-nosql/index_tx.py"
-"""インデックスが速い理由と、トランザクションの「全部やるか、全部やらないか」をコードで確かめる。"""
-import random
-import sqlite3
+<!-- design:07-db/03-index-nosql/index_tx.py -->
+**`07-db/03-index-nosql/index_tx.py`の設計**
 
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""インデックスが速い理由と、トランザクションの「全部やるか、全部やらないか」をコードで確かめる。"""`
+2. 使うモジュールを読み込みます。
 
-# ---------- インデックス ----------
-def scan(rows, city):
-    """インデックスなし：全部の行を1つずつ調べる。(見つかった行, 調べた回数) を返す。"""
-    found, checks = [], 0
-    for row in rows:
-        checks += 1
-        if row["city"] == city:
-            found.append(row)
-    return found, checks
+    ```python
+    import random
+    import sqlite3
+    ```
 
+3. 次の下準備の関数は、このまま打ち込みます。
 
-def build_index(rows, column):
-    """インデックスを作る：値 → その値を持つ行のリスト、という辞書。"""
-    index = {}
-    for row in rows:
-        # TODO 1: index[row[column]] のリストに row を足そう（まだなければ空のリストから）
-        ...
-    return index
+    ```python
+    def scan(rows, city):
+        """インデックスなし：全部の行を1つずつ調べる。(見つかった行, 調べた回数) を返す。"""
+        found, checks = [], 0
+        for row in rows:
+            checks += 1
+            if row["city"] == city:
+                found.append(row)
+        return found, checks
+    ```
 
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-def search(index, city):
-    """インデックスあり：辞書で一度に探す。(見つかった行, 調べた回数) を返す。"""
-    # TODO 2: index から city の行のリストを取り出そう（なければ空のリスト）。調べた回数は 1
-    return ...
+    | 関数 | すること |
+    |---|---|
+    | `build_index(rows, column)` | インデックスを作る：値 → その値を持つ行のリスト、という辞書。 |
+    | `search(index, city)` | インデックスあり：辞書で一度に探す。`(`見つかった行, 調べた回数) を返す。 |
 
+5. 次の下準備の関数は、このまま打ち込みます。
 
-# ---------- トランザクション ----------
-def setup_accounts():
-    conn = sqlite3.connect(":memory:")
-    conn.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL)")
-    conn.executemany("INSERT INTO accounts VALUES (?, ?)", [("山田", 1000), ("佐藤", 500)])
-    conn.commit()
-    return conn
+    ```python
+    def setup_accounts():
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL)")
+        conn.executemany("INSERT INTO accounts VALUES (?, ?)", [("山田", 1000), ("佐藤", 500)])
+        conn.commit()
+        return conn
+    ```
 
+6. 次の関数を、**中身を自分で考えて**書きます。
 
-def transfer(conn, sender, receiver, amount):
-    """sender から receiver へ amount 円を振り込む。残高が足りなければ、何も変えずに ValueError。"""
-    # TODO 3: 「with conn:」の中に、2つの UPDATE と残高のチェックを入れよう。
-    #         with conn: の中でエラーが起きると、中で行った変更はすべて取り消される（ロールバック）
-    ...
+    | 関数 | すること |
+    |---|---|
+    | `transfer(conn, sender, receiver, amount)` | `sender` から `receiver` へ `amount` 円を振り込む。残高が足りなければ、何も変えずに ValueError。 |
 
+7. 次の下準備の関数は、このまま打ち込みます。
 
-def balances(conn):
-    return dict(conn.execute("SELECT name, balance FROM accounts ORDER BY name"))
+    ```python
+    def balances(conn):
+        return dict(conn.execute("SELECT name, balance FROM accounts ORDER BY name"))
+    ```
 
+8. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-if __name__ == "__main__":
-    random.seed(0)
-    cities = ["東京", "大阪", "名古屋", "福岡", "札幌"] + [f"町{i}" for i in range(995)]
-    rows = [{"id": i, "city": random.choice(cities)} for i in range(100_000)]
-    found, checks = scan(rows, "福岡")
-    print(f"インデックスなし：{len(found)}行見つけるのに {checks:,} 回調べた")
-    index = build_index(rows, "city")
-    found, checks = search(index, "福岡")
-    print(f"インデックスあり：{len(found)}行見つけるのに {checks} 回調べた")
+    ```python
+    if __name__ == "__main__":
+        random.seed(0)
+        cities = ["東京", "大阪", "名古屋", "福岡", "札幌"] + [f"町{i}" for i in range(995)]
+        rows = [{"id": i, "city": random.choice(cities)} for i in range(100_000)]
+        found, checks = scan(rows, "福岡")
+        print(f"インデックスなし：{len(found)}行見つけるのに {checks:,} 回調べた")
+        index = build_index(rows, "city")
+        found, checks = search(index, "福岡")
+        print(f"インデックスあり：{len(found)}行見つけるのに {checks} 回調べた")
 
-    conn = setup_accounts()
-    print(f"\n最初の残高        {balances(conn)}")
-    transfer(conn, "山田", "佐藤", 300)
-    print(f"300円振り込んだ後 {balances(conn)}")
-    try:
-        transfer(conn, "佐藤", "山田", 5000)
-    except ValueError as error:
-        print(f"5000円は失敗：{error}")
-    print(f"失敗した後        {balances(conn)}")
-```
+        conn = setup_accounts()
+        print(f"\n最初の残高        {balances(conn)}")
+        transfer(conn, "山田", "佐藤", 300)
+        print(f"300円振り込んだ後 {balances(conn)}")
+        try:
+            transfer(conn, "佐藤", "山田", 5000)
+        except ValueError as error:
+            print(f"5000円は失敗：{error}")
+        print(f"失敗した後        {balances(conn)}")
+    ```
 
-骨組みの`...`の部分を、自分で書きます。
+**書き方のヒント**（迷ったときに読みます）
 
-- TODO 1：`build_index`　「値 → その値を持つ行」の辞書を作る（これがインデックス）
-- TODO 2：`search`　インデックスの辞書で、一度に探す
-- TODO 3：`transfer`　振り込み（2つの`UPDATE`）を、トランザクションの中で行う
+- `build_index`：`index[row[column]]` のリストに `row` を足す（まだなければ空のリストから）
+- `search`：`index` から `city` の行のリストを取り出す（なければ空のリスト）。調べた回数は 1
+- `transfer`：「`with conn:`」の中に、2つの UPDATE と残高のチェックを入れる。`with conn:` の中でエラーが起きると、中で行った変更はすべて取り消される（ロールバック）
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

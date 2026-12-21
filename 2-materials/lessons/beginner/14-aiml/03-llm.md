@@ -4,7 +4,7 @@ title: LLMの仕組みを体験しよう
 level: 初級
 area: AI・機械学習
 required: true
-time_min: 30
+time_min: 40
 cost: 無料（Claudeの有料プランを使用）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -98,83 +98,73 @@ mkdir -p 14-aiml/03-llm
 touch 14-aiml/03-llm/next_char.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="14-aiml/03-llm/next_char.py"
-"""「次に来やすい文字」を予測して文章を作る、とても小さな言語モデル。
+<!-- design:14-aiml/03-llm/next_char.py -->
+**`14-aiml/03-llm/next_char.py`の設計**
 
-LLM（大規模言語モデル）は、ぼう大な文章から「次に来やすいトークン」を学びます。
-このプログラムは、同じ考え方を、短い文章と「1文字＝1トークン」で体験するためのものです。
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""「次に来やすい文字」を予測して文章を作る、とても小さな言語モデル。"""`
+2. 使うモジュールを読み込みます。
 
-import random
-from collections import Counter
-from pathlib import Path
+    ```python
+    import random
+    from collections import Counter
+    from pathlib import Path
+    ```
 
-CORPUS = Path(__file__).resolve().parent / "data" / "corpus.txt"
+3. 決まった値を書きます。
 
+    ```python
+    CORPUS = Path(__file__).resolve().parent / "data" / "corpus.txt"
+    ```
 
-def count_next(text):
-    """文字ごとに、その次に来た文字の回数を数えて返す。
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-    例："あいあう" → {"あ": Counter({"い": 1, "う": 1}), "い": Counter({"あ": 1})}
-    """
-    counts = {}
-    # TODO 1: text の i 文字目と i+1 文字目の組を順番に見て、
-    #         counts[今の文字] の Counter に、次の文字を1回分足そう
-    #         ヒント：counts.setdefault(今の文字, Counter())[次の文字] += 1
-    ...
-    return counts
+    | 関数 | すること |
+    |---|---|
+    | `count_next(text)` | 文字ごとに、その次に来た文字の回数を数えて返す。 例：`"`あいあう`"` → `{"`あ`":` `Counter({"い": 1, "う": 1})`, `"`い`":` `Counter({"あ": 1})`} |
+    | `most_likely_next(counts, char)` | `char` の次に、いちばん多く来た文字を返す。`char` が一度も出てこなかったら None。 |
+    | `generate(counts, start, length)` | `start` の1文字から始めて、いちばん来やすい文字を `length` 文字つなげた文章を返す。 |
 
+5. 次の下準備の関数は、このまま打ち込みます。
 
-def most_likely_next(counts, char):
-    """char の次に、いちばん多く来た文字を返す。char が一度も出てこなかったら None。"""
-    # TODO 2: counts に char がなければ None を返し、
-    #         あれば Counter の most_common(1) で、いちばん多い文字を返そう
-    ...
+    ```python
+    def generate_random(counts, start, length, seed=None):
+        """回数に応じた確率で、次の文字をくじ引きのように選んで文章を作る（完成済み）。"""
+        rng = random.Random(seed)
+        text = start
+        for _ in range(length):
+            options = counts.get(text[-1])
+            if not options:
+                break
+            text += rng.choices(list(options), weights=list(options.values()))[0]
+        return text
+    ```
 
+6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-def generate(counts, start, length):
-    """start の1文字から始めて、いちばん来やすい文字を length 文字つなげた文章を返す。"""
-    text = start
-    # TODO 3: length 回くり返し、最後の1文字の次に来やすい文字を most_likely_next で求めて、
-    #         text の後ろにつなげよう。None が返ったら、そこで止める
-    ...
-    return text
+    ```python
+    if __name__ == "__main__":
+        text = CORPUS.read_text(encoding="utf-8")
+        counts = count_next(text)
+        print(f"学習した文章: {len(text)} 文字、出てきた文字の種類: {len(counts)} 種類")
+        print("「デ」の次に来た文字:", counts["デ"].most_common(3))
+        print()
+        print("【いちばん来やすい文字をつなげる】")
+        for start in ["デ", "プ", "機"]:
+            print(" ", generate(counts, start, 20).replace("\n", "／"))
+        print()
+        print("【確率でくじ引きして選ぶ】")
+        for seed in [1, 2, 3]:
+            print(" ", generate_random(counts, "デ", 30, seed=seed).replace("\n", "／"))
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-def generate_random(counts, start, length, seed=None):
-    """回数に応じた確率で、次の文字をくじ引きのように選んで文章を作る（完成済み）。"""
-    rng = random.Random(seed)
-    text = start
-    for _ in range(length):
-        options = counts.get(text[-1])
-        if not options:
-            break
-        text += rng.choices(list(options), weights=list(options.values()))[0]
-    return text
-
-
-if __name__ == "__main__":
-    text = CORPUS.read_text(encoding="utf-8")
-    counts = count_next(text)
-    print(f"学習した文章: {len(text)} 文字、出てきた文字の種類: {len(counts)} 種類")
-    print("「デ」の次に来た文字:", counts["デ"].most_common(3))
-    print()
-    print("【いちばん来やすい文字をつなげる】")
-    for start in ["デ", "プ", "機"]:
-        print(" ", generate(counts, start, 20).replace("\n", "／"))
-    print()
-    print("【確率でくじ引きして選ぶ】")
-    for seed in [1, 2, 3]:
-        print(" ", generate_random(counts, "デ", 30, seed=seed).replace("\n", "／"))
-```
-
-骨組みの3つの`...`の部分を、自分で書きます。
-
-- TODO 1：`count_next`　文字ごとに、次に来た文字の回数を数える
-- TODO 2：`most_likely_next`　いちばん多く来た文字を返す
-- TODO 3：`generate`　いちばん来やすい文字を、くり返しつなげる
+- `count_next`：`text` の `i` 文字目と `i+1` 文字目の組を順番に見て、`counts[`今の文字\] の Counter に、次の文字を1回分足す。ヒント：`counts.setdefault(今の文字, Counter())``[`次の文字`] += 1`
+- `most_likely_next`：`counts` に `char` がなければ None を返し、あれば Counter の `most_common(1)` で、いちばん多い文字を返す
+- `generate`：`length` 回くり返し、最後の1文字の次に来やすい文字を `most_likely_next` で求めて、`text` の後ろにつなげる。None が返ったら、そこで止める
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

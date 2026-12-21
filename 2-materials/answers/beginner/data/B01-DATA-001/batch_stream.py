@@ -24,12 +24,12 @@ def batch_errors_per_minute(lines):
 
 
 class StreamDetector:
-    """ストリーム：1行ずつ受け取り、同じ1分の中の 5xx が limit 件になった瞬間に知らせる。"""
+    """ストリーム：1行ずつ受け取り、同じ1分の中の 5xx が limit 件に達した瞬間、知らせる。"""
 
     def __init__(self, limit=3):
-        self.limit = limit
-        self.minute = None
-        self.errors = 0
+        self.limit = limit       # 何件で知らせるか
+        self.minute = None       # 今数えている分（"10:00" など）
+        self.errors = 0          # 今の1分の中の 5xx の数
 
     def add(self, line):
         """1行を受け取る。知らせるときは文字列、それ以外は None を返す。"""

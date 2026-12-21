@@ -4,7 +4,7 @@ title: Gitで変更を記録しよう
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 55
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -194,59 +194,53 @@ mkdir -p 05-git/01-commit
 touch 05-git/01-commit/git_objects.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="05-git/01-commit/git_objects.py"
-"""Git がファイルをどう保存しているかを、自分で確かめるプログラム。
+<!-- design:05-git/01-commit/git_objects.py -->
+**`05-git/01-commit/git_objects.py`の設計**
 
-Git は、ファイルの中身を「blob（ブロブ）」というオブジェクトにして、.git/objects に保存します。
-オブジェクトの名前は、中身から計算したハッシュ（SHA-1）です。
-  名前 = SHA-1( "blob " + 中身のバイト数 + "\0" + 中身 )
-"""
-import hashlib
-import subprocess
-import sys
-import zlib
-from pathlib import Path
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Git がファイルをどう保存しているかを、自分で確かめるプログラム。"""`
+2. 使うモジュールを読み込みます。
 
+    ```python
+    import hashlib
+    import subprocess
+    import sys
+    import zlib
+    from pathlib import Path
+    ```
 
-def blob_hash(content):
-    """ファイルの中身（バイト列）から、Git の blob の名前（40文字のハッシュ）を計算する。"""
-    # TODO 1: 先頭に付ける「見出し」を作ろう。例：中身が6バイトなら b"blob 6\0"
-    header = ...
-    return hashlib.sha1(header + content).hexdigest()
+3. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `blob_hash(content)` | ファイルの中身（バイト列）から、Git の `blob` の名前（40文字のハッシュ）を計算する。 |
+    | `read_object(repo, sha)` | `.git/objects` からオブジェクトを読み、`(`種類, 中身) を返す。 |
 
-def read_object(repo, sha):
-    """.git/objects からオブジェクトを読み、(種類, 中身) を返す。"""
-    path = Path(repo) / ".git" / "objects" / sha[:2] / sha[2:]   # 最初の2文字がフォルダ名
-    # TODO 2: ファイルは zlib で圧縮されている。読み込んで zlib.decompress で元に戻そう
-    raw = ...
-    header, _, content = raw.partition(b"\0")   # 「見出し\0中身」に分ける
-    kind = header.split(b" ")[0].decode()       # 見出しは「種類 バイト数」
-    return kind, content
+4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
+        for file in sorted(p for p in repo.iterdir() if p.is_file()):
+            mine = blob_hash(file.read_bytes())
+            real = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
+                                  capture_output=True, text=True).stdout.strip()
+            print(f"{file.name}")
+            print(f"  自分の計算    {mine}")
+            print(f"  git の計算    {real}")
+            try:
+                kind, content = read_object(repo, mine)
+                print(f"  .git から読む 種類={kind} 中身={content.decode(errors='replace')!r}")
+            except FileNotFoundError:
+                print("  .git から読む まだ保存されていません（git add すると保存されます）")
+    ```
 
-if __name__ == "__main__":
-    repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
-    for file in sorted(p for p in repo.iterdir() if p.is_file()):
-        mine = blob_hash(file.read_bytes())
-        real = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
-                              capture_output=True, text=True).stdout.strip()
-        print(f"{file.name}")
-        print(f"  自分の計算    {mine}")
-        print(f"  git の計算    {real}")
-        try:
-            kind, content = read_object(repo, mine)
-            print(f"  .git から読む 種類={kind} 中身={content.decode(errors='replace')!r}")
-        except FileNotFoundError:
-            print("  .git から読む まだ保存されていません（git add すると保存されます）")
-```
+**書き方のヒント**（迷ったときに読みます）
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`blob_hash`　中身の前に付ける見出し（`blob 中身のバイト数\0`）を作る
-- TODO 2：`read_object`　`.git/objects`のファイルは圧縮されているので、`zlib`で元に戻す
+- `blob_hash`：先頭に付ける「見出し」を作る。例：中身が6バイトなら `b"blob 6\0"`
+- `read_object`：ファイルは `zlib` で圧縮されている。読み込んで `zlib.decompress` で元に戻す
+<!-- /design -->
 
 H1で作った`~/git-practice`を調べます。
 

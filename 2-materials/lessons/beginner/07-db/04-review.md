@@ -4,7 +4,7 @@ title: 第2部 確認問題
 level: 初級
 area: データベース
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -68,75 +68,70 @@ mkdir -p 07-db/04-review
 touch 07-db/04-review/stats_api.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="07-db/04-review/stats_api.py"
-"""第2部のまとめ：データベースを集計して、結果を JSON で返す API。
+<!-- design:07-db/04-review/stats_api.py -->
+**`07-db/04-review/stats_api.py`の設計**
 
-使い方:
-    python 07-db/04-review/stats_api.py
-    curl http://127.0.0.1:8010/stats/category
-    curl http://127.0.0.1:8010/stats/customer/1
-"""
-import json
-import sqlite3
-from http.server import BaseHTTPRequestHandler, HTTPServer
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""第2部のまとめ：データベースを集計して、結果を JSON で返す API。"""`
+2. 使うモジュールを読み込みます。
 
-PORT = 8010
-DB = "07-db/data/shop.db"
+    ```python
+    import json
+    import sqlite3
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    ```
 
-# TODO 1: カテゴリごとの売上（値段×個数の合計）を、売上の大きい順に取り出す SQL を書こう。
-#         ヒント：orders と products を JOIN し、GROUP BY products.category、SUM(products.price * orders.quantity)
-CATEGORY_SQL = """
-...
-"""
+3. 決まった値を書きます。
 
-# TODO 2: 1人の客（id は ? で受け取る）の、名前と、注文の合計金額を取り出す SQL を書こう
-CUSTOMER_SQL = """
-...
-"""
+    ```python
+    PORT = 8010
+    DB = "07-db/data/shop.db"
+    ```
 
+4. 次の値を、**自分で考えて**書きます：`CATEGORY_SQL`、`CUSTOMER_SQL`（SQLを、3つの`"`で囲んだ文字列として書きます。中身は「書き方のヒント」を見ます）
+5. 次の関数を、**中身を自分で考えて**書きます。
 
-def handle(conn, path):
-    """パスに合わせて SQL を実行し、(ステータスコード, JSON にするデータ) を返す。"""
-    if path == "/stats/category":
-        rows = conn.execute(CATEGORY_SQL).fetchall()
-        return 200, [{"category": c, "sales": s} for c, s in rows]
-    if path.startswith("/stats/customer/"):
-        customer_id = path.rsplit("/", 1)[1]
-        # TODO 3: CUSTOMER_SQL を customer_id で実行し、名前が None（その客がいない）なら 404 を返そう。
-        #         いれば (200, {"name": 名前, "total": 合計}) を返す
-        ...
-    return 404, {"error": "Not Found"}
+    | 関数 | すること |
+    |---|---|
+    | `handle(conn, path)` | パスに合わせて SQL を実行し、`(`ステータスコード, JSON にするデータ) を返す。 |
 
+6. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
 
-class Handler(BaseHTTPRequestHandler):
-    db_path = DB
+    クラスの中の、次の部分は、このまま打ち込みます。
 
-    def do_GET(self):
-        conn = sqlite3.connect(self.db_path)
-        try:
-            status, data = handle(conn, self.path)
-        finally:
-            conn.close()
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+    ```python
+    class Handler(BaseHTTPRequestHandler):
+        db_path = DB
 
+        def do_GET(self):
+            conn = sqlite3.connect(self.db_path)
+            try:
+                status, data = handle(conn, self.path)
+            finally:
+                conn.close()
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    ```
 
-if __name__ == "__main__":
-    print(f"http://127.0.0.1:{PORT}/stats/category で待っています（Ctrl+C で止まります）")
-    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
-```
+7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-骨組みの`...`の部分を、自分で書きます。
+    ```python
+    if __name__ == "__main__":
+        print(f"http://127.0.0.1:{PORT}/stats/category で待っています（Ctrl+C で止まります）")
+        HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    ```
 
-- TODO 1：カテゴリごとの売上（値段×個数の合計）を、大きい順に取り出すSQL
-- TODO 2：1人の客の名前と、注文の合計金額を取り出すSQL
-- TODO 3：その客がいなければ404を返す
+**書き方のヒント**（迷ったときに読みます）
+
+- `CATEGORY_SQL`：カテゴリごとの売上（値段×個数の合計）を、売上の大きい順に取り出す SQL を書く。ヒント：`orders` と `products` を JOIN し、`GROUP BY products.category`、`SUM(products.price * orders.quantity)`
+- `CUSTOMER_SQL`：1人の客（`id` は ? で受け取る）の、名前と、注文の合計金額を取り出す SQL を書く
+- `handle`：`CUSTOMER_SQL` を `customer_id` で実行し、名前が None（その客がいない）なら 404 を返す。いれば `(200, {"name":` 名前, `"total":` 合計}) を返す
+<!-- /design -->
 
 `GROUP BY`は「同じ値の行をまとめる」、`SUM`は「まとめた行の合計」です。
 

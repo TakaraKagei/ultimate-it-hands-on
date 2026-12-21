@@ -4,7 +4,7 @@ title: scikit-learnで分類しよう
 level: 初級
 area: AI・機械学習
 required: true
-time_min: 35
+time_min: 45
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -102,83 +102,63 @@ mkdir -p 14-aiml/02-classify
 touch 14-aiml/02-classify/classify.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="14-aiml/02-classify/classify.py"
-"""アヤメ（花）の測定値から、品種を分類するモデルを作るプログラム。
+<!-- design:14-aiml/02-classify/classify.py -->
+**`14-aiml/02-classify/classify.py`の設計**
 
-データ：scikit-learn に入っている Iris データセット（150件）
-    特徴量：がくの長さ・がくの幅・花びらの長さ・花びらの幅（cm）
-    正解（ラベル）：setosa / versicolor / virginica の3品種
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アヤメ（花）の測定値から、品種を分類するモデルを作るプログラム。"""`
+2. 使うモジュールを読み込みます。
 
-from sklearn.datasets import load_iris
-from sklearn.metrics import accuracy_score, confusion_matrix
-from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
+    ```python
+    from sklearn.datasets import load_iris
+    from sklearn.metrics import accuracy_score, confusion_matrix
+    from sklearn.model_selection import train_test_split
+    from sklearn.tree import DecisionTreeClassifier
+    ```
 
+3. 次の関数を、**中身を自分で考えて**書きます。
 
-def split(data, target):
-    """データを、学習用70%・テスト用30%に分けて
-    (X_train, X_test, y_train, y_test) を返す。"""
-    # TODO 1: train_test_split で分けよう（test_size=0.3、random_state=0）
-    # ヒント：return train_test_split(data, target, test_size=0.3, random_state=0)
-    ...
+    | 関数 | すること |
+    |---|---|
+    | `split(data, target)` | データを、学習用70%・テスト用30%に分けて `(X_train, X_test, y_train, y_test)` を返す。 |
+    | `train(X_train, y_train)` | 決定木のモデルを作り、学習させて返す。 |
+    | `evaluate(model, X_test, y_test)` | テスト用のデータで推論し、正解率（0〜1）を返す。 |
+    | `compare_depths(X_train, X_test, y_train, y_test, depths)` | 木の深さ（`max_depth`）を変えて学習し、`(`深さ, 学習用の正解率, テスト用の正解率) のリストを返す。 |
 
+4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-def train(X_train, y_train):
-    """決定木のモデルを作り、学習させて返す。"""
-    model = DecisionTreeClassifier(random_state=0)
-    # TODO 2: model.fit で、学習用のデータを使って学習させよう
-    ...
-    return model
+    ```python
+    if __name__ == "__main__":
+        iris = load_iris()
+        X_train, X_test, y_train, y_test = split(iris.data, iris.target)
+        print(f"学習用: {len(X_train)} 件、テスト用: {len(X_test)} 件")
 
+        model = train(X_train, y_train)
+        print(f"テスト用データでの正解率: {evaluate(model, X_test, y_test):.3f}")
 
-def evaluate(model, X_test, y_test):
-    """テスト用のデータで推論し、正解率（0〜1）を返す。"""
-    # TODO 3: model.predict で推論し、accuracy_score(正解, 予測) で正解率を返そう
-    ...
+        # どの品種を、どの品種と間違えたか（行：正解、列：モデルの答え）
+        print("混同行列:")
+        print(confusion_matrix(y_test, model.predict(X_test)))
 
+        # 木の深さを変えて比べる
+        print("深さ  学習用  テスト用")
+        for depth, train_score, test_score in compare_depths(X_train, X_test, y_train, y_test, [1, 2, 3, 4]):
+            print(f"{depth:>4}  {train_score:.3f}   {test_score:.3f}")
 
-def compare_depths(X_train, X_test, y_train, y_test, depths):
-    """木の深さ（max_depth）を変えて学習し、(深さ, 学習用の正解率, テスト用の正解率) のリストを返す。"""
-    # TODO 4: depths の1つずつについて、DecisionTreeClassifier(max_depth=深さ, random_state=0) を作り、
-    #         学習させ、evaluate で学習用とテスト用の正解率を測って、results に追加しよう
-    results = []
-    for depth in depths:
-        ...
-    return results
+        # 新しい花を分類してみる（推論）
+        new_flowers = [[5.0, 3.5, 1.4, 0.2], [6.5, 3.0, 5.5, 2.0]]
+        for flower, label in zip(new_flowers, model.predict(new_flowers)):
+            print(flower, "→", iris.target_names[label])
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-if __name__ == "__main__":
-    iris = load_iris()
-    X_train, X_test, y_train, y_test = split(iris.data, iris.target)
-    print(f"学習用: {len(X_train)} 件、テスト用: {len(X_test)} 件")
-
-    model = train(X_train, y_train)
-    print(f"テスト用データでの正解率: {evaluate(model, X_test, y_test):.3f}")
-
-    # どの品種を、どの品種と間違えたか（行：正解、列：モデルの答え）
-    print("混同行列:")
-    print(confusion_matrix(y_test, model.predict(X_test)))
-
-    # 木の深さを変えて比べる
-    print("深さ  学習用  テスト用")
-    for depth, train_score, test_score in compare_depths(X_train, X_test, y_train, y_test, [1, 2, 3, 4]):
-        print(f"{depth:>4}  {train_score:.3f}   {test_score:.3f}")
-
-    # 新しい花を分類してみる（推論）
-    new_flowers = [[5.0, 3.5, 1.4, 0.2], [6.5, 3.0, 5.5, 2.0]]
-    for flower, label in zip(new_flowers, model.predict(new_flowers)):
-        print(flower, "→", iris.target_names[label])
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`train_test_split`で、学習用70%・テスト用30%に分ける
-- TODO 2：`model.fit`で学習させる
-- TODO 3：`model.predict`で推論し、`accuracy_score`で正解率を返す
-- TODO 4：`compare_depths`　木の深さ（`max_depth`）を変えて学習し、正解率を比べる
+- `split`：`train_test_split` で分ける（`test_size=0.3`、`random_state=0`）
+- `train`：`model.fit` で、学習用のデータを使って学習させる
+- `evaluate`：`model.predict` で推論し、`accuracy_score(正解, 予測)` で正解率を返す
+- `compare_depths`：`depths` の1つずつについて、`DecisionTreeClassifier(max_depth=深さ, random_state=0)` を作って学習させる。`evaluate` で学習用とテスト用の正解率を測り、`results` に追加する
+<!-- /design -->
 
 ```bash
 python check.py B01-AIML-002-H1

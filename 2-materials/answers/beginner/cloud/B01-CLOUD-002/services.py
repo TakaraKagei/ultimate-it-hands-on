@@ -10,7 +10,7 @@ class ObjectStorage:
     """フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。"""
 
     def __init__(self, folder):
-        self.folder = Path(folder)
+        self.folder = Path(folder)       # データを置くフォルダ
         self.folder.mkdir(parents=True, exist_ok=True)
 
     def _path(self, key):
@@ -36,12 +36,12 @@ class ObjectStorage:
 
 
 class LoadBalancer:
-    """リクエストを、動いているサーバーに順番に振り分ける（ラウンドロビン）。"""
+    """リクエストを、動いているサーバーへ順番に振り分ける（ラウンドロビン）。"""
 
     def __init__(self, servers):
-        self.servers = list(servers)
+        self.servers = list(servers)     # 振り分け先のサーバーの名前のリスト
         self.down = set()            # 止まっているサーバー（ヘルスチェックに失敗したもの）
-        self.position = 0
+        self.position = 0                # 次に使うサーバーの番号
 
     def mark_down(self, server):
         self.down.add(server)

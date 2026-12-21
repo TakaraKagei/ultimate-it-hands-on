@@ -4,7 +4,7 @@ title: APIを作ろう
 level: 初級
 area: 総合プロジェクト
 required: true
-time_min: 40
+time_min: 50
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -86,102 +86,89 @@ mkdir -p 17-cap/app
 touch 17-cap/app/server.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="17-cap/app/server.py"
-"""学習メモアプリのAPIサーバー。画面のファイル（static/）も配る。
+<!-- design:17-cap/app/server.py -->
+**`17-cap/app/server.py`の設計**
 
-起動：python 17-cap/app/server.py
-開く：http://127.0.0.1:8005
-止める：Ctrl + C
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""学習メモアプリのAPIサーバー。画面のファイル（static/）も配る。"""`
+2. 使うモジュールを読み込みます。
 
-import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
+    ```python
+    import json
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from pathlib import Path
+    import notes_db
+    ```
 
-import notes_db
+3. 決まった値を書きます。
 
-PORT = 8005
-STATIC = Path(__file__).resolve().parent / "static"
-FILES = {
-    "/": ("index.html", "text/html; charset=utf-8"),
-    "/style.css": ("style.css", "text/css; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-}
+    ```python
+    PORT = 8005
+    STATIC = Path(__file__).resolve().parent / "static"
+    FILES = {
+        "/": ("index.html", "text/html; charset=utf-8"),
+        "/style.css": ("style.css", "text/css; charset=utf-8"),
+        "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    }
+    ```
 
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-def validate(data):
-    """送られてきたメモを確かめる。問題があればエラーの文、なければ None を返す。
+    | 関数 | すること |
+    |---|---|
+    | `validate(data)` | 送られてきたメモを確かめる。問題があればエラーの文、なければ None を返す。<br>・`data` は辞書であること<br>・`title` は文字列で、前後の空白を除いて1〜100文字<br>・`minutes` は整数（`int`）で、1〜1440（1日の分数） |
 
-    - data は辞書であること
-    - title は文字列で、前後の空白を除いて1〜100文字
-    - minutes は整数（int）で、1〜1440（1日の分数）
-    """
-    if not isinstance(data, dict):
-        return "JSONのオブジェクトで送ってください"
-    title = data.get("title")
-    minutes = data.get("minutes")
-    # TODO 4: title が文字列でない、または前後の空白を除いて空・100文字より長いときは、
-    #         "title は1〜100文字で入力してください" を返そう
-    ...
-    # TODO 5: minutes が整数でない、または1〜1440の範囲の外のときは、
-    #         "minutes は1〜1440の整数で入力してください" を返そう
-    #         注意：True / False も int の仲間なので、bool は除く
-    ...
-    return None
+5. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
 
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-class Handler(BaseHTTPRequestHandler):
-    db_path = notes_db.DB_PATH
+    | メソッド | すること |
+    |---|---|
+    | `Handler.do_GET()` | GET のリクエストに答える。FILES にあるパス → 画面のファイル、`/api/notes` → メモの一覧と合計時間、それ以外 → 404。 |
+    | `Handler.do_POST()` | `POST /api/notes` で届いた JSON を確かめ、メモを追加する。それ以外のパス → 404。 |
 
-    def send_body(self, status, body, content_type):
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+    クラスの中の、次の部分は、このまま打ち込みます。
 
-    def send_json(self, status, data):
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_body(status, body, "application/json; charset=utf-8")
+    ```python
+    class Handler(BaseHTTPRequestHandler):
+        db_path = notes_db.DB_PATH
 
-    def do_GET(self):
-        if self.path in FILES:
-            name, content_type = FILES[self.path]
-            self.send_body(200, (STATIC / name).read_bytes(), content_type)
-        elif self.path == "/api/notes":
-            # TODO 6: データベースからメモの一覧と合計時間を取り出し、
-            #         {"notes": [...], "total_minutes": 合計} をステータス200で返そう
-            # ヒント：conn = notes_db.connect(self.db_path) で接続し、使い終わったら conn.close()
-            ...
-        else:
-            self.send_json(404, {"error": "見つかりません"})
+        def send_body(self, status, body, content_type):
+            """body（バイト列）を、ステータスコードと種類（Content-Type）を付けて返す。"""
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
-    def do_POST(self):
-        if self.path != "/api/notes":
-            self.send_json(404, {"error": "見つかりません"})
-            return
-        length = int(self.headers.get("Content-Length", 0))
+        def send_json(self, status, data):
+            """data をJSONにして返す。"""
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_body(status, body, "application/json; charset=utf-8")
+    ```
+
+6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
+
+    ```python
+    if __name__ == "__main__":
+        server = HTTPServer(("127.0.0.1", PORT), Handler)
+        print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
         try:
-            data = json.loads(self.rfile.read(length) or b"null")
-        except json.JSONDecodeError:
-            self.send_json(400, {"error": "JSONの形が正しくありません"})
-            return
-        # TODO 7: validate(data) でエラーがあれば、ステータス400で {"error": エラーの文} を返そう。
-        #         問題がなければ、title の前後の空白を除いてデータベースに追加し、
-        #         ステータス201で {"id": 追加した id} を返そう
-        ...
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\n止めました")
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\n止めました")
-```
+- `validate`：`title` が文字列でない、または前後の空白を除いて空・100文字より長いときは、`"title` は1〜100文字で入力してください`"` を返す
+- `validate`：`minutes` が整数でない、または1〜1440の範囲の外のときは、`"minutes` は1〜1440の整数で入力してください`"` を返す。注意：`True / False` も `int` の仲間なので、`bool` は除く
+- `Handler.do_GET`：画面のファイルは `(STATIC / name).``read_bytes()` で読み、`send_body` で返す
+- `Handler.do_GET`：データベースからメモの一覧と合計時間を取り出し、`{"notes": [...], "total_minutes":` 合計} をステータス200で返す
+- `Handler.do_POST`：届いたデータの長さは `int(self.headers.get("Content-Length", 0))`、中身は `self.rfile.read(長さ)`。`json.loads` で辞書に戻す。JSON として読めなければ（`json.JSONDecodeError`）400 を返す
+- `Handler.do_POST`：`validate(data)` でエラーがあれば、ステータス400で `{"error":` エラーの文} を返す。問題がなければ、`title` の前後の空白を除いてデータベースに追加し、ステータス201で `{"id":` 追加した `id}` を返す
+<!-- /design -->
 
 `17-cap/app/server.py`の`do_GET`の最初の部分（`FILES`を配るところ）と、`do_POST`の最初の部分を読みます。
 
@@ -191,12 +178,6 @@ if __name__ == "__main__":
     2. JSONとして読めないデータが送られてきたとき、サーバーはどうしていますか。もしこの部分がなかったら、どうなるでしょうか。
 
 ## 自分で書いてみよう　`B01-CAP-003-H1`
-
-骨組みの4つの`...`の部分を、自分で書きます。
-
-- TODO 4・5：`validate`で、`title`と`minutes`のルールを確かめる
-- TODO 6：`GET /api/notes`で、一覧と合計を返す
-- TODO 7：`POST /api/notes`で、確かめてから追加し、`201`を返す
 
 ```bash
 python check.py B01-CAP-003-H1

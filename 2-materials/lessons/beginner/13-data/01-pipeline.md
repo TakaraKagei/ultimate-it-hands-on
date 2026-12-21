@@ -4,7 +4,7 @@ title: データ活用の全体像
 level: 初級
 area: データエンジニアリング
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -150,73 +150,74 @@ mkdir -p 13-data/01-pipeline
 touch 13-data/01-pipeline/batch_stream.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="13-data/01-pipeline/batch_stream.py"
-"""同じログを「バッチ」と「ストリーム」の2つのやり方で処理して、違いを確かめるプログラム。
+<!-- design:13-data/01-pipeline/batch_stream.py -->
+**`13-data/01-pipeline/batch_stream.py`の設計**
 
-バッチ    ：データをためておき、あとでまとめて処理する（例：毎晩0時に、前の日の分を集計）
-ストリーム：データが届くたびに1件ずつ処理する（例：エラーが増えたら、すぐ知らせる）
-"""
-LOG = "12-ops/02-incident/logs/access.log"
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""同じログを「バッチ」と「ストリーム」の2つのやり方で処理して、違いを確かめるプログラム。"""`
+2. 決まった値を書きます。
 
+    ```python
+    LOG = "12-ops/02-incident/logs/access.log"
+    ```
 
-def minute_of(line):
-    """"2026-12-21T10:00:08 ..." から "10:00" を取り出す。"""
-    return line.split()[0][11:16]
+3. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def minute_of(line):
+        """"2026-12-21T10:00:08 ..." から "10:00" を取り出す。"""
+        return line.split()[0][11:16]
+    ```
 
-def batch_errors_per_minute(lines):
-    """バッチ：すべての行を読んでから、1分ごとの 5xx の数を {"10:00": 0, ...} で返す。"""
-    counts = {}
-    for line in lines:
-        # TODO 1: その行の分を counts に入れ（最初は0）、ステータス（4つ目）が500以上なら1増やそう
-        ...
-    return counts
+4. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `batch_errors_per_minute(lines)` | バッチ：すべての行を読んでから、1分ごとの `5xx` の数を `{"10:00": 0, ...}` で返す。 |
 
-class StreamDetector:
-    """ストリーム：1行ずつ受け取り、同じ1分の中の 5xx が limit 件になった瞬間に知らせる。"""
+5. クラス`StreamDetector`を作ります（1行目は`class StreamDetector:`）。ストリーム：1行ずつ受け取り、同じ1分の中の `5xx` が `limit` 件に達した瞬間、知らせる。
 
-    def __init__(self, limit=3):
-        self.limit = limit
-        self.minute = None
-        self.errors = 0
+    `StreamDetector(limit=3)`で作ったときに、`__init__`で次の属性を用意します。
 
-    def add(self, line):
-        """1行を受け取る。知らせるときは文字列、それ以外は None を返す。"""
-        minute = minute_of(line)
-        # TODO 2: 前の行と分が変わったら、errors を0に戻す
-        ...
-        if int(line.split()[3]) >= 500:
-            self.errors += 1
-            # TODO 3: errors がちょうど limit になったら、"⚠ {minute} にエラーが{limit}件" の文字列を返そう
-            ...
-        return None
+    | 属性 | 最初の値 | 意味 |
+    |---|---|---|
+    | `self.limit` | `limit` | 何件で知らせるか |
+    | `self.minute` | `None` | 今数えている分（"10:00" など） |
+    | `self.errors` | `0` | 今の1分の中の 5xx の数 |
 
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-if __name__ == "__main__":
-    with open(LOG, encoding="utf-8") as f:
-        lines = [line for line in f if line.strip()]
+    | メソッド | すること |
+    |---|---|
+    | `StreamDetector.add(line)` | 1行を受け取る。知らせるときは文字列、それ以外は None を返す。 |
 
-    print("■ バッチ（全部読んでから集計）")
-    for minute, n in batch_errors_per_minute(lines).items():
-        if n:
-            print(f"  {minute}  エラー {n}件")
+6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-    print("■ ストリーム（1行ずつ処理して、すぐ知らせる）")
-    detector = StreamDetector()
-    for number, line in enumerate(lines, start=1):
-        alert = detector.add(line)
-        if alert:
-            print(f"  {number}行目を読んだ時点で：{alert}")
-```
+    ```python
+    if __name__ == "__main__":
+        with open(LOG, encoding="utf-8") as f:
+            lines = [line for line in f if line.strip()]
 
-骨組みの`...`の部分を、自分で書きます。
+        print("■ バッチ（全部読んでから集計）")
+        for minute, n in batch_errors_per_minute(lines).items():
+            if n:
+                print(f"  {minute}  エラー {n}件")
 
-- TODO 1：1分ごとの5xxの数を数える（最初は0）
-- TODO 2：前の行と分が変わったら、数え直す
-- TODO 3：同じ1分の中の5xxが、ちょうど`limit`件になった瞬間、知らせる
+        print("■ ストリーム（1行ずつ処理して、すぐ知らせる）")
+        detector = StreamDetector()
+        for number, line in enumerate(lines, start=1):
+            alert = detector.add(line)
+            if alert:
+                print(f"  {number}行目を読んだ時点で：{alert}")
+    ```
+
+**書き方のヒント**（迷ったときに読みます）
+
+- `batch_errors_per_minute`：その行の分を `counts` に入れ（最初は0）、ステータス（4つ目）が500以上なら1増やす
+- `StreamDetector.add`：前の行と分が変わったら、`errors` を0に戻す
+- `StreamDetector.add`：`errors` がちょうど `limit` になったら、`"`⚠ `{minute}` にエラーが`{limit}`件`"` の文字列を返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

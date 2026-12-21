@@ -4,7 +4,7 @@ title: 第3部 確認問題
 level: 初級
 area: DevOps・CI/CD・IaC
 required: true
-time_min: 45
+time_min: 55
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -52,67 +52,58 @@ mkdir -p 10-devops/04-review
 touch 10-devops/04-review/pipeline.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="10-devops/04-review/pipeline.py"
-"""第3部のまとめ：テストに合格したときだけ、アプリをリリース（配布用のフォルダへコピー）するパイプライン。
+<!-- design:10-devops/04-review/pipeline.py -->
+**`10-devops/04-review/pipeline.py`の設計**
 
-  ① チェック（テストなど）を順に実行 → ② すべて合格なら、新しい版としてリリース → ③ 失敗なら止める
-  リリースした版は releases/v1, v2, … に残し、current.txt に「今どの版か」を書く（戻すのも簡単）
-"""
-import shutil
-import subprocess
-import sys
-from pathlib import Path
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""第3部のまとめ：テストに合格したときだけ、アプリをリリース（配布用のフォルダへコピー）するパイプライン。"""`
+2. 使うモジュールを読み込みます。
 
-APP = Path("10-devops/01-cicd/app")              # リリースするアプリ（DEVOPS-001 で使ったもの）
-RELEASES = Path("10-devops/04-review/releases")  # リリース先
+    ```python
+    import shutil
+    import subprocess
+    import sys
+    from pathlib import Path
+    ```
 
+3. 決まった値を書きます。
 
-def run_checks(commands):
-    """コマンドを順に実行する。すべて成功なら True。1つでも失敗したら、そこで止めて False。"""
-    for command in commands:
-        print(f"▶ {' '.join(command)}", flush=True)
-        # TODO 1: subprocess.run(command) で実行し、終了コード（returncode）が 0 でなければ False を返そう
-        ...
-    return True
+    ```python
+    APP = Path("10-devops/01-cicd/app")              # リリースするアプリ（DEVOPS-001 で使ったもの）
+    RELEASES = Path("10-devops/04-review/releases")  # リリース先
+    ```
 
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-def next_version(releases):
-    """次の版の名前（v1, v2, …）を返す。"""
-    releases.mkdir(parents=True, exist_ok=True)
-    numbers = [int(p.name[1:]) for p in releases.iterdir() if p.is_dir() and p.name.startswith("v")]
-    # TODO 2: 今ある番号の最大＋1（何もなければ1）を使って、"v3" のような名前を返そう
-    return ...
+    | 関数 | すること |
+    |---|---|
+    | `run_checks(commands)` | コマンドを順に実行する。すべて成功なら True。1つでも失敗したら、そこで止めて False。 |
+    | `next_version(releases)` | 次の版の名前（`v1, v2`, …）を返す。 |
+    | `release(app, releases)` | `app` を `releases/<`次の版&gt; にコピーし、`current.txt` に版の名前を書く。版の名前を返す。 |
 
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-def release(app, releases):
-    """app を releases/<次の版> にコピーし、current.txt に版の名前を書く。版の名前を返す。"""
-    version = next_version(releases)
-    # TODO 3: shutil.copytree で app を releases / version にコピーし、
-    #         releases / "current.txt" に version を書き込もう
-    ...
-    return version
+    ```python
+    if __name__ == "__main__":
+        checks = [
+            [sys.executable, "-m", "py_compile", str(APP / "calc.py")],
+            [sys.executable, "-m", "pytest", "-q", str(APP)],
+        ]
+        if run_checks(checks):
+            version = release(APP, RELEASES)
+            print(f"✅ すべてのチェックに合格したので、{version} をリリースしました")
+        else:
+            print("❌ チェックに失敗したので、リリースしませんでした")
+            sys.exit(1)
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-if __name__ == "__main__":
-    checks = [
-        [sys.executable, "-m", "py_compile", str(APP / "calc.py")],
-        [sys.executable, "-m", "pytest", "-q", str(APP)],
-    ]
-    if run_checks(checks):
-        version = release(APP, RELEASES)
-        print(f"✅ すべてのチェックに合格したので、{version} をリリースしました")
-    else:
-        print("❌ チェックに失敗したので、リリースしませんでした")
-        sys.exit(1)
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：コマンドを実行し、終了コードが0でなければ`False`を返す（02章の終了コード）
-- TODO 2：今ある版の番号の最大＋1で、次の版の名前を作る
-- TODO 3：アプリをコピーし、`current.txt`に版の名前を書く
+- `run_checks`：`subprocess.run(command)` で実行し、終了コード（`returncode`）が 0 でなければ False を返す
+- `next_version`：今ある番号の最大＋1（何もなければ1）を使って、`"v3"` のような名前を返す
+- `release`：`shutil.copytree` で `app` を `releases / version` にコピーし、`releases / "current.txt"` に `version` を書き込む
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

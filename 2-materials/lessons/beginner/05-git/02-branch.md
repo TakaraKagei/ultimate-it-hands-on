@@ -4,7 +4,7 @@ title: ブランチとマージ
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 55
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -207,80 +207,62 @@ mkdir -p 05-git/02-branch
 touch 05-git/02-branch/git_peek.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="05-git/02-branch/git_peek.py"
-"""git コマンドを使わずに、.git フォルダを直接読んで、ブランチと履歴を表示するプログラム。
+<!-- design:05-git/02-branch/git_peek.py -->
+**`05-git/02-branch/git_peek.py`の設計**
 
-- .git/HEAD          今いるブランチ（例：ref: refs/heads/main）
-- .git/refs/heads/   ブランチごとのファイル。中身は、そのブランチが指すコミットのハッシュ
-- コミットも .git/objects に保存されたオブジェクト。中身は次のような文字
-    tree 1234...
-    parent abcd...        ← 1つ前のコミット（最初のコミットにはない）
-    author 名前 <メール> 時刻
-    committer ...
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""git コマンドを使わずに、.git フォルダを直接読んで、ブランチと履歴を表示するプログラム。"""`
+2. 使うモジュールを読み込みます。
 
-    コミットメッセージ
-"""
-import sys
-import zlib
-from pathlib import Path
+    ```python
+    import sys
+    import zlib
+    from pathlib import Path
+    ```
 
+3. 次の関数を、**中身を自分で考えて**書きます。
 
-def current_branch(repo):
-    """今いるブランチの名前を返す。"""
-    head = (Path(repo) / ".git" / "HEAD").read_text().strip()
-    # TODO 1: head は "ref: refs/heads/main" のような文字。最後の "main" の部分を返そう
-    return ...
+    | 関数 | すること |
+    |---|---|
+    | `current_branch(repo)` | 今いるブランチの名前を返す。 |
+    | `branch_commit(repo, branch)` | ブランチが指しているコミットのハッシュを返す。 |
+    | `read_commit(repo, sha)` | コミットを読み、`(1`つ前のコミットのハッシュ `or None`, メッセージ) を返す。 |
 
+4. 次の下準備の関数は、このまま打ち込みます。
 
-def branch_commit(repo, branch):
-    """ブランチが指しているコミットのハッシュを返す。"""
-    # TODO 2: .git/refs/heads/<ブランチ名> のファイルを読み、前後の空白・改行を取って返そう
-    return ...
+    ```python
+    def log(repo, branch):
+        """ブランチのコミットを、新しい順に (ハッシュ, メッセージ) のリストで返す（完成済み）。"""
+        result = []
+        sha = branch_commit(repo, branch)
+        while sha:
+            parent, message = read_commit(repo, sha)
+            result.append((sha, message))
+            sha = parent
+        return result
+    ```
 
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-def read_commit(repo, sha):
-    """コミットを読み、(1つ前のコミットのハッシュ or None, メッセージ) を返す。"""
-    path = Path(repo) / ".git" / "objects" / sha[:2] / sha[2:]
-    raw = zlib.decompress(path.read_bytes())
-    text = raw.partition(b"\0")[2].decode()
-    head, _, message = text.partition("\n\n")     # 空の行の前が見出し、後がメッセージ
-    parent = None
-    for line in head.splitlines():
-        # TODO 3: "parent " で始まる行があれば、その後ろのハッシュを parent にしよう
-        ...
-            break
-    return parent, message.strip()
+    ```python
+    if __name__ == "__main__":
+        repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
+        branch = current_branch(repo)
+        print(f"今いるブランチ：{branch}")
+        for name in sorted(p.name for p in (repo / ".git" / "refs" / "heads").iterdir()):
+            print(f"  {name:<10} → {branch_commit(repo, name)[:7]}")
+        print(f"\n{branch} の履歴：")
+        for sha, message in log(repo, branch):
+            print(f"  {sha[:7]} {message}")
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-def log(repo, branch):
-    """ブランチのコミットを、新しい順に (ハッシュ, メッセージ) のリストで返す（完成済み）。"""
-    result = []
-    sha = branch_commit(repo, branch)
-    while sha:
-        parent, message = read_commit(repo, sha)
-        result.append((sha, message))
-        sha = parent
-    return result
-
-
-if __name__ == "__main__":
-    repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
-    branch = current_branch(repo)
-    print(f"今いるブランチ：{branch}")
-    for name in sorted(p.name for p in (repo / ".git" / "refs" / "heads").iterdir()):
-        print(f"  {name:<10} → {branch_commit(repo, name)[:7]}")
-    print(f"\n{branch} の履歴：")
-    for sha, message in log(repo, branch):
-        print(f"  {sha[:7]} {message}")
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`current_branch`　`.git/HEAD`から、今いるブランチの名前を取り出す
-- TODO 2：`branch_commit`　ブランチのファイルから、コミットのハッシュを読む
-- TODO 3：`read_commit`　コミットの`parent`（1つ前のコミット）を取り出す
+- `current_branch`：`head` は `"ref: refs/heads/main"` のような文字。最後の `"main"` の部分を返す
+- `branch_commit`：`.git/refs/heads/<`ブランチ名&gt; のファイルを読み、前後の空白・改行を取って返す
+- `read_commit`：`"parent "` で始まる行があれば、その後ろのハッシュを `parent` にする
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

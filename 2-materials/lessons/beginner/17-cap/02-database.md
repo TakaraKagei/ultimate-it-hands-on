@@ -4,7 +4,7 @@ title: データベースの層を作ろう
 level: 初級
 area: 総合プロジェクト
 required: true
-time_min: 40
+time_min: 50
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -78,56 +78,60 @@ mkdir -p 17-cap/app
 touch 17-cap/app/notes_db.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="17-cap/app/notes_db.py"
-"""学習メモをSQLiteに保存・取り出しする部分（データベースの層）。"""
+<!-- design:17-cap/app/notes_db.py -->
+**`17-cap/app/notes_db.py`の設計**
 
-import sqlite3
-from pathlib import Path
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""学習メモをSQLiteに保存・取り出しする部分（データベースの層）。"""`
+2. 使うモジュールを読み込みます。
 
-DB_PATH = Path(__file__).resolve().parent / "data" / "notes.db"
+    ```python
+    import sqlite3
+    from pathlib import Path
+    ```
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS notes (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    title      TEXT    NOT NULL,
-    minutes    INTEGER NOT NULL CHECK (minutes > 0),
-    created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
-)
-"""
+3. 決まった値を書きます。
 
+    ```python
+    DB_PATH = Path(__file__).resolve().parent / "data" / "notes.db"
+    SCHEMA = """
+    CREATE TABLE IF NOT EXISTS notes (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        title      TEXT    NOT NULL,
+        minutes    INTEGER NOT NULL CHECK (minutes > 0),
+        created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+    )
+    """
+    ```
 
-def connect(path=DB_PATH):
-    """データベースに接続し、表がなければ作る。"""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row  # 列の名前で値を取り出せるようにする
-    conn.execute(SCHEMA)
-    return conn
+4. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def connect(path=DB_PATH):
+        """データベースに接続し、表がなければ作る。"""
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(path)
+        conn.row_factory = sqlite3.Row  # 列の名前で値を取り出せるようにする
+        conn.execute(SCHEMA)
+        return conn
+    ```
 
-def add_note(conn, title, minutes):
-    """メモを1件追加し、追加した行の id を返す。"""
-    # TODO 1: INSERT 文でメモを追加しよう。値は ? で渡す（SQLインジェクション対策、SEC-003）
-    #         追加したら conn.commit() で確定し、cursor.lastrowid を返す
-    ...
+5. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `add_note(conn, title, minutes)` | メモを1件追加し、追加した行の `id` を返す。 |
+    | `list_notes(conn)` | メモを新しい順（`id` の大きい順）に、辞書のリストで返す。 |
+    | `total_minutes(conn)` | 勉強時間（`minutes`）の合計を返す。メモが0件なら 0。 |
 
-def list_notes(conn):
-    """メモを新しい順（id の大きい順）に、辞書のリストで返す。"""
-    # TODO 2: SELECT 文で id, title, minutes, created_at を id の大きい順に取り出し、
-    #         1行ずつ dict(row) で辞書にしたリストを返そう
-    ...
+**書き方のヒント**（迷ったときに読みます）
 
-
-def total_minutes(conn):
-    """勉強時間（minutes）の合計を返す。メモが0件なら 0。"""
-    # TODO 3: SUM で合計を求めよう。0件のとき SUM は NULL（None）になるので、
-    #         COALESCE(SUM(minutes), 0) を使う
-    ...
-```
+- `add_note`：INSERT 文でメモを追加する。値は ? で渡す（SQLインジェクション対策、SEC-003）追加したら `conn.commit()` で確定し、`cursor.lastrowid` を返す
+- `list_notes`：SELECT 文で `id, title, minutes, created_at` を `id` の大きい順に取り出し、1行ずつ `dict(row)` で辞書にしたリストを返す
+- `total_minutes`：SUM で合計を求める。0件のとき SUM は NULL（None）になるので、`COALESCE(SUM(minutes), 0)` を使う
+<!-- /design -->
 
 `17-cap/app/notes_db.py`の`connect`関数と`SCHEMA`を読みます。
 
@@ -137,12 +141,6 @@ def total_minutes(conn):
     2. `SCHEMA`の`CHECK (minutes > 0)`と`DEFAULT (datetime('now', 'localtime'))`は、それぞれ何のためにあるでしょうか。
 
 ## 自分で書いてみよう　`B01-CAP-002-H1`
-
-骨組みの3つの`...`の部分を、自分で書きます。
-
-- TODO 1：`add_note`　INSERTして、`commit`して、`lastrowid`を返す
-- TODO 2：`list_notes`　新しい順にSELECTして、辞書のリストにして返す
-- TODO 3：`total_minutes`　`COALESCE(SUM(minutes), 0)`で合計を返す
 
 ```bash
 python check.py B01-CAP-002-H1

@@ -4,7 +4,7 @@ title: APIとJSON
 level: 初級
 area: Web・アプリケーション
 required: true
-time_min: 65
+time_min: 85
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -112,9 +112,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/hello":
             self.send_json(200, {"message": "こんにちは"})
         elif self.path == "/api/items":
-            # TODO 1
+            ...  # 果物の一覧を返す（このあと自分で書く）
         else:
-            # TODO 2
+            ...  # 404 を返す（このあと自分で書く）
 ```
 
 | 部分 | 意味 |
@@ -143,58 +143,70 @@ mkdir -p 06-web/03-api
 touch 06-web/03-api/server.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="06-web/03-api/server.py"
-"""果物の値段を返す、小さなAPIサーバー。
+<!-- design:06-web/03-api/server.py -->
+**`06-web/03-api/server.py`の設計**
 
-起動：python 06-web/03-api/server.py
-止める：Ctrl + C
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""果物の値段を返す、小さなAPIサーバー。"""`
+2. 使うモジュールを読み込みます。
 
-import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
+    ```python
+    import json
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    ```
 
-PORT = 8001
+3. 決まった値を書きます。
 
-ITEMS = [
-    {"id": 1, "name": "りんご", "price": 150},
-    {"id": 2, "name": "バナナ", "price": 100},
-    {"id": 3, "name": "みかん", "price": 80},
-]
+    ```python
+    PORT = 8001
+    ITEMS = [
+        {"id": 1, "name": "りんご", "price": 150},
+        {"id": 2, "name": "バナナ", "price": 100},
+        {"id": 3, "name": "みかん", "price": 80},
+    ]
+    ```
 
+4. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
 
-class Handler(BaseHTTPRequestHandler):
-    def send_json(self, status, data):
-        """data をJSONにして、ステータスコード status で返す。"""
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-    def do_GET(self):
-        if self.path == "/api/hello":
-            self.send_json(200, {"message": "こんにちは"})
-        elif self.path == "/api/items":
-            # TODO 1: 果物の一覧 ITEMS を、ステータスコード200で返そう
-            # ヒント：上の /api/hello と同じように send_json を使う
-            ...
-        else:
-            # TODO 2: それ以外のパスには、ステータスコード404と
-            #         {"error": "見つかりません"} を返そう
-            ...
+    | メソッド | すること |
+    |---|---|
+    | `Handler.do_GET()` | GET のリクエストに答える。`/api/hello` → `{"message": "`こんにちは`"}`、`/api/items` → ITEMS、それ以外 → 404。 |
 
+    クラスの中の、次の部分は、このまま打ち込みます。
 
-if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\n止めました")
-```
+    ```python
+    class Handler(BaseHTTPRequestHandler):
+        def send_json(self, status, data):
+            """data をJSONにして、ステータスコード status で返す。"""
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    ```
+
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
+
+    ```python
+    if __name__ == "__main__":
+        server = HTTPServer(("127.0.0.1", PORT), Handler)
+        print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\n止めました")
+    ```
+
+**書き方のヒント**（迷ったときに読みます）
+
+- `Handler.do_GET`：どのパスが来たかは `self.path` に入っている。`if / elif / else` でパスごとに分ける
+- `Handler.do_GET`：果物の一覧 ITEMS を、ステータスコード200で返す
+- `Handler.do_GET`：それ以外のパスには、ステータスコード404と`{"error": "`見つかりません`"}` を返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -225,11 +237,6 @@ curl http://127.0.0.1:8001/api/hello
 ```
 
 ## 自分で書いてみよう　`B01-WEB-003-H1`
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`/api/items`に、`ITEMS`をステータスコード200で返す
-- TODO 2：それ以外のパスに、ステータスコード404と`{"error": "見つかりません"}`を返す
 
 書き換えたら、サーバーを`Ctrl`＋`C`で止めて、もう一度起動します（変更は起動し直すまで反映されません）。
 
@@ -297,86 +304,75 @@ mkdir -p 06-web/03-api
 touch 06-web/03-api/router.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="06-web/03-api/router.py"
-"""Web フレームワークの心臓部「ルーター」を自分で作る。
+<!-- design:06-web/03-api/router.py -->
+**`06-web/03-api/router.py`の設計**
 
-Flask の @app.route("/notes/<id>") のように、フレームワークは
-「メソッドとパスの形」と「呼び出す関数」の対応表を持っていて、届いたリクエストに合う関数を探して呼びます。
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Web フレームワークの心臓部「ルーター」を自分で作る。"""`
+2. クラス`Router`を作ります（1行目は`class Router:`）。
 
+    `Router()`で作ったときに、`__init__`で次の属性を用意します。
 
-class Router:
-    def __init__(self):
-        self.routes = []                     # (メソッド, パスの形, 関数) のリスト
+    | 属性 | 最初の値 | 意味 |
+    |---|---|---|
+    | `self.routes` | `[]` | (メソッド, パスの形, 関数) のリスト |
 
-    def add(self, method, pattern, func):
-        self.routes.append((method, pattern, func))
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-    def route(self, method, pattern):
-        """@router.route("GET", "/notes") のように書くためのデコレーター（完成済み）。"""
-        def register(func):
-            self.add(method, pattern, func)
-            return func
-        return register
+    | メソッド | すること |
+    |---|---|
+    | `@staticmethod Router.match(pattern, path)` | パスがパスの形に合えば、`{}` の部分を取り出した辞書を、合わなければ None を返す。 例：`match("/notes/{id}", "/notes/3")` → `{"id": "3"}` `match("/notes/{id}", "/users/3")` → None |
+    | `Router.dispatch(method, path)` | リクエストに合う関数を呼び、`(`ステータスコード, 結果) を返す。 |
 
-    @staticmethod
-    def match(pattern, path):
-        """パスがパスの形に合えば、{} の部分を取り出した辞書を、合わなければ None を返す。
+    クラスの中の、次の部分は、このまま打ち込みます。
 
-        例：match("/notes/{id}", "/notes/3") → {"id": "3"}
-            match("/notes/{id}", "/users/3") → None
-        """
-        p_parts = pattern.strip("/").split("/")
-        a_parts = path.strip("/").split("/")
-        if len(p_parts) != len(a_parts):
-            return None
-        params = {}
-        for p, a in zip(p_parts, a_parts):
-            # TODO 1: p が "{id}" のような形なら、params["id"] = a とする。
-            #         そうでなければ、p と a が同じでないと合わない（None を返す）
-            ...
-        return params
+    ```python
+    class Router:
+        def add(self, method, pattern, func):
+            self.routes.append((method, pattern, func))
 
-    def dispatch(self, method, path):
-        """リクエストに合う関数を呼び、(ステータスコード, 結果) を返す。"""
-        path_found = False
-        for r_method, pattern, func in self.routes:
-            params = self.match(pattern, path)
-            if params is None:
-                continue
-            path_found = True
-            # TODO 2: メソッドも合えば、関数に params を渡して呼び（func(**params)）、(200, 結果) を返そう
-            ...
-        # TODO 3: パスは合ったがメソッドが違えば 405、パスが1つも合わなければ 404 を返そう
-        return ...
+        def route(self, method, pattern):
+            """@router.route("GET", "/notes") のように書くためのデコレーター（完成済み）。"""
+            def register(func):
+                self.add(method, pattern, func)
+                return func
+            return register
+    ```
 
+3. 決まった値を書きます。
 
-router = Router()
-NOTES = {"1": "牛乳を買う", "2": "宿題をする"}
+    ```python
+    router = Router()
+    NOTES = {"1": "牛乳を買う", "2": "宿題をする"}
+    ```
 
+4. 次の下準備の関数は、このまま打ち込みます。
 
-@router.route("GET", "/notes")
-def list_notes():
-    return NOTES
+    ```python
+    @router.route("GET", "/notes")
+    def list_notes():
+        return NOTES
 
+    @router.route("GET", "/notes/{note_id}")
+    def get_note(note_id):
+        return NOTES.get(note_id, "（ありません）")
+    ```
 
-@router.route("GET", "/notes/{note_id}")
-def get_note(note_id):
-    return NOTES.get(note_id, "（ありません）")
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        for method, path in [("GET", "/notes"), ("GET", "/notes/2"), ("DELETE", "/notes/2"), ("GET", "/users")]:
+            print(f"{method:<6} {path:<10} → {router.dispatch(method, path)}")
+    ```
 
-if __name__ == "__main__":
-    for method, path in [("GET", "/notes"), ("GET", "/notes/2"), ("DELETE", "/notes/2"), ("GET", "/users")]:
-        print(f"{method:<6} {path:<10} → {router.dispatch(method, path)}")
-```
+**書き方のヒント**（迷ったときに読みます）
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`match`　`/notes/{id}`のような形と、実際のパスを1区切りずつ比べる
-- TODO 2：`dispatch`　メソッドも合えば、関数を呼ぶ
-- TODO 3：`dispatch`　パスは合うがメソッドが違えば405、どれにも合わなければ404
+- `Router.match`：`p` が `"{id}"` のような形なら、`params["id"] = a` とする。そうでなければ、`p` と `a` が同じときだけ合う（違えば None を返す）
+- `Router.dispatch`：メソッドも合えば、関数に `params` を渡して呼び（`func(**params)`）、`(200`, 結果) を返す
+- `Router.dispatch`：パスは合ったがメソッドが違えば 405、パスが1つも合わなければ 404 を返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

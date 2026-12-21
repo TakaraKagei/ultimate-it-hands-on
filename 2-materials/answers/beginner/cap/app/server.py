@@ -47,6 +47,7 @@ class Handler(BaseHTTPRequestHandler):
     db_path = notes_db.DB_PATH
 
     def send_body(self, status, body, content_type):
+        """body（バイト列）を、ステータスコードと種類（Content-Type）を付けて返す。"""
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -54,10 +55,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def send_json(self, status, data):
+        """data をJSONにして返す。"""
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_body(status, body, "application/json; charset=utf-8")
 
     def do_GET(self):
+        """GET のリクエストに答える。FILES にあるパス → 画面のファイル、/api/notes → メモの一覧と合計時間、それ以外 → 404。"""
+        # ヒント：画面のファイルは (STATIC / name).read_bytes() で読み、send_body で返す
         if self.path in FILES:
             name, content_type = FILES[self.path]
             self.send_body(200, (STATIC / name).read_bytes(), content_type)
@@ -77,6 +81,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "見つかりません"})
 
     def do_POST(self):
+        """POST /api/notes で届いた JSON を確かめ、メモを追加する。それ以外のパス → 404。"""
+        # ヒント：届いたデータの長さは int(self.headers.get("Content-Length", 0))、中身は self.rfile.read(長さ)。
+        #         json.loads で辞書に戻す。JSON として読めなければ（json.JSONDecodeError）400 を返す
         if self.path != "/api/notes":
             self.send_json(404, {"error": "見つかりません"})
             return

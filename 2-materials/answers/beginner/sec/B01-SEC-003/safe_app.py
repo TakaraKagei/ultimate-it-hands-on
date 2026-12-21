@@ -26,8 +26,9 @@ def hash_password(password, salt):
 
 
 def register(conn, name, password):
+    """会員を登録する。パスワードはソルト付きのハッシュにして保存する。"""
     salt = os.urandom(16)     # 利用者ごとに違う、ランダムなソルト
-    # TODO 1: ? を2つではなく3つ使って、name・salt・hash_password(password, salt) を保存しよう。
+    # TODO 1: ? を3つ使って、name・salt・hash_password(password, salt) を保存しよう。
     #         f文字列で SQL に値を埋め込んではいけない
     conn.execute("INSERT INTO users VALUES (?, ?, ?)", (name, salt, hash_password(password, salt)))
     print(f"登録しました: name={name}")   # パスワードは表示しない

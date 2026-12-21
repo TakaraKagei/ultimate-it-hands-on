@@ -4,7 +4,7 @@ title: ITと法律・ルール
 level: 初級
 area: セキュリティ
 required: true
-time_min: 40
+time_min: 50
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -139,54 +139,41 @@ mkdir -p 11-sec/04-law
 touch 11-sec/04-law/licenses.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="11-sec/04-law/licenses.py"
-"""仮想環境に入っているパッケージの、ライセンスの一覧を作るプログラム。
+<!-- design:11-sec/04-law/licenses.py -->
+**`11-sec/04-law/licenses.py`の設計**
 
-pip で入れたパッケージには、名前・バージョン・ライセンスなどの「メタデータ」が付いています。
-新しいパッケージは License-Expression に、古いパッケージは License や Classifier に書いています。
-"""
-import importlib.metadata
-from pathlib import Path
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""仮想環境に入っているパッケージの、ライセンスの一覧を作るプログラム。"""`
+2. 使うモジュールを読み込みます。
 
+    ```python
+    import importlib.metadata
+    from pathlib import Path
+    ```
 
-def license_of(name):
-    """パッケージのライセンス名を返す。分からなければ "不明"。"""
-    meta = importlib.metadata.metadata(name)
-    # TODO 1: meta.get("License-Expression") があればそれを返そう
-    ...
-    # Classifier に "License :: OSI Approved :: MIT License" のように書かれていることもある
-    for classifier in meta.get_all("Classifier") or []:
-        if classifier.startswith("License ::"):
-            # TODO 2: いちばん最後の「 :: 」の後ろ（例：MIT License）を返そう
-            return ...
-    return meta.get("License") or "不明"
+3. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `license_of(name)` | パッケージのライセンス名を返す。分からなければ `"`不明`"`。 |
+    | `read_requirements(path)` | `requirements.txt` から、パッケージ名のリストを返す（# の行と空の行は飛ばす）。 |
 
-def read_requirements(path):
-    """requirements.txt から、パッケージ名のリストを返す（# の行と空の行は飛ばす）。"""
-    names = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        # TODO 3: "pytest==9.2.0" から "pytest" だけを取り出して names に足そう（"==" で分ける）
-        ...
-    return names
+4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        print(f"{'パッケージ':<14}{'バージョン':<12}ライセンス")
+        for name in read_requirements("../requirements.txt"):
+            print(f"{name:<14}{importlib.metadata.version(name):<12}{license_of(name)}")
+    ```
 
-if __name__ == "__main__":
-    print(f"{'パッケージ':<14}{'バージョン':<12}ライセンス")
-    for name in read_requirements("../requirements.txt"):
-        print(f"{name:<14}{importlib.metadata.version(name):<12}{license_of(name)}")
-```
+**書き方のヒント**（迷ったときに読みます）
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`License-Expression`があれば、それを返す
-- TODO 2：`Classifier`の最後の` :: `の後ろを返す
-- TODO 3：`pytest==9.2.0`から`pytest`だけを取り出す
+- `license_of`：`meta.get("License-Expression")` があればそれを返す
+- `license_of`：いちばん最後の「 :: 」の後ろ（例：`MIT License`）を返す
+- `read_requirements`：`"pytest==9.2.0"` から `"pytest"` だけを取り出して `names` に足す（`"=="` で分ける）
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

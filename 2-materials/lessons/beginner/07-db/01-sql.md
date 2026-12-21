@@ -4,7 +4,7 @@ title: データベースとSQLの基本
 level: 初級
 area: データベース
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -228,70 +228,61 @@ mkdir -p 07-db/01-sql
 touch 07-db/01-sql/mini_select.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="07-db/01-sql/mini_select.py"
-"""データベースが SELECT の裏でしていることを、Python で再現するプログラム。
+<!-- design:07-db/01-sql/mini_select.py -->
+**`07-db/01-sql/mini_select.py`の設計**
 
-SELECT name, price FROM products WHERE category = '果物' ORDER BY price DESC;
-は、データベースの中で次の順番に処理されます。
-  ① FROM：表の行を全部用意する → ② WHERE：条件に合う行だけ残す
-  → ③ ORDER BY：並べ替える → ④ SELECT：必要な列だけ取り出す
-"""
-import sqlite3
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""データベースが SELECT の裏でしていることを、Python で再現するプログラム。"""`
+2. 使うモジュールを読み込みます：`import sqlite3`
+3. 決まった値を書きます。
 
-DB = "07-db/data/shop.db"
+    ```python
+    DB = "07-db/data/shop.db"
+    ```
 
+4. 次の下準備の関数は、このまま打ち込みます。
 
-def load_table(conn, table):
-    """① 表の行を、辞書のリストにする（完成済み）。"""
-    cursor = conn.execute(f"SELECT * FROM {table}")
-    columns = [c[0] for c in cursor.description]
-    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+    ```python
+    def load_table(conn, table):
+        """① 表の行を、辞書のリストにする（完成済み）。"""
+        cursor = conn.execute(f"SELECT * FROM {table}")
+        columns = [c[0] for c in cursor.description]
+        return [dict(zip(columns, row)) for row in cursor.fetchall()]
+    ```
 
+5. 次の関数を、**中身を自分で考えて**書きます。
 
-def where(rows, column, value):
-    """② column の値が value と同じ行だけを残す。"""
-    # TODO 1: rows のうち、row[column] == value の行だけのリストを返そう
-    return ...
+    | 関数 | すること |
+    |---|---|
+    | `where(rows, column, value)` | ② `column` の値が `value` と同じ行だけを残す。 |
+    | `order_by(rows, column, desc=False)` | ③ `column` の値で並べ替える。`desc=True` なら大きい順。 |
+    | `select(rows, columns)` | ④ 必要な列だけを、タプルのリストにして取り出す。 |
 
+6. 次の値を、**自分で考えて**書きます：`SQL`（SQLを、3つの`"`で囲んだ文字列として書きます。中身は「書き方のヒント」を見ます）
+7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-def order_by(rows, column, desc=False):
-    """③ column の値で並べ替える。desc=True なら大きい順。"""
-    # TODO 2: sorted と key=lambda row: row[column] を使い、desc なら reverse=True にしよう
-    return ...
+    ```python
+    if __name__ == "__main__":
+        conn = sqlite3.connect(DB)
+        rows = load_table(conn, "products")
+        print(f"① FROM     {len(rows)}行")
+        rows = where(rows, "category", "飲み物")
+        print(f"② WHERE    {len(rows)}行")
+        rows = order_by(rows, "price")
+        print(f"③ ORDER BY {[r['name'] for r in rows]}")
+        result = select(rows, ["name", "price"])
+        print(f"④ SELECT   {result}")
+        print(f"\nSQL の結果 {conn.execute(SQL).fetchall()}")
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-def select(rows, columns):
-    """④ 必要な列だけを、タプルのリストにして取り出す。"""
-    # TODO 3: 1行ごとに、columns の順に値を並べたタプルを作ろう
-    return ...
-
-
-# TODO 4: 上の Python と同じ結果になる SQL を書こう。
-#         飲み物（category = '飲み物'）の名前と値段を、値段の安い順に
-SQL = "..."
-
-
-if __name__ == "__main__":
-    conn = sqlite3.connect(DB)
-    rows = load_table(conn, "products")
-    print(f"① FROM     {len(rows)}行")
-    rows = where(rows, "category", "飲み物")
-    print(f"② WHERE    {len(rows)}行")
-    rows = order_by(rows, "price")
-    print(f"③ ORDER BY {[r['name'] for r in rows]}")
-    result = select(rows, ["name", "price"])
-    print(f"④ SELECT   {result}")
-    print(f"\nSQL の結果 {conn.execute(SQL).fetchall()}")
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`where`　条件に合う行だけを残す
-- TODO 2：`order_by`　並べ替える
-- TODO 3：`select`　必要な列だけをタプルにする
-- TODO 4：同じ結果になるSQLを書く
+- `where`：`rows` のうち、`row[column] == value` の行だけのリストを返す
+- `order_by`：`sorted` と `key=lambda row: row[column]` を使い、`desc` なら `reverse=True` にする
+- `select`：1行ごとに、`columns` の順に値を並べたタプルを作る
+- `SQL`：上の Python と同じ結果になる SQL を書く。飲み物（`category = '`飲み物`'`）の名前と値段を、値段の安い順に
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

@@ -4,7 +4,7 @@ title: 障害を調べよう
 level: 初級
 area: 運用・監視・SRE
 required: true
-time_min: 40
+time_min: 50
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -111,71 +111,64 @@ mkdir -p 12-ops/02-incident
 touch 12-ops/02-incident/analyze.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="12-ops/02-incident/analyze.py"
-"""アクセスログを集計して、障害の様子を調べるプログラム。
+<!-- design:12-ops/02-incident/analyze.py -->
+**`12-ops/02-incident/analyze.py`の設計**
 
-ログの1行の形：
-    2026-12-21T10:00:08 GET /api/items 200 51ms
-    （時刻 メソッド パス ステータスコード 応答時間）
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アクセスログを集計して、障害の様子を調べるプログラム。"""`
+2. 使うモジュールを読み込みます：`from pathlib import Path`
+3. 決まった値を書きます。
 
-from pathlib import Path
+    ```python
+    LOG = Path(__file__).resolve().parent / "logs" / "access.log"
+    ```
 
-LOG = Path(__file__).resolve().parent / "logs" / "access.log"
+4. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def parse(line):
+        """ログの1行を、辞書にして返す。"""
+        time, method, path, status, ms = line.split()
+        return {
+            "time": time,
+            "method": method,
+            "path": path,
+            "status": int(status),
+            "ms": int(ms.removesuffix("ms")),
+        }
 
-def parse(line):
-    """ログの1行を、辞書にして返す。"""
-    time, method, path, status, ms = line.split()
-    return {
-        "time": time,
-        "method": method,
-        "path": path,
-        "status": int(status),
-        "ms": int(ms.removesuffix("ms")),
-    }
+    def load(path=LOG):
+        """ログファイルを読み、1行ずつ辞書にしたリストを返す。"""
+        lines = path.read_text(encoding="utf-8").splitlines()
+        return [parse(line) for line in lines if line.strip()]
+    ```
 
+5. 次の関数を、**中身を自分で考えて**書きます。
 
-def load(path=LOG):
-    """ログファイルを読み、1行ずつ辞書にしたリストを返す。"""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [parse(line) for line in lines if line.strip()]
+    | 関数 | すること |
+    |---|---|
+    | `error_rate(records)` | ステータスコードが500以上のリクエストの割合（%）を返す。小数第1位まで（`round`）。 |
+    | `average_ms(records)` | 応答時間の平均（ミリ秒）を、整数（`round`）で返す。 |
+    | `first_error_time(records)` | 最初に500以上のエラーが起きた時刻を返す。エラーがなければ None を返す。 |
 
+6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-def error_rate(records):
-    """ステータスコードが500以上のリクエストの割合（%）を返す。小数第1位まで（round）。"""
-    # TODO 1: 500以上のリクエストを数えて、全体に対する割合（%）を返そう
-    # ヒント：round(数 / 全体 * 100, 1)
-    ...
+    ```python
+    if __name__ == "__main__":
+        records = load()
+        print("リクエスト数:", len(records))
+        print("エラー率:", error_rate(records), "%")
+        print("平均応答時間:", average_ms(records), "ms")
+        print("最初のエラー:", first_error_time(records))
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-def average_ms(records):
-    """応答時間の平均（ミリ秒）を、整数（round）で返す。"""
-    # TODO 2: 応答時間（ms）の平均を返そう
-    ...
-
-
-def first_error_time(records):
-    """最初に500以上のエラーが起きた時刻を返す。エラーがなければ None を返す。"""
-    # TODO 3: 先頭から順に見て、最初にステータスコードが500以上になった行の time を返そう
-    ...
-
-
-if __name__ == "__main__":
-    records = load()
-    print("リクエスト数:", len(records))
-    print("エラー率:", error_rate(records), "%")
-    print("平均応答時間:", average_ms(records), "ms")
-    print("最初のエラー:", first_error_time(records))
-```
-
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：エラー率（500以上の割合、%）
-- TODO 2：平均応答時間（ミリ秒）
-- TODO 3：最初に500以上のエラーが起きた時刻
+- `error_rate`：500以上のリクエストを数えて、全体に対する割合（%）を返す
+- `average_ms`：応答時間（`ms`）の平均を返す
+- `first_error_time`：先頭から順に見て、最初にステータスコードが500以上になった行の `time` を返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

@@ -15,8 +15,8 @@
 |---|---|---|---|
 | `B01-VIRT-001` | [仮想化とコンテナ](01-virtualization.md) | 必須 | 35分 |
 | `B01-VIRT-002` | [Dockerでコンテナを動かそう](02-docker.md) | 必須 | 35分 |
-| `B01-VIRT-003` | [Dockerfileを書こう](03-dockerfile.md) | 必須 | 50分 |
+| `B01-VIRT-003` | [Dockerfileを書こう](03-dockerfile.md) | 必須 | 60分 |
 
-!!! warning "Dockerのコマンドについて"
+!!! info "Dockerのコマンドについて"
 
-    この章のDockerのコマンドは、制作時の確認環境にDockerがなかったため、実行結果を確認できていません（未検証）。公式ドキュメントに沿って書いています。表示が違うときは、Claudeに表示を見せて相談してください。
+    この章のDockerのコマンドは、macOSのDocker 29.5で実行して確かめています。バージョンや設定によって表示が少し違うときは、Claudeに表示を見せて相談してください。

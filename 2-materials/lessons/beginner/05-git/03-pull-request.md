@@ -4,7 +4,7 @@ title: GitHubとプルリクエスト
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 60
+time_min: 70
 cost: 無料
 env: [macOS, Linux, WSL2, ブラウザ]
 checked: 2026-12-21
@@ -220,56 +220,54 @@ mkdir -p 05-git/03-pull-request
 touch 05-git/03-pull-request/gh_api.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="05-git/03-pull-request/gh_api.py"
-"""GitHub の API から、自分のリポジトリとプルリクエストの情報を取り出すプログラム。
+<!-- design:05-git/03-pull-request/gh_api.py -->
+**`05-git/03-pull-request/gh_api.py`の設計**
 
-GitHub の画面でできることの多くは、API（プログラム用の窓口）からもできます。
-ここでは gh コマンド（GitHub CLI）で API を呼び、返ってきた JSON を自分のコードで読み解きます。
-"""
-import json
-import subprocess
-import sys
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""GitHub の API から、自分のリポジトリとプルリクエストの情報を取り出すプログラム。"""`
+2. 使うモジュールを読み込みます。
 
+    ```python
+    import json
+    import subprocess
+    import sys
+    ```
 
-def call_api(path):
-    """gh api で GitHub の API を呼び、JSON を Python のデータにして返す（完成済み）。"""
-    out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout
-    return json.loads(out)
+3. 次の下準備の関数は、このまま打ち込みます。
 
+    ```python
+    def call_api(path):
+        """gh api で GitHub の API を呼び、JSON を Python のデータにして返す（完成済み）。"""
+        out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+    ```
 
-def summarize_repo(data):
-    """リポジトリの JSON から、必要な情報だけを取り出す。"""
-    # TODO 1: data["full_name"]、data["default_branch"]、data["fork"] を取り出そう。
-    #         Fork なら、元のリポジトリの名前 data["parent"]["full_name"] も入れる（Fork でなければ None）
-    ...
+4. 次の関数を、**中身を自分で考えて**書きます。
 
+    | 関数 | すること |
+    |---|---|
+    | `summarize_repo(data)` | リポジトリの JSON から、必要な情報だけを取り出す。 |
+    | `count_pulls(pulls)` | プルリクエストの一覧から、状態ごとの数を数える。 |
 
-def count_pulls(pulls):
-    """プルリクエストの一覧から、状態ごとの数を数える。"""
-    counts = {"open": 0, "merged": 0, "closed": 0}
-    for pr in pulls:
-        # TODO 2: state が "open" なら open、
-        #         閉じていて merged_at に日時が入っていれば merged、入っていなければ closed を1増やそう
-        ...
-    return counts
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
+    ```python
+    if __name__ == "__main__":
+        repo = sys.argv[1]           # 例：your-name/ultimate-it-hands-on
+        info = summarize_repo(call_api(f"repos/{repo}"))
+        print(f"リポジトリ：{info['name']}")
+        print(f"既定のブランチ：{info['default_branch']}")
+        print(f"Fork：{info['is_fork']}（元：{info['parent']}）")
+        pulls = call_api(f"repos/{repo}/pulls?state=all&per_page=100")
+        print(f"プルリクエスト：{count_pulls(pulls)}")
+    ```
 
-if __name__ == "__main__":
-    repo = sys.argv[1]           # 例：your-name/ultimate-it-hands-on
-    info = summarize_repo(call_api(f"repos/{repo}"))
-    print(f"リポジトリ：{info['name']}")
-    print(f"既定のブランチ：{info['default_branch']}")
-    print(f"Fork：{info['is_fork']}（元：{info['parent']}）")
-    pulls = call_api(f"repos/{repo}/pulls?state=all&per_page=100")
-    print(f"プルリクエスト：{count_pulls(pulls)}")
-```
+**書き方のヒント**（迷ったときに読みます）
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`summarize_repo`　リポジトリのJSONから、名前・既定のブランチ・Forkかどうかを取り出す
-- TODO 2：`count_pulls`　プルリクエストを「開いている・マージ済み・閉じた」に分けて数える
+- `summarize_repo`：`data["full_name"]`、`data["default_branch"]`、`data["fork"]` を取り出す。Fork なら、元のリポジトリの名前 `data["parent"]["full_name"]` も入れる（Fork でなければ None）
+- `count_pulls`：`state` が `"open"` なら `open`、閉じていて `merged_at` に日時が入っていれば `merged`、入っていなければ `closed` を1増やす
+<!-- /design -->
 
 まず、APIが返すJSONを、そのまま見てみます。`あなたの名前`は、自分のGitHubのユーザー名に置き換えます。
 

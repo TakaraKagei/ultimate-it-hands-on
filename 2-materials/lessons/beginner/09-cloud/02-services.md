@@ -4,7 +4,7 @@ title: クラウドの主なサービス
 level: 初級
 area: クラウド
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -125,85 +125,90 @@ mkdir -p 09-cloud/02-services
 touch 09-cloud/02-services/services.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="09-cloud/02-services/services.py"
-"""クラウドの代表的なサービスを、小さく作って仕組みを確かめるプログラム。
+<!-- design:09-cloud/02-services/services.py -->
+**`09-cloud/02-services/services.py`の設計**
 
-1. オブジェクトストレージ（S3 など）：「キー（名前）」で「データ」を出し入れする倉庫
-2. ロードバランサー：届いたリクエストを、複数のサーバーに順番に振り分ける
-"""
-from pathlib import Path
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""クラウドの代表的なサービスを、小さく作って仕組みを確かめるプログラム。"""`
+2. 使うモジュールを読み込みます：`from pathlib import Path`
+3. クラス`ObjectStorage`を作ります（1行目は`class ObjectStorage:`）。フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。
 
+    `ObjectStorage(folder)`で作ったときに、`__init__`で次の属性を用意します。
 
-class ObjectStorage:
-    """フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。"""
+    | 属性 | 最初の値 | 意味 |
+    |---|---|---|
+    | `self.folder` | `Path(folder)` | データを置くフォルダ |
 
-    def __init__(self, folder):
-        self.folder = Path(folder)
-        self.folder.mkdir(parents=True, exist_ok=True)
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-    def _path(self, key):
-        return self.folder / key.replace("/", "__")     # キーをファイル名にする（「/」を置き換える）
+    | メソッド | すること |
+    |---|---|
+    | `ObjectStorage.put(key, data)` | キーに、データ（文字列）を保存する。同じキーなら上書きする。 |
+    | `ObjectStorage.list(prefix='')` | `prefix` で始まるキーを、名前順のリストで返す。 |
 
-    def put(self, key, data):
-        """キーに、データ（文字列）を保存する。同じキーなら上書きする。"""
-        # TODO 1: self._path(key) のファイルに data を書き込もう（write_text、encoding="utf-8"）
-        ...
+    クラスの中の、次の部分は、このまま打ち込みます。
 
-    def get(self, key):
-        """キーのデータを返す。なければ KeyError を起こす。"""
-        path = self._path(key)
-        if not path.exists():
-            raise KeyError(key)
-        return path.read_text(encoding="utf-8")
+    ```python
+    class ObjectStorage:
+        def _path(self, key):
+            return self.folder / key.replace("/", "__")     # キーをファイル名にする（「/」を置き換える）
 
-    def list(self, prefix=""):
-        """prefix で始まるキーを、名前順のリストで返す。"""
-        keys = [p.name.replace("__", "/") for p in self.folder.iterdir()]
-        # TODO 2: keys のうち prefix で始まるものだけを、名前順（sorted）に並べて返そう
-        return ...
+        def get(self, key):
+            """キーのデータを返す。なければ KeyError を起こす。"""
+            path = self._path(key)
+            if not path.exists():
+                raise KeyError(key)
+            return path.read_text(encoding="utf-8")
+    ```
 
+4. クラス`LoadBalancer`を作ります（1行目は`class LoadBalancer:`）。リクエストを、動いているサーバーへ順番に振り分ける（ラウンドロビン）。
 
-class LoadBalancer:
-    """リクエストを、動いているサーバーに順番に振り分ける（ラウンドロビン）。"""
+    `LoadBalancer(servers)`で作ったときに、`__init__`で次の属性を用意します。
 
-    def __init__(self, servers):
-        self.servers = list(servers)
-        self.down = set()            # 止まっているサーバー（ヘルスチェックに失敗したもの）
-        self.position = 0
+    | 属性 | 最初の値 | 意味 |
+    |---|---|---|
+    | `self.servers` | `list(servers)` | 振り分け先のサーバーの名前のリスト |
+    | `self.down` | `set()` | 止まっているサーバー（ヘルスチェックに失敗したもの） |
+    | `self.position` | `0` | 次に使うサーバーの番号 |
 
-    def mark_down(self, server):
-        self.down.add(server)
+    次のメソッドを、**中身を自分で考えて**書きます。
 
-    def next_server(self):
-        """次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。"""
-        for _ in range(len(self.servers)):
-            # TODO 3: 今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る：% を使う）。
-            #         そのサーバーが止まっていなければ、それを返す
-            ...
-        return None
+    | メソッド | すること |
+    |---|---|
+    | `LoadBalancer.next_server()` | 次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。 |
 
+    クラスの中の、次の部分は、このまま打ち込みます。
 
-if __name__ == "__main__":
-    storage = ObjectStorage("09-cloud/02-services/bucket")
-    storage.put("photos/2026/cat.txt", "ねこの写真（のつもり）")
-    storage.put("photos/2026/dog.txt", "いぬの写真（のつもり）")
-    storage.put("docs/memo.txt", "メモ")
-    print("photos/ で始まるキー：", storage.list("photos/"))
-    print("cat の中身：", storage.get("photos/2026/cat.txt"))
+    ```python
+    class LoadBalancer:
+        def mark_down(self, server):
+            self.down.add(server)
+    ```
 
-    lb = LoadBalancer(["サーバーA", "サーバーB", "サーバーC"])
-    print("\n6回のリクエスト：", [lb.next_server() for _ in range(6)])
-    lb.mark_down("サーバーB")
-    print("Bが止まった後：", [lb.next_server() for _ in range(4)])
-```
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-骨組みの`...`の部分を、自分で書きます。
+    ```python
+    if __name__ == "__main__":
+        storage = ObjectStorage("09-cloud/02-services/bucket")
+        storage.put("photos/2026/cat.txt", "ねこの写真（のつもり）")
+        storage.put("photos/2026/dog.txt", "いぬの写真（のつもり）")
+        storage.put("docs/memo.txt", "メモ")
+        print("photos/ で始まるキー：", storage.list("photos/"))
+        print("cat の中身：", storage.get("photos/2026/cat.txt"))
 
-- TODO 1：キーのファイルにデータを書き込む
-- TODO 2：`prefix`で始まるキーだけを、名前順に返す
-- TODO 3：今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る）
+        lb = LoadBalancer(["サーバーA", "サーバーB", "サーバーC"])
+        print("\n6回のリクエスト：", [lb.next_server() for _ in range(6)])
+        lb.mark_down("サーバーB")
+        print("Bが止まった後：", [lb.next_server() for _ in range(4)])
+    ```
+
+**書き方のヒント**（迷ったときに読みます）
+
+- `ObjectStorage.put`：`self._path(key)` のファイルに `data` を書き込む（`write_text`、`encoding="utf-8"`）
+- `ObjectStorage.list`：`keys` のうち `prefix` で始まるものだけを、名前順（`sorted`）に並べて返す
+- `LoadBalancer.next_server`：今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る：% を使う）。そのサーバーが止まっていなければ、それを返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

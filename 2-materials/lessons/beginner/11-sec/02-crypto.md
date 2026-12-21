@@ -4,7 +4,7 @@ title: 暗号化とハッシュ
 level: 初級
 area: セキュリティ
 required: true
-time_min: 70
+time_min: 100
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -149,58 +149,49 @@ mkdir -p 11-sec/02-crypto
 touch 11-sec/02-crypto/password.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="11-sec/02-crypto/password.py"
-"""パスワードを安全に保存するためのモジュール。
+<!-- design:11-sec/02-crypto/password.py -->
+**`11-sec/02-crypto/password.py`の設計**
 
-パスワードそのもの（平文）は保存せず、ソルトを付けてハッシュにした値を保存する。
-"""
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""パスワードを安全に保存するためのモジュール。"""`
+2. 使うモジュールを読み込みます。
 
-import hashlib
-import hmac
-import os
+    ```python
+    import hashlib
+    import hmac
+    import os
+    ```
 
-ITERATIONS = 600_000  # ハッシュを計算する回数（多いほど、総当たりに時間がかかる）
+3. 決まった値を書きます。
 
+    ```python
+    ITERATIONS = 600_000  # ハッシュを計算する回数（多いほど、総当たりに時間がかかる）
+    ```
 
-def hash_password(password, salt=None):
-    """パスワードをハッシュにして、(ソルト, ハッシュ) を16進数の文字列で返す。
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-    salt を省略すると、新しいランダムなソルトを作る。
-    """
-    if salt is None:
-        salt = os.urandom(16)  # 16バイトのランダムな値
+    | 関数 | すること |
+    |---|---|
+    | `hash_password(password, salt=None)` | パスワードをハッシュにして、`(`ソルト, ハッシュ) を16進数の文字列で返す。 `salt` を省略すると、新しいランダムなソルトを作る。 |
+    | `verify_password(password, salt_hex, hash_hex)` | 入力されたパスワードが、保存してあるハッシュと一致すれば True を返す。 |
 
-    # TODO 1: hashlib.pbkdf2_hmac を使って、パスワードのハッシュ digest を計算しよう
-    # ヒント：hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, ITERATIONS)
-    ...
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-    return salt.hex(), digest.hex()
+    ```python
+    if __name__ == "__main__":
+        salt_hex, hash_hex = hash_password("password123")
+        print("ソルト:", salt_hex)
+        print("ハッシュ:", hash_hex)
+        print("正しいパスワード:", verify_password("password123", salt_hex, hash_hex))
+        print("間違ったパスワード:", verify_password("password124", salt_hex, hash_hex))
+    ```
 
+**書き方のヒント**（迷ったときに読みます）
 
-def verify_password(password, salt_hex, hash_hex):
-    """入力されたパスワードが、保存してあるハッシュと一致すれば True を返す。"""
-    salt = bytes.fromhex(salt_hex)
-
-    # TODO 2: 同じソルトで password をハッシュにし直して、保存してある hash_hex と比べよう
-    # ヒント：_, new_hash = hash_password(password, salt)
-    #         比べるときは hmac.compare_digest(new_hash, hash_hex) を使う
-    ...
-
-
-if __name__ == "__main__":
-    salt_hex, hash_hex = hash_password("password123")
-    print("ソルト:", salt_hex)
-    print("ハッシュ:", hash_hex)
-    print("正しいパスワード:", verify_password("password123", salt_hex, hash_hex))
-    print("間違ったパスワード:", verify_password("password124", salt_hex, hash_hex))
-```
-
-`...`を自分で書いて、パスワードを安全に保存・確認する関数を完成させます。
-
-- TODO 1：`hashlib.pbkdf2_hmac`で、ソルト付きのハッシュを計算する
-- TODO 2：同じソルトでハッシュにし直して、保存したハッシュと比べる
+- `hash_password`：`hashlib.pbkdf2_hmac` を使って、パスワードのハッシュ `digest` を計算する
+- `verify_password`：同じソルトで `password` をハッシュにし直して、保存してある `hash_hex` と比べる
+<!-- /design -->
 
 ```bash
 python check.py B01-SEC-002-H1
@@ -237,51 +228,61 @@ mkdir -p 11-sec/02-crypto
 touch 11-sec/02-crypto/signed_cookie.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="11-sec/02-crypto/signed_cookie.py"
-"""改ざんを見破る「署名付きのCookie」を作るプログラム。
+<!-- design:11-sec/02-crypto/signed_cookie.py -->
+**`11-sec/02-crypto/signed_cookie.py`の設計**
 
-サーバーだけが知っている鍵（SECRET）で、値の「署名」を計算して、値と一緒に渡します。
-利用者が値を書き換えても、鍵を知らないので、正しい署名は作れません。これを HMAC と呼びます。
-"""
-import hashlib
-import hmac
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""改ざんを見破る「署名付きのCookie」を作るプログラム。"""`
+2. 使うモジュールを読み込みます。
 
-SECRET = b"server-only-secret"   # 本物のサービスでは、環境変数などから読む（コードに書かない）
+    ```python
+    import hashlib
+    import hmac
+    ```
 
+3. 決まった値を書きます。
 
-def sign(value):
-    """値の署名（HMAC-SHA256 の16進数の文字列）を返す。"""
-    # TODO 1: hmac.new(鍵, 値をバイト列にしたもの, hashlib.sha256).hexdigest() を返そう
-    return ...
+    ```python
+    SECRET = b"server-only-secret"   # 本物のサービスでは、環境変数などから読む（コードに書かない）
+    ```
 
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-def make_cookie(user):
-    """「ユーザー名.署名」の形の Cookie を作る。"""
-    return f"{user}.{sign(user)}"
+    | 関数 | すること |
+    |---|---|
+    | `sign(value)` | 値の署名（HMAC-SHA256 の16進数の文字列）を返す。 |
 
+5. 次の下準備の関数は、このまま打ち込みます。
 
-def read_cookie(cookie):
-    """Cookie が正しければユーザー名を、書き換えられていれば None を返す。"""
-    user, _, signature = cookie.rpartition(".")
-    # TODO 2: sign(user) と signature が同じなら user を、違えば None を返そう。
-    #         比べるときは == ではなく hmac.compare_digest を使う（比べる時間から、正解を推測されないため）
-    ...
+    ```python
+    def make_cookie(user):
+        """「ユーザー名.署名」の形の Cookie を作る。"""
+        return f"{user}.{sign(user)}"
+    ```
 
+6. 次の関数を、**中身を自分で考えて**書きます。
 
-if __name__ == "__main__":
-    cookie = make_cookie("yamada")
-    print("サーバーが渡した Cookie：", cookie)
-    print("そのまま送り返す　→", read_cookie(cookie))
-    forged = cookie.replace("yamada", "admin", 1)
-    print("admin に書き換える →", read_cookie(forged))
-```
+    | 関数 | すること |
+    |---|---|
+    | `read_cookie(cookie)` | Cookie が正しければユーザー名を、書き換えられていれば None を返す。 |
 
-骨組みの`...`の部分を、自分で書きます。
+7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-- TODO 1：`hmac.new(鍵, 値のバイト列, hashlib.sha256).hexdigest()`で署名を作る
-- TODO 2：計算し直した署名と、届いた署名を`hmac.compare_digest`で比べる
+    ```python
+    if __name__ == "__main__":
+        cookie = make_cookie("yamada")
+        print("サーバーが渡した Cookie：", cookie)
+        print("そのまま送り返す　→", read_cookie(cookie))
+        forged = cookie.replace("yamada", "admin", 1)
+        print("admin に書き換える →", read_cookie(forged))
+    ```
+
+**書き方のヒント**（迷ったときに読みます）
+
+- `sign`：`hmac.new(鍵, 値をバイト列にしたもの, hashlib.sha256).hexdigest()` を返す
+- `read_cookie`：`sign(user)` と `signature` が同じなら `user` を、違えば None を返す。比べるときは `==` ではなく `hmac.compare_digest` を使う（比べる時間から、正解を推測されないため）
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -318,54 +319,53 @@ mkdir -p 11-sec/02-crypto
 touch 11-sec/02-crypto/caesar.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`や「ここを自分で書く」の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
 
-```python title="11-sec/02-crypto/caesar.py"
-"""シーザー暗号を作り、すべての鍵を試して破るプログラム。
+<!-- design:11-sec/02-crypto/caesar.py -->
+**`11-sec/02-crypto/caesar.py`の設計**
 
-シーザー暗号は、アルファベットを決まった数（鍵）だけずらす、とても古い暗号です。
-鍵は 0〜25 の26通りしかないので、コンピューターなら一瞬で全部試せます（総当たり攻撃）。
-"""
-import string
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""シーザー暗号を作り、すべての鍵を試して破るプログラム。"""`
+2. 使うモジュールを読み込みます：`import string`
+3. 決まった値を書きます。
 
-LETTERS = string.ascii_lowercase   # "abcdefghijklmnopqrstuvwxyz"
+    ```python
+    LETTERS = string.ascii_lowercase   # "abcdefghijklmnopqrstuvwxyz"
+    ```
 
+4. 次の関数を、**中身を自分で考えて**書きます。
 
-def encrypt(text, key):
-    """小文字のアルファベットだけを key 文字ずらす。それ以外の文字はそのまま。"""
-    result = ""
-    for ch in text:
-        if ch in LETTERS:
-            # TODO 1: ch の位置（LETTERS.index）に key を足し、26 で割った余りの位置の文字にしよう
-            ...
-        else:
-            result += ch
-    return result
+    | 関数 | すること |
+    |---|---|
+    | `encrypt(text, key)` | 小文字のアルファベットだけを `key` 文字ずらす。それ以外の文字はそのまま。 |
 
+5. 次の下準備の関数は、このまま打ち込みます。
 
-def decrypt(text, key):
-    """暗号を元に戻す。逆向きにずらせばよい。"""
-    return encrypt(text, -key)
+    ```python
+    def decrypt(text, key):
+        """暗号を元に戻す。逆向きにずらせばよい。"""
+        return encrypt(text, -key)
+    ```
 
+6. 次の関数を、**中身を自分で考えて**書きます。
 
-def brute_force(cipher, hint):
-    """すべての鍵を試し、hint（元の文に入っているはずの単語）を含む (鍵, 文) を返す。"""
-    for key in range(26):
-        # TODO 2: decrypt(cipher, key) が hint を含んでいれば、(key, その文) を返そう
-        ...
-    return None
+    | 関数 | すること |
+    |---|---|
+    | `brute_force(cipher, hint)` | すべての鍵を試し、`hint`（元の文に入っているはずの単語）を含む `(`鍵, 文) を返す。 |
 
+7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-if __name__ == "__main__":
-    secret = encrypt("meet me at the station at noon", 7)
-    print("暗号文：", secret)
-    print("総当たりの結果：", brute_force(secret, "station"))
-```
+    ```python
+    if __name__ == "__main__":
+        secret = encrypt("meet me at the station at noon", 7)
+        print("暗号文：", secret)
+        print("総当たりの結果：", brute_force(secret, "station"))
+    ```
 
-骨組みの`...`の部分を、自分で書きます。
+**書き方のヒント**（迷ったときに読みます）
 
-- TODO 1：文字の位置に鍵を足し、26で割った余りの位置の文字にする（`z`の次は`a`に戻る）
-- TODO 2：0〜25のすべての鍵で戻してみて、ヒントの単語が入っている文を返す
+- `encrypt`：`ch` の位置（`LETTERS.index`）に `key` を足し、26 で割った余りの位置の文字にする
+- `brute_force`：`decrypt(cipher, key)` が `hint` を含んでいれば、`(key`, その文) を返す
+<!-- /design -->
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

@@ -27,6 +27,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        """GET のリクエストに答える。/api/hello → {"message": "こんにちは"}、/api/items → ITEMS、それ以外 → 404。"""
+        # ヒント：どのパスが来たかは self.path に入っている。if / elif / else でパスごとに分ける
         if self.path == "/api/hello":
             self.send_json(200, {"message": "こんにちは"})
         elif self.path == "/api/items":
