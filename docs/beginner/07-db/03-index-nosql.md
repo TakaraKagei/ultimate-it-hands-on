@@ -51,7 +51,7 @@ UPDATE accounts SET balance = balance + 1000 WHERE name = 'B';
 COMMIT;       -- 確定する（取り消すときは ROLLBACK）
 ```
 
-途中で失敗したら`ROLLBACK`で、`BEGIN`の前の状態に戻せます。
+途中で失敗したら、`ROLLBACK`を実行すると`BEGIN`の前の状態に戻せます。
 
 ### NoSQL
 

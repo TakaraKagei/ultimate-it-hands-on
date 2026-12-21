@@ -77,7 +77,7 @@ PORT = 8000
 
 `exercises/beginner/virt/003/starter/Dockerfile`の`____`を書き換えます。
 
-- TODO 1：もとにするイメージに`python:3.14-slim`を指定する
+- TODO 1：もとにするイメージとして`python:3.14-slim`を指定する
 - TODO 2：`app.py`を作業フォルダにコピーする
 - TODO 3：起動するコマンド`python app.py`を書く
 

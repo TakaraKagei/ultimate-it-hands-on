@@ -80,7 +80,7 @@ git check-ignore -v .env
 **確認：** 次のように表示されれば、`.gitignore`の15行目のルールで、`.env`は記録されません。
 
 ```text
-.gitignore:15:.env	.env
+.gitignore:15:.env    .env
 ```
 
 ### もしPushしてしまったら

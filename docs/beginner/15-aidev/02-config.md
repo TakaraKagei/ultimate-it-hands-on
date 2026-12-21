@@ -27,7 +27,7 @@ sources:
 
 ## まずイメージをつかもう
 
-新しくアルバイトに来た人に、毎回同じ説明をするのは大変です。そこで、お店には「お店のルールブック」と「鍵や機械の使用許可のリスト」があります。
+新しいアルバイトの人へ、毎回同じ説明をするのは大変です。そこで、お店には「お店のルールブック」と「鍵や機械の使用許可のリスト」があります。
 
 - **CLAUDE.md**：Claudeが毎回、最初に読むルールブック（プロジェクトの説明、よく使うコマンド、守るルール）
 - **settings.json**：Claude Codeの動き方と、何をしてよいか（権限）の設定
@@ -145,7 +145,7 @@ git check-ignore -v CLAUDE.local.md
 ```
 
 ```text
-.gitignore:25:CLAUDE.local.md	CLAUDE.local.md
+.gitignore:25:CLAUDE.local.md    CLAUDE.local.md
 ```
 
 `.gitignore`で無視される設定になっているので、自分の好みを書いても、GitHubには送られません。

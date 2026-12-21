@@ -113,7 +113,7 @@ source .venv/bin/activate
 python exercises/beginner/db/data/setup.py
 ```
 
-**確認：** `✅ exercises/beginner/db/data/shop.db を作りました（最初の状態）`と表示されれば成功です。このコマンドは、いつでもデータを最初の状態に戻すのに使えます。
+**確認：** `✅ exercises/beginner/db/data/shop.db を作りました（最初の状態）`と表示されれば成功です。このコマンドを使えば、いつでもデータを最初の状態に戻せます。
 
 ### STEP 2：データベースに接続する
 
