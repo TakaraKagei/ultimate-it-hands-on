@@ -1,0 +1,89 @@
+# Ultimate IT Hands-on 教材サイトの設定
+# 生成ツール：Zensical（バージョンは requirements.txt で固定）
+
+[project]
+site_name = "Ultimate IT Hands-on"
+site_description = "IT全般を初級からSpecialistまで段階的に学べる実践教材"
+site_url = "https://takarakagei.github.io/ultimate-it-hands-on/"
+repo_url = "https://github.com/TakaraKagei/ultimate-it-hands-on"
+repo_name = "ultimate-it-hands-on"
+copyright = "文章・図：CC BY 4.0 ／ コード：MIT — TakaraKagei"
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "ホーム" = "index.md" },
+  { "初級編" = [
+    "beginner/index.md",
+    { "00 学習の始め方" = [
+      "beginner/00-start/index.md",
+      "beginner/00-start/01-guide.md",
+      "beginner/00-start/02-tools.md",
+      "beginner/00-start/03-fork-clone.md",
+      "beginner/00-start/04-claude.md",
+      "beginner/00-start/05-windows-wsl.md",
+    ] },
+    { "04 プログラミング・CS" = [
+      "beginner/04-prog/index.md",
+      "beginner/04-prog/01-first-program.md",
+    ] },
+  ] },
+  { "用語辞典" = "glossary/index.md" },
+]
+
+[project.theme]
+language = "ja"
+custom_dir = "overrides"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "lucide/sun"
+toggle.name = "ダークモードに切り替え"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "lucide/moon"
+toggle.name = "ライトモードに切り替え"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.mark = {}
+pymdownx.snippets.auto_append = ["includes/abbreviations.md"]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true

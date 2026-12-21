@@ -1,0 +1,13 @@
+# レッスンIDの台帳（spec/PROJECT_RULES.md 8章）
+# 一度公開したIDは変更しない。分割・統合したときは renamed に旧ID→新IDを記録する。
+# tools/check_content.py が、教材のfront matterと突き合わせて検査する。
+
+lessons:
+  B01-START-001: docs/beginner/00-start/01-guide.md
+  B01-START-002: docs/beginner/00-start/02-tools.md
+  B01-START-003: docs/beginner/00-start/03-fork-clone.md
+  B01-START-004: docs/beginner/00-start/04-claude.md
+  B01-START-005: docs/beginner/00-start/05-windows-wsl.md
+  B01-PROG-001: docs/beginner/04-prog/01-first-program.md
+
+renamed: {}

@@ -345,11 +345,15 @@ ultimate-it-hands-on/
 │  │  └─ ...
 │  ├─ glossary/                # 用語辞典（用語説明の唯一の定義元）
 │  └─ assets/diagrams/         # .drawio.svg など
-├─ exercises/beginner/<分野>/<レッスン>/
+├─ exercises/beginner/<分野>/<レッスン番号>/
 │  ├─ starter/                 # 学習者が編集するファイル
 │  ├─ broken/                  # 不具合調査用
-│  └─ check.py                 # 動作確認スクリプト
+│  ├─ tests/                   # チェックの中身（pytest互換）
+│  ├─ check.py                 # 動作確認スクリプト（✅/❌で結果を表示）
+│  └─ exercise.yml             # 演習ID・模範解答の場所
 ├─ answers/beginner/<分野>/     # 模範解答・観点（Claudeの答え合わせ用。サイトに載せない）
+│  ├─ <レッスンID>.md          # 問題ごとの模範解答・観点
+│  └─ <レッスンID>/            # コードの模範解答
 ├─ progress/                   # 学習者のローカル進捗・メモ（.gitignore対象。例ファイルのみ同梱）
 ├─ spec/                       # 設計書
 ├─ tools/                      # ID台帳検査、用語網羅チェックなどのスクリプト

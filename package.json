@@ -1,0 +1,15 @@
+{
+  "name": "ultimate-it-hands-on",
+  "private": true,
+  "description": "文章チェック用の設定（textlint / markdownlint）",
+  "scripts": {
+    "lint": "npm run lint:md && npm run lint:text",
+    "lint:md": "markdownlint-cli2 \"docs/**/*.md\" \"answers/**/*.md\"",
+    "lint:text": "textlint \"docs/**/*.md\""
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.25.0",
+    "textlint": "16.1.4",
+    "textlint-rule-preset-ja-technical-writing": "12.1.0"
+  }
+}

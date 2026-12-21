@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# サイトのビルド結果・キャッシュ
+site/
+.cache/
+
+# Node（textlint / markdownlint）
+node_modules/
+
+# 秘密情報（絶対にコミットしない）
+.env
+.env.*
+!.env.example
+
+# 学習者の個人メモ・進捗（Forkにpushしない）
+progress/*
+!progress/README.md
+
+# Claude Code の個人設定
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS
+.DS_Store
+Thumbs.db

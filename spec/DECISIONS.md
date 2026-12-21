@@ -24,6 +24,8 @@
 | 16 | リポジトリ名は `ultimate-it-hands-on`（`https://github.com/TakaraKagei/ultimate-it-hands-on`） | 既存のリポジトリ名を使う | – |
 | 17 | 用語の説明は初出時の用語辞典リンクを基本とし、ツールチップは補助とする | PoCで、日本語の文中ではツールチップが出ない場合があると分かったため | RULES 11章、SPEC 5.2 |
 | 18 | ライセンスは、文章・図＝**CC BY 4.0**（`LICENSE-CONTENT`）、コード＝**MIT**（`LICENSE`） | 「資料一式を自由に改変・利用してよい」というユーザーの方針に合わせるため | README、LICENSE、LICENSE-CONTENT |
+| 19 | `check.py` は pytest の出力ではなく、✅/❌ と日本語メッセージだけを表示する独自の実行方式にする（チェックの中身は pytest 互換） | pytest の失敗表示は初学者には情報が多すぎるため | SPEC 13章、exercises/ |
+| 20 | 外部リンクのチェックは週1回（lychee）、内部リンクはサイトのビルド（strict）でPRごとに検出する | 外部サイトの一時的な不調でPRのチェックが落ちるのを防ぐため | .github/workflows |
 
 ## 未決事項
 

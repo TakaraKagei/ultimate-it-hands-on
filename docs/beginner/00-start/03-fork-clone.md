@@ -1,0 +1,161 @@
+---
+id: B01-START-003
+title: 教材を自分のパソコンに取ってこよう
+level: 初級
+area: 学習の始め方
+required: true
+time_min: 20
+cost: 無料
+env: [macOS, Linux, WSL2]
+checked: 2026-12-21
+versions:
+  zensical: "0.1.7"
+sources:
+  - title: "GitHub Docs: Fork a repository"
+    url: "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo"
+---
+
+# 教材を自分のパソコンに取ってこよう
+
+## このページでできるようになること
+
+- 教材のリポジトリを、自分のGitHubアカウントにコピー（Fork）できる
+- Forkしたリポジトリを、自分のパソコンにコピー（Clone）できる
+- 教材サイトを自分のパソコンで開ける
+
+## まずイメージをつかもう
+
+この教材は、GitHubの**リポジトリ**という場所に置いてあります。リポジトリは、ファイルとその変更の記録をまとめて保存する場所です。
+
+教材を使うには、2回コピーします。
+
+```mermaid
+flowchart LR
+  O["元の教材<br>TakaraKagei/ultimate-it-hands-on"] -- "① Fork<br>GitHub上でコピー" --> F["あなたの教材<br>あなたの名前/ultimate-it-hands-on"]
+  F -- "② Clone<br>パソコンにコピー" --> L["あなたのパソコン"]
+```
+
+1. **Fork**：元の教材を、GitHub上の自分のアカウントにコピーする
+2. **Clone**：自分のアカウントのコピーを、パソコンにコピーする
+
+自分専用のコピーで練習するので、何を変えても元の教材は壊れません。
+
+!!! info "補足"
+
+    ForkやCloneの詳しい意味は、05章「Git・GitHub」で学びます。今はレシピどおりに進めれば大丈夫です。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>リポジトリ（Repository） | ファイルと変更の記録をまとめて保存する場所 |
+| ☆Fork（フォーク） | GitHub上で、他の人のリポジトリを自分のアカウントにコピーすること |
+| ☆Clone（クローン） | GitHubのリポジトリを、自分のパソコンにコピーすること |
+
+## やってみよう
+
+### STEP 1：Forkする　`B01-START-003-H1`
+
+1. ブラウザで <https://github.com/TakaraKagei/ultimate-it-hands-on> を開く。
+2. 右上の「Fork」ボタンを押す。
+3. 表示された画面で「Create fork」を押す。
+
+**確認：** ページ左上が「あなたのユーザー名 / ultimate-it-hands-on」になれば成功です。
+
+!!! warning "注意：Forkは公開されます"
+
+    元の教材が公開リポジトリなので、あなたのForkも誰でも見られます。個人情報や個人的なメモは、Forkに入れないでください。メモは、あとで作る`progress/`フォルダに書きます（このフォルダはGitHubに送られない設定になっています）。
+
+### STEP 2：Cloneする
+
+ターミナルで、次のコマンドを1行ずつ実行します。`あなたのユーザー名`は、自分のGitHubユーザー名に置き換えます。
+
+```bash
+cd ~
+git clone https://github.com/あなたのユーザー名/ultimate-it-hands-on.git
+cd ultimate-it-hands-on
+```
+
+| コマンド | 意味 |
+|---|---|
+| `cd ~` | 自分のホームディレクトリに移動する |
+| `git clone URL` | URLのリポジトリをパソコンにコピーする |
+| `cd ultimate-it-hands-on` | コピーしたディレクトリに入る |
+
+**確認：** `ls`を実行して、`docs`や`exercises`が表示されれば成功です。
+
+### STEP 3：元の教材を登録する
+
+教材が更新されたときに、新しい内容を取り込めるようにします。
+
+```bash
+git remote add upstream https://github.com/TakaraKagei/ultimate-it-hands-on.git
+git remote -v
+```
+
+**確認：** `origin`（あなたのFork）と`upstream`（元の教材）の2種類が表示されれば成功です。
+
+### STEP 4：自動チェックを有効にする
+
+ブラウザで、あなたのForkのページを開き、上部の「Actions」タブを押します。ワークフローを有効にするボタンが表示されたら、押してください。
+
+Forkしたリポジトリでは、自動チェック（GitHub Actions）が最初は止まっています。05章以降の課題で使います。
+
+### STEP 5：教材サイトを起動する
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+zensical serve
+```
+
+| コマンド | 意味 |
+|---|---|
+| `python3 -m venv .venv` | この教材専用のPython環境（仮想環境）を作る |
+| `source .venv/bin/activate` | 仮想環境を使い始める |
+| `pip install -r requirements.txt` | 必要な道具をまとめてインストールする |
+| `zensical serve` | 教材サイトを起動する |
+
+ブラウザで <http://localhost:8000> を開きます。
+
+**確認：** このページと同じ教材サイトが表示されれば成功です。
+
+サイトを止めるときは、ターミナルで`Ctrl`＋`C`を押します。
+
+!!! question "考えてみよう　`B01-START-003-Q1`"
+
+    STEP 1のForkと、STEP 2のCloneは、どちらも「コピー」でした。
+
+    2つのコピーは、**どこからどこへ**コピーしたのでしょうか。それぞれ説明してください。
+
+### STEP 6：VS Codeで開く
+
+VS Codeのメニューから「ファイル」→「フォルダーを開く」を選び、`ultimate-it-hands-on`フォルダを開きます。
+
+**確認：** 左側に`docs`、`exercises`などのフォルダが表示されれば成功です。
+
+## 2回目からの始め方
+
+次に学習するときは、ターミナルで次を実行します。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+zensical serve
+```
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| `git clone`で`Repository not found` | URLのユーザー名が自分のものになっているか。Forkが済んでいるか |
+| `pip install`で`externally-managed-environment` | `source .venv/bin/activate`を実行したか |
+| `zensical: command not found` | 仮想環境を有効にしたか（`source .venv/bin/activate`） |
+| ブラウザで開けない | `zensical serve`を実行したターミナルを閉じていないか |
+
+!!! essential "ここが大事"
+
+    - リポジトリは、ファイルと変更の記録をまとめて保存する場所
+    - Forkは「GitHub上で自分のアカウントへ」、Cloneは「GitHubから自分のパソコンへ」のコピー
+    - Forkは公開されるので、個人情報やメモは`progress/`に書く
