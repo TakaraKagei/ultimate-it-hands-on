@@ -60,6 +60,12 @@ nav = [
       "beginner/05-git/04-review.md",
       "beginner/05-git/05-contribute.md",
     ] },
+    { "06 Web・アプリケーション" = [
+      "beginner/06-web/index.md",
+      "beginner/06-web/01-web.md",
+      "beginner/06-web/02-html.md",
+      "beginner/06-web/03-api.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

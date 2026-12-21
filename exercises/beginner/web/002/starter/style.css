@@ -1,0 +1,18 @@
+body {
+  font-family: sans-serif;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+h1 {
+  color: #2e7d32;
+}
+
+button {
+  font-size: 1.2rem;
+  padding: 8px 24px;
+  cursor: pointer;
+}
+
+/* TODO 2: id が "count" の要素の文字を大きく（font-size: 2rem）しよう */
