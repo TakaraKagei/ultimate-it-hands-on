@@ -84,9 +84,18 @@ def main() -> int:
     workspace = Path(args.workspace) if args.workspace else WORKSPACE
     target = Path(args.target) if args.target else workspace / meta["target"]
     print(f"{args.id} の動作確認（確かめるフォルダ：{target.relative_to(workspace.parent) if target.is_relative_to(workspace.parent) else target}）\n")
-    missing = [f for f in meta.get("files", []) if not (target / f).exists()]
+    files = meta.get("files", [])
+    missing = [f for f in files if not (target / f).exists()]
+    if files and len(missing) == len(files):
+        # まだ手を付けていない演習。失敗の一覧は出さずに、始め方だけを案内する
+        print("この演習は、まだ始めていないようです（作るファイルが見つかりません）。")
+        print("やってみるときは、レッスンのページの手順で、次のファイルを作ってから実行しましょう：")
+        for f in missing:
+            print(f"  {target / f}")
+        print("\nどの演習から始めても大丈夫です。気になるものから選びましょう。")
+        return 1
     if missing:
-        print("まだ作られていないファイルがあります。レッスンの手順に沿って作りましょう：")
+        print("まだ作られていないファイルがあります：")
         for f in missing:
             print(f"  {target / f}")
         print()
