@@ -10,10 +10,19 @@ IT全般を初級からSpecialistまで段階的に学べる、オープンな�
 
 詳しい手順は、教材の「[00 学習の始め方](2-materials/lessons/beginner/00-start/index.md)」にあります。
 
+まず、ブラウザでこのリポジトリをForkします（コマンドではなく、GitHubの画面で行います）。
+
+1. <https://github.com/TakaraKagei/ultimate-it-hands-on> を開く。
+2. 右上の「Fork」ボタンを押し、「Create fork」を押す。
+3. ページ左上が「あなたのユーザー名 / ultimate-it-hands-on」になれば、Forkできている。
+
+続けて、ターミナルで次を実行します。
+
 ```bash
-# 1. このリポジトリを自分のアカウントにForkしてから、Forkをcloneする
+# 1. 自分のFork（元のリポジトリではない）をcloneし、元の教材を upstream として登録する
 git clone https://github.com/<あなたのユーザー名>/ultimate-it-hands-on.git
 cd ultimate-it-hands-on
+git remote add upstream https://github.com/TakaraKagei/ultimate-it-hands-on.git
 
 # 2. 仮想環境を作り、必要なパッケージを入れる
 python3 -m venv .venv
