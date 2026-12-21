@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-DB-001-H2
+lesson: B01-DB-001
+target: 07-db/01-sql            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/db/B01-DB-001
+files:                         # 学習者が作るファイル
+  - mini_select.py

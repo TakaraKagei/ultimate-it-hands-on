@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-SEC-001-H2
+lesson: B01-SEC-001
+target: 11-sec/01-basics            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/sec/B01-SEC-001
+files:                         # 学習者が作るファイル
+  - crack_time.py

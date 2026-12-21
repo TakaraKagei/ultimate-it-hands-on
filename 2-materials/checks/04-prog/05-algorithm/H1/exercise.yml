@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-PROG-005-H1
+lesson: B01-PROG-005
+target: 04-prog/05-algorithm            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/prog/B01-PROG-005
+files:                         # 学習者が作るファイル
+  - task.py

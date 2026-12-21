@@ -17,8 +17,8 @@ node_modules/
 !.env.example
 
 # 学習者の個人メモ・進捗（Forkにpushしない）
-progress/*
-!progress/README.md
+1-workspace/progress/*
+!1-workspace/progress/README.md
 
 # Claude Code の個人設定
 .claude/settings.local.json
@@ -28,15 +28,16 @@ CLAUDE.local.md
 .DS_Store
 Thumbs.db
 
-# 演習で作るデータベース
-exercises/beginner/db/data/*.db
+# 演習で作るデータベース・出力
+*.db
+!1-workspace/12-ops/02-incident/service/data/service.db
 
 # Terraform の練習で作られるファイル
 .terraform/
 .terraform.lock.hcl
 *.tfstate
 *.tfstate.backup
-exercises/beginner/devops/003/practice/hello.txt
-exercises/beginner/data/002/starter/summary.csv
-exercises/beginner/cap/app/data/
-answers/beginner/cap/app/data/
+1-workspace/10-devops/03-iac/practice/hello.txt
+1-workspace/13-data/02-csv/summary.csv
+1-workspace/17-cap/app/data/
+2-materials/answers/beginner/cap/app/data/

@@ -1,0 +1,247 @@
+---
+id: B01-WEB-002
+title: HTML・CSS・JavaScript
+level: 初級
+area: Web・アプリケーション
+required: true
+time_min: 45
+cost: 無料
+env: [macOS, Linux, WSL2, ブラウザ]
+checked: 2026-12-21
+sources:
+  - title: "MDN：ウェブ入門"
+    url: "https://developer.mozilla.org/ja/docs/Learn_web_development/Getting_started/Your_first_website"
+  - title: "MDN：HTML によるコンテンツの構造化"
+    url: "https://developer.mozilla.org/ja/docs/Learn_web_development/Core/Structuring_content"
+---
+
+# HTML・CSS・JavaScript
+
+## このページでできるようになること
+
+- HTML・CSS・JavaScriptの役割の違いを説明できる
+- HTMLで要素を作り、CSSで見た目を変えられる
+- JavaScriptで、ボタンを押したときの動きを付けられる
+
+## このレッスンで使うファイル
+
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `06-web/02-html/index.html` | 自分で作る（`B01-WEB-002-H1`） |
+| `06-web/02-html/script.js` | 自分で作る（`B01-WEB-002-H1`） |
+| `06-web/02-html/style.css` | 自分で作る（`B01-WEB-002-H1`） |
+
+## まずイメージをつかもう
+
+Webページは、家づくりに似ています。
+
+| 家 | Webページ | 役割 |
+|---|---|---|
+| 柱や部屋の間取り | **HTML** | 中身と構造（見出し、段落、ボタン） |
+| 壁紙や家具の色 | **CSS** | 見た目（色、大きさ、配置） |
+| 電気やスイッチ | **JavaScript** | 動き（ボタンを押したら何かが起きる） |
+
+```mermaid
+flowchart LR
+  H["HTML<br>構造"] --> P["ブラウザが<br>組み合わせて表示"]
+  C["CSS<br>見た目"] --> P
+  J["JavaScript<br>動き"] --> P
+```
+
+## 仕組みを知ろう
+
+### HTML
+
+HTMLは、**タグ**で中身を囲んで、それが何かを表します。
+
+```html
+<h1>見出し</h1>
+<p id="message">段落です。</p>
+<button id="ok">ボタン</button>
+```
+
+`id`は、要素に付ける名前です。CSSやJavaScriptから、この名前で要素を指定します。
+
+### CSS
+
+```css
+#message {
+  color: red;
+  font-size: 2rem;
+}
+```
+
+`#message`は「idが`message`の要素」という意味です。`{ }`の中に、見た目のルールを書きます。
+
+### JavaScript
+
+```javascript
+const button = document.getElementById("ok");
+button.addEventListener("click", () => {
+  document.getElementById("message").textContent = "押されました";
+});
+```
+
+「idが`ok`の要素がクリックされたら、`message`の文字を変える」という意味です。JavaScriptはブラウザの中で動きます。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>HTML | Webページの中身と構造を表す言語 |
+| <span class="term-star">★</span>CSS | Webページの見た目を決める言語 |
+| <span class="term-star">★</span>JavaScript | ブラウザの中で動き、ページに動きを付ける言語 |
+| ☆SPA | ページを切り替えずに、JavaScriptで画面を書き換えるWebアプリ |
+
+## コードを読もう
+
+**作るファイル**（作業フォルダ`1-workspace`の中）：
+
+- `06-web/02-html/index.html`
+- `06-web/02-html/script.js`
+- `06-web/02-html/style.css`
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 06-web/02-html
+touch 06-web/02-html/index.html 06-web/02-html/script.js 06-web/02-html/style.css
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。
+
+```html title="06-web/02-html/index.html"
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>はじめてのWebページ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>はじめてのWebページ</h1>
+  <p>ボタンを押した回数を数えます。</p>
+
+  <!-- TODO 1: id が "count" の段落（p）を作り、中身を「0 回」にしよう -->
+
+  <button id="count-button">押してね</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
+```
+
+```javascript title="06-web/02-html/script.js"
+// ボタンを押した回数を数えるプログラム
+let count = 0;
+
+const button = document.getElementById("count-button");
+const countText = document.getElementById("count");
+
+button.addEventListener("click", () => {
+  // TODO 3: count を1増やし、countText の表示を「〇 回」に変えよう
+  // ヒント：countText.textContent = count + " 回";
+});
+```
+
+```css title="06-web/02-html/style.css"
+body {
+  font-family: sans-serif;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+h1 {
+  color: #2e7d32;
+}
+
+button {
+  font-size: 1.2rem;
+  padding: 8px 24px;
+  cursor: pointer;
+}
+
+/* TODO 2: id が "count" の要素の文字を大きく（font-size: 2rem）しよう */
+```
+
+次の`script.js`を読みます。
+
+```javascript
+// ボタンを押した回数を数えるプログラム
+let count = 0;
+
+const button = document.getElementById("count-button");
+const countText = document.getElementById("count");
+
+button.addEventListener("click", () => {
+  // TODO 3: count を1増やし、countText の表示を「〇 回」に変えよう
+});
+```
+
+!!! question "読んで説明しよう　`B01-WEB-002-Q1`"
+
+    - `document.getElementById("count")`は、HTMLの中のどの要素を探しているでしょうか。
+    - 今の`index.html`には、その要素がありません。このままボタンを押すと、どうなると思いますか。
+
+## 自分で書いてみよう　`B01-WEB-002-H1`
+
+`06-web/02-html/`の3つのファイルのTODOを書きます。
+
+| ファイル | TODO |
+|---|---|
+| `index.html` | TODO 1：`id`が`count`の段落（`<p>`）を作り、中身を「0 回」にする |
+| `style.css` | TODO 2：`#count`の文字を大きく（`font-size: 2rem`）する |
+| `script.js` | TODO 3：`count`を1増やし、表示を「〇 回」に変える |
+
+書けたら、ページを表示します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python -m http.server 8002 --directory 06-web/02-html
+```
+
+`python -m http.server`は、フォルダの中のファイルをそのまま返す、静的なWebサーバーです。ブラウザで <http://localhost:8002> を開きます。
+
+**確認：** ボタンを押すたびに「1 回」「2 回」…と大きな文字で増えていけば成功です。終わったら、ターミナルで`Ctrl`＋`C`を押してサーバーを止めます。
+
+!!! info "うまく動かないとき"
+
+    開発者ツール（前のレッスン）の「Console」タブを開くと、JavaScriptのエラーが表示されます。エラーの読み方は、Pythonと同じく「何が・どこで」を探します。
+
+!!! question "考えてみよう　`B01-WEB-002-Q2`"
+
+    ページを再読み込みすると、回数は0に戻ります。なぜでしょうか。
+
+    再読み込みしても回数を覚えておくには、どこにデータを保存すればよさそうでしょうか。
+
+## Claudeと答え合わせしよう
+
+```text
+B01-WEB-002-Q2
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - HTMLは構造、CSSは見た目、JavaScriptは動き
+    - `id`を付けると、CSSやJavaScriptからその要素を指定できる
+    - JavaScriptはブラウザの中で動く。エラーは開発者ツールの「Console」で見る
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| ボタンを押しても何も起きない | Consoleにエラーがないか。`id`のつづりがHTMLとJavaScriptで同じか |
+| CSSが効かない | `#count`の`#`を付けたか。ファイルを保存して再読み込みしたか |
+| `Address already in use` | 8002番ポートを使っている別のサーバーがないか（次のレッスン） |
+
+!!! next "次のレベル"
+
+    中級では、JavaScriptからAPIを呼び出して画面を書き換える方法や、フレームワーク（React など）を学びます。

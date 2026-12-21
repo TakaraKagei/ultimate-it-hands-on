@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-DB-004-H1
+lesson: B01-DB-004
+target: 07-db/04-review            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/db/B01-DB-004
+files:                         # 学習者が作るファイル
+  - stats_api.py

@@ -2,6 +2,7 @@
 # 生成ツール：Zensical（バージョンは requirements.txt で固定）
 
 [project]
+docs_dir = "2-materials/lessons"
 site_name = "Ultimate IT Hands-on"
 site_description = "IT全般を初級からSpecialistまで段階的に学べる実践教材"
 site_url = "https://takarakagei.github.io/ultimate-it-hands-on/"
@@ -145,7 +146,7 @@ nav = [
 
 [project.theme]
 language = "ja"
-custom_dir = "overrides"
+custom_dir = "2-materials/theme/overrides"
 features = [
   "content.code.annotate",
   "content.code.copy",
@@ -194,7 +195,7 @@ pymdownx.highlight.pygments_lang_class = true
 pymdownx.inlinehilite = {}
 pymdownx.keys = {}
 pymdownx.mark = {}
-pymdownx.snippets.auto_append = ["includes/abbreviations.md"]
+pymdownx.snippets.auto_append = ["2-materials/theme/includes/abbreviations.md"]
 pymdownx.superfences.custom_fences = [
   { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]

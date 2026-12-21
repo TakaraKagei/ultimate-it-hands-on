@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-AIML-002-H1
+lesson: B01-AIML-002
+target: 14-aiml/02-classify            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/aiml/B01-AIML-002
+files:                         # 学習者が作るファイル
+  - classify.py

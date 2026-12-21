@@ -17,5 +17,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: lycheeverse/lychee-action@v2.9.0
         with:
-          args: --no-progress --exclude "^http://localhost" "docs/**/*.md" "answers/**/*.md" "spec/**/*.md"
+          args: --no-progress --exclude "^http://localhost" "2-materials/lessons/**/*.md" "2-materials/answers/**/*.md" "3-documents/**/*.md"
           fail: true

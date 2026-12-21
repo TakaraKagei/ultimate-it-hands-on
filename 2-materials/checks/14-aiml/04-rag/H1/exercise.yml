@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-AIML-004-H1
+lesson: B01-AIML-004
+target: 14-aiml/04-rag            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/aiml/B01-AIML-004
+files:                         # 学習者が作るファイル
+  - rag.py

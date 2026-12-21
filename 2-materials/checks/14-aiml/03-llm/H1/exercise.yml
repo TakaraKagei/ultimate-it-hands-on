@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-AIML-003-H1
+lesson: B01-AIML-003
+target: 14-aiml/03-llm            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/aiml/B01-AIML-003
+files:                         # 学習者が作るファイル
+  - next_char.py

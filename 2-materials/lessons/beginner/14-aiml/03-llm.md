@@ -1,0 +1,265 @@
+---
+id: B01-AIML-003
+title: LLMの仕組みを体験しよう
+level: 初級
+area: AI・機械学習
+required: true
+time_min: 30
+cost: 無料（Claudeの有料プランを使用）
+env: [macOS, Linux, WSL2]
+checked: 2026-12-21
+versions:
+  python: "3.14"
+sources:
+  - title: "Claude Docs：用語集"
+    url: "https://platform.claude.com/docs/ja/about-claude/glossary"
+  - title: "Claude Docs：ハルシネーションを減らす"
+    url: "https://platform.claude.com/docs/ja/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  - title: "Python ドキュメント：組み込み関数 round"
+    url: "https://docs.python.org/ja/3/builtins/functions.html"
+---
+
+# LLMの仕組みを体験しよう
+
+## このページでできるようになること
+
+- 「次に来やすいトークンを選んで文章を作る」仕組みを、自分の書いたコードを使って説明できる
+- トークン・コンテキストの意味を説明できる
+- ハルシネーションが起きる理由を説明し、LLMの答えを検証できる
+
+## このレッスンで使うファイル
+
+作業フォルダ（`1-workspace`）をVS Codeで開いておきましょう。パスは、作業フォルダから見た場所です。
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `14-aiml/03-llm/next_char.py` | 自分で作る（`B01-AIML-003-H1`） |
+| `14-aiml/03-llm/data/` | 演習で使うデータ |
+
+## まずイメージをつかもう
+
+スマホの文字入力で「おはよう」と打つと、次に「ございます」が候補に出ます。たくさんの文章から、「この次には、この言葉が来やすい」と学んでいるからです。
+
+**LLM**（大規模言語モデル）は、この仕組みをとても大きくしたものです。ぼう大な文章から学習し、「これまでの文章の続きとして、次に来やすい**トークン**」を1つずつ選んで、文章を作ります。文章や画像などを新しく作るAIを、まとめて**生成AI**と呼びます。
+
+```mermaid
+flowchart LR
+  P["機械学習は"] --> L["モデル<br>次に来やすいのは？"]
+  L --> N["デ"]
+  N --> L2["機械学習はデ<br>次は？"]
+  L2 --> N2["ー"]
+  N2 --> E["…くり返す"]
+```
+
+このページでは、短い文章から「次に来やすい文字」を学ぶ、とても小さな言語モデルを自分で作ります。
+
+## 仕組みを知ろう
+
+| 用語 | 意味 | この演習では |
+|---|---|---|
+| **トークン** | LLMが文章を扱う単位。単語や単語の一部など。料金や上限はトークンの数で数えることが多い | 1文字＝1トークン |
+| **プロンプト** | LLMへの指示や質問 | 書き始めの1文字 |
+| **コンテキスト** | LLMが次を予測するときに考えに入れる情報（会話の履歴、渡した資料など）。上限がある | 直前の1文字だけ |
+
+本物のLLMは、何万トークンもの長いコンテキストを見て次を予測します。この演習のモデルは直前の1文字しか見ないので、その違いにも注目しましょう。
+
+### 次の文字を数える
+
+`14-aiml/03-llm/data/corpus.txt`は、ITについての短い文章12行です。
+
+```text
+データベースはデータを整理して保存する仕組みです。
+…
+```
+
+「デ」の次に来た文字を数えると、「ー」が8回、「ル」が1回です（「データ」「モデル」）。だから、「デ」の次に来やすいのは「ー」です。これをくり返すと、文章ができます。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>生成AI | 文章や画像などを新しく作るAI |
+| <span class="term-star">★</span>LLM | ぼう大な文章から学習した、文章を作るモデル |
+| <span class="term-star">★</span>トークン（Token） | LLMが文章を扱う単位 |
+| <span class="term-star">★</span>プロンプト（Prompt） | LLMへの指示や質問 |
+| <span class="term-star">★</span>コンテキスト（Context） | LLMが次を予測するときに考えに入れる情報 |
+| <span class="term-star">★</span>ハルシネーション | 事実と違うことを、それらしく答えること |
+| ☆ファインチューニング | 学習済みのモデルを、追加のデータでさらに学習させること |
+
+## 自分で書いてみよう　`B01-AIML-003-H1`
+
+**作るファイル：** `14-aiml/03-llm/next_char.py`（作業フォルダ`1-workspace`の中）
+
+まず、フォルダと空のファイルを作ります。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 14-aiml/03-llm
+touch 14-aiml/03-llm/next_char.py
+```
+
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+
+```python title="14-aiml/03-llm/next_char.py"
+"""「次に来やすい文字」を予測して文章を作る、とても小さな言語モデル。
+
+LLM（大規模言語モデル）は、ぼう大な文章から「次に来やすいトークン」を学びます。
+このプログラムは、同じ考え方を、短い文章と「1文字＝1トークン」で体験するためのものです。
+"""
+
+import random
+from collections import Counter
+from pathlib import Path
+
+CORPUS = Path(__file__).resolve().parent.parent / "data" / "corpus.txt"
+
+
+def count_next(text):
+    """文字ごとに、その次に来た文字の回数を数えて返す。
+
+    例："あいあう" → {"あ": Counter({"い": 1, "う": 1}), "い": Counter({"あ": 1})}
+    """
+    counts = {}
+    # TODO 1: text の i 文字目と i+1 文字目の組を順番に見て、
+    #         counts[今の文字] の Counter に、次の文字を1回分足そう
+    #         ヒント：counts.setdefault(今の文字, Counter())[次の文字] += 1
+    ...
+    return counts
+
+
+def most_likely_next(counts, char):
+    """char の次に、いちばん多く来た文字を返す。char が一度も出てこなかったら None。"""
+    # TODO 2: counts に char がなければ None を返し、
+    #         あれば Counter の most_common(1) で、いちばん多い文字を返そう
+    ...
+
+
+def generate(counts, start, length):
+    """start の1文字から始めて、いちばん来やすい文字を length 文字つなげた文章を返す。"""
+    text = start
+    # TODO 3: length 回くり返し、最後の1文字の次に来やすい文字を most_likely_next で求めて、
+    #         text の後ろにつなげよう。None が返ったら、そこで止める
+    ...
+    return text
+
+
+def generate_random(counts, start, length, seed=None):
+    """回数に応じた確率で、次の文字をくじ引きのように選んで文章を作る（完成済み）。"""
+    rng = random.Random(seed)
+    text = start
+    for _ in range(length):
+        options = counts.get(text[-1])
+        if not options:
+            break
+        text += rng.choices(list(options), weights=list(options.values()))[0]
+    return text
+
+
+if __name__ == "__main__":
+    text = CORPUS.read_text(encoding="utf-8")
+    counts = count_next(text)
+    print(f"学習した文章: {len(text)} 文字、出てきた文字の種類: {len(counts)} 種類")
+    print("「デ」の次に来た文字:", counts["デ"].most_common(3))
+    print()
+    print("【いちばん来やすい文字をつなげる】")
+    for start in ["デ", "プ", "機"]:
+        print(" ", generate(counts, start, 20).replace("\n", "／"))
+    print()
+    print("【確率でくじ引きして選ぶ】")
+    for seed in [1, 2, 3]:
+        print(" ", generate_random(counts, "デ", 30, seed=seed).replace("\n", "／"))
+```
+
+骨組みの3つの`...`の部分を、自分で書きます。
+
+- TODO 1：`count_next`　文字ごとに、次に来た文字の回数を数える
+- TODO 2：`most_likely_next`　いちばん多く来た文字を返す
+- TODO 3：`generate`　いちばん来やすい文字を、くり返しつなげる
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-AIML-003-H1
+```
+
+## 結果を確認しよう
+
+```text
+✅ 1 次の文字を数える
+✅ 2 いちばん来やすい文字
+✅ 3 文章を作る
+✅ 4 本物の文章で試す
+
+合格：4/4。Claudeと答え合わせをしてみよう。
+```
+
+合格したら、実行します。
+
+```bash
+python 14-aiml/03-llm/next_char.py
+```
+
+```text
+学習した文章: 323 文字、出てきた文字の種類: 114 種類
+「デ」の次に来た文字: [('ー', 8), ('ル', 1)]
+
+【いちばん来やすい文字をつなげる】
+  データを受け取って保存す。／データを受け取
+  プログラムはデータを受け取って保存す。／デ
+  機械学習はデータを受け取って保存す。／デー
+
+【確率でくじ引きして選ぶ】
+  デーはリクエスポンと呼びまする仕組みを借りる作業の手順書です。
+…
+```
+
+「くじ引き」は、回数が多い文字ほど選ばれやすい選び方です（完成済みの`generate_random`）。本物のLLMも、毎回同じ答えにならないように、このような選び方をすることがあります。
+
+!!! question "考えてみよう　`B01-AIML-003-Q1`"
+
+    「機械学習はデータを受け取って保存す。」は、日本語としてはそれらしいのに、内容は正しくありません（corpus.txtには「機械学習はデータから規則を学ぶ方法です。」と書いてあります）。
+
+    1. なぜ、このモデルはまちがった文を作ったのでしょうか。モデルが「何を見て」次の文字を選んでいるかから説明してください。
+    2. 本物のLLMは、ずっと長いコンテキストを見ます。それでも、事実と違うことを答えること（ハルシネーション）があるのはなぜでしょうか。
+
+## LLMの答えを検証しよう　`B01-AIML-003-H2`
+
+LLMは「正しいこと」ではなく「それらしい続き」を作ります。だから、答えは**公式の情報や実行結果で検証**します。
+
+Claude Codeに、次の質問をしてみましょう。
+
+```text
+Pythonで round(2.5) と round(3.5) を実行すると、それぞれ何が返りますか？理由も教えてください。
+```
+
+答えを読んだら、自分で確かめます。
+
+```bash
+python -c "print(round(2.5), round(3.5))"
+```
+
+さらに、[Pythonの公式ドキュメントの`round`の説明](https://docs.python.org/ja/3/builtins/functions.html)を読みます。
+
+**確認：** 実行結果（`2 4`）と公式ドキュメントの説明（ちょうど真ん中のときは偶数の方へ丸める）を見て、Claudeの答えが正しかったか判断できれば成功です。
+
+!!! question "考えてみよう　`B01-AIML-003-Q2`"
+
+    LLMの答えを検証するとき、「別のAIにも同じことを聞いて、答えが同じなら正しい」と考えてよいでしょうか。より確かな検証の方法を2つ挙げてください。
+
+## Claudeと答え合わせしよう
+
+```text
+B01-AIML-003-Q1
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - LLMは、コンテキストを見て、次に来やすいトークンを1つずつ選んで文章を作る
+    - それらしい文章でも、正しいとは限らない（ハルシネーション）
+    - LLMの答えは、公式の情報や実行結果で検証する
+
+!!! next "次のレベル"
+
+    中級では、Claude APIを使ってプログラムからLLMを呼び出し、トークンの数や料金を確かめながら使う方法を学びます。

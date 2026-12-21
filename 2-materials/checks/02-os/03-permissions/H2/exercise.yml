@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-OS-003-H2
+lesson: B01-OS-003
+target: 02-os/03-permissions            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/os/B01-OS-003
+files:                         # 学習者が作るファイル
+  - perm.py

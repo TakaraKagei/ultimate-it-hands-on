@@ -1,0 +1,10 @@
+{
+  // 作業フォルダ用の VS Code の設定
+  // 教材の仮想環境（../.venv）の Python を使い、ターミナルを開くと自動で有効にする
+  "python.defaultInterpreterPath": "${workspaceFolder}/../.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  }
+}

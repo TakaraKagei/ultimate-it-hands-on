@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-VIRT-003-H1
+lesson: B01-VIRT-003
+target: 08-virt/03-dockerfile            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/virt/B01-VIRT-003
+files:                         # 学習者が作るファイル
+  - Dockerfile
+  - app.py

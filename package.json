@@ -4,8 +4,8 @@
   "description": "文章チェック用の設定（textlint / markdownlint）",
   "scripts": {
     "lint": "npm run lint:md && npm run lint:text",
-    "lint:md": "markdownlint-cli2 \"docs/**/*.md\" \"answers/**/*.md\"",
-    "lint:text": "textlint \"docs/**/*.md\""
+    "lint:md": "markdownlint-cli2 \"2-materials/lessons/**/*.md\" \"2-materials/answers/**/*.md\"",
+    "lint:text": "textlint \"2-materials/lessons/**/*.md\""
   },
   "devDependencies": {
     "markdownlint-cli2": "0.25.0",

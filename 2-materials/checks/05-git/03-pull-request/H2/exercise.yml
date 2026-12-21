@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-GIT-003-H2
+lesson: B01-GIT-003
+target: 05-git/03-pull-request            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/git/B01-GIT-003
+files:                         # 学習者が作るファイル
+  - gh_api.py
