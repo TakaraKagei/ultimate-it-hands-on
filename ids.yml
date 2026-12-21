@@ -34,5 +34,9 @@ lessons:
   B01-WEB-001: docs/beginner/06-web/01-web.md
   B01-WEB-002: docs/beginner/06-web/02-html.md
   B01-WEB-003: docs/beginner/06-web/03-api.md
+  B01-DB-001: docs/beginner/07-db/01-sql.md
+  B01-DB-002: docs/beginner/07-db/02-crud-join.md
+  B01-DB-003: docs/beginner/07-db/03-index-nosql.md
+  B01-DB-004: docs/beginner/07-db/04-review.md
 
 renamed: {}

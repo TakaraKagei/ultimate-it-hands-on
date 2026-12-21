@@ -66,6 +66,13 @@ nav = [
       "beginner/06-web/02-html.md",
       "beginner/06-web/03-api.md",
     ] },
+    { "07 データベース" = [
+      "beginner/07-db/index.md",
+      "beginner/07-db/01-sql.md",
+      "beginner/07-db/02-crud-join.md",
+      "beginner/07-db/03-index-nosql.md",
+      "beginner/07-db/04-review.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
