@@ -55,5 +55,7 @@ lessons:
   B01-OPS-001: docs/beginner/12-ops/01-monitoring.md
   B01-OPS-002: docs/beginner/12-ops/02-incident.md
   B01-OPS-003: docs/beginner/12-ops/03-review.md
+  B01-DATA-001: docs/beginner/13-data/01-pipeline.md
+  B01-DATA-002: docs/beginner/13-data/02-csv.md
 
 renamed: {}

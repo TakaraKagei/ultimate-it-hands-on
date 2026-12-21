@@ -105,6 +105,11 @@ nav = [
       "beginner/12-ops/02-incident.md",
       "beginner/12-ops/03-review.md",
     ] },
+    { "13 データエンジニアリング" = [
+      "beginner/13-data/index.md",
+      "beginner/13-data/01-pipeline.md",
+      "beginner/13-data/02-csv.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
