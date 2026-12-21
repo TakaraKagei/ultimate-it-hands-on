@@ -52,5 +52,8 @@ lessons:
   B01-SEC-002: docs/beginner/11-sec/02-crypto.md
   B01-SEC-003: docs/beginner/11-sec/03-review.md
   B01-SEC-004: docs/beginner/11-sec/04-law.md
+  B01-OPS-001: docs/beginner/12-ops/01-monitoring.md
+  B01-OPS-002: docs/beginner/12-ops/02-incident.md
+  B01-OPS-003: docs/beginner/12-ops/03-review.md
 
 renamed: {}
