@@ -26,5 +26,10 @@ lessons:
   B01-PROG-004: docs/beginner/04-prog/04-function.md
   B01-PROG-005: docs/beginner/04-prog/05-algorithm.md
   B01-PROG-006: docs/beginner/04-prog/06-test.md
+  B01-GIT-001: docs/beginner/05-git/01-commit.md
+  B01-GIT-002: docs/beginner/05-git/02-branch.md
+  B01-GIT-003: docs/beginner/05-git/03-pull-request.md
+  B01-GIT-004: docs/beginner/05-git/04-review.md
+  B01-GIT-005: docs/beginner/05-git/05-contribute.md
 
 renamed: {}

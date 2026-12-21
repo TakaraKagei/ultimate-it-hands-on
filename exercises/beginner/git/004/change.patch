@@ -1,0 +1,21 @@
+diff --git a/exercises/beginner/git/004/starter/shopping.py b/exercises/beginner/git/004/starter/shopping.py
+--- a/exercises/beginner/git/004/starter/shopping.py
++++ b/exercises/beginner/git/004/starter/shopping.py
+@@ -1,4 +1,6 @@
+ """買い物の合計金額を計算するモジュール。"""
++
++COUPON_API_KEY = "coupon-demo-key-8f3a2c71"  # クーポンサービスのキー
+ 
+ 
+ def total_price(prices):
+@@ -7,3 +9,10 @@
+     for price in prices:
+         total = total + price
+     return total
++
++
++def apply_coupon(t):
++    # 5000円以上なら10%引き
++    if t > 5000:
++        return t - t // 10
++    return t

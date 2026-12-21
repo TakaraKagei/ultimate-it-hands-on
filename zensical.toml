@@ -52,6 +52,14 @@ nav = [
       "beginner/04-prog/05-algorithm.md",
       "beginner/04-prog/06-test.md",
     ] },
+    { "05 Git・GitHub" = [
+      "beginner/05-git/index.md",
+      "beginner/05-git/01-commit.md",
+      "beginner/05-git/02-branch.md",
+      "beginner/05-git/03-pull-request.md",
+      "beginner/05-git/04-review.md",
+      "beginner/05-git/05-contribute.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
