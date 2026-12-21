@@ -92,6 +92,13 @@ nav = [
       "beginner/10-devops/03-iac.md",
       "beginner/10-devops/04-review.md",
     ] },
+    { "11 セキュリティ" = [
+      "beginner/11-sec/index.md",
+      "beginner/11-sec/01-basics.md",
+      "beginner/11-sec/02-crypto.md",
+      "beginner/11-sec/03-review.md",
+      "beginner/11-sec/04-law.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

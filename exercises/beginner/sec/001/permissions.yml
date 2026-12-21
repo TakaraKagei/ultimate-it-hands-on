@@ -1,0 +1,33 @@
+# 写真共有アプリのチームの権限設定（例）
+# 「誰が」「何に」「何をしてよいか」を書いている
+# 役割：
+#   - 新人アルバイトの田中さんは、お問い合わせへの返信だけをする
+#   - 開発者の佐藤さんは、テスト環境でアプリを作る
+#   - 運用担当の鈴木さんは、本番環境の様子を見て、障害に対応する
+
+users:
+  tanaka:
+    role: 問い合わせ対応
+    permissions:
+      - target: お問い合わせの一覧
+        actions: [read, reply]
+      - target: 本番のデータベース
+        actions: [read, write, delete]
+
+  sato:
+    role: 開発者
+    permissions:
+      - target: テスト環境
+        actions: [read, write, deploy]
+      - target: 本番環境
+        actions: [read, write, deploy, delete]
+      - target: 請求情報
+        actions: [read, write]
+
+  suzuki:
+    role: 運用担当
+    permissions:
+      - target: 本番環境のログ
+        actions: [read]
+      - target: 本番環境
+        actions: [read, restart]

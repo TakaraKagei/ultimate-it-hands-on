@@ -48,5 +48,9 @@ lessons:
   B01-DEVOPS-002: docs/beginner/10-devops/02-actions.md
   B01-DEVOPS-003: docs/beginner/10-devops/03-iac.md
   B01-DEVOPS-004: docs/beginner/10-devops/04-review.md
+  B01-SEC-001: docs/beginner/11-sec/01-basics.md
+  B01-SEC-002: docs/beginner/11-sec/02-crypto.md
+  B01-SEC-003: docs/beginner/11-sec/03-review.md
+  B01-SEC-004: docs/beginner/11-sec/04-law.md
 
 renamed: {}
