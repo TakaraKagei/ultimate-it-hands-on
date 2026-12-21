@@ -16,5 +16,10 @@ lessons:
   B01-OS-002: docs/beginner/02-os/02-files.md
   B01-OS-003: docs/beginner/02-os/03-permissions.md
   B01-OS-004: docs/beginner/02-os/04-process.md
+  B01-NET-001: docs/beginner/03-net/01-overview.md
+  B01-NET-002: docs/beginner/03-net/02-ip-dns.md
+  B01-NET-003: docs/beginner/03-net/03-tcp-port.md
+  B01-NET-004: docs/beginner/03-net/04-http.md
+  B01-NET-005: docs/beginner/03-net/05-review.md
 
 renamed: {}

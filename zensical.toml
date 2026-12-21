@@ -35,6 +35,14 @@ nav = [
       "beginner/02-os/03-permissions.md",
       "beginner/02-os/04-process.md",
     ] },
+    { "03 ネットワーク" = [
+      "beginner/03-net/index.md",
+      "beginner/03-net/01-overview.md",
+      "beginner/03-net/02-ip-dns.md",
+      "beginner/03-net/03-tcp-port.md",
+      "beginner/03-net/04-http.md",
+      "beginner/03-net/05-review.md",
+    ] },
     { "04 プログラミング・コンピュータサイエンス" = [
       "beginner/04-prog/index.md",
       "beginner/04-prog/01-first-program.md",
