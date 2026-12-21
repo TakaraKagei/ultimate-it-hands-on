@@ -4,7 +4,7 @@ title: ファイルとパスを操作しよう
 level: 初級
 area: OS・Linux
 required: true
-time_min: 40
+time_min: 55
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -142,6 +142,40 @@ cat: members.txt: No such file or directory
     1. このエラーは、日本語にするとどんな意味でしょうか。
     2. なぜエラーになったのでしょうか。`pwd`と`ls`を使って調べてください。
     3. `school`にいるまま、正しく表示するにはどう書けばよいでしょうか。
+
+## パスの解決を自分で書こう　`B01-OS-002-H2`
+
+`cd ../music`と打ったとき、OSは「今いる場所」と「`..`」から、行き先の絶対パスを計算しています。この計算と、フォルダの中を下の階層まで探す`find`のような動きを、自分で書きます。
+
+`exercises/beginner/os/002/starter/paths.py`の`____`を書き換えます。
+
+- TODO 1：`resolve`　`..`なら1つ上へ、ふつうの名前なら1つ下へ
+- TODO 2：`find_files`　フォルダなら、その中も同じ関数で探す（関数が自分自身を呼ぶ**再帰**）
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/os/002/check.py
+python exercises/beginner/os/002/starter/paths.py
+```
+
+```text
+/home/taro/docs/report.txt
+/home/taro/music/a.mp3
+/etc/hosts
+/
+
+exercises/beginner/os/sandbox/school/class-a/members.txt
+exercises/beginner/os/sandbox/school/class-b/members.txt
+```
+
+結果を、本物のコマンドと比べてみましょう。
+
+```bash
+find exercises/beginner/os/sandbox -name "*.txt"
+```
+
+**確認：** `check.py`で3/3になり、自分の`find_files`と`find`で同じファイルが見つかれば成功です。
 
 ## Claudeと答え合わせしよう
 

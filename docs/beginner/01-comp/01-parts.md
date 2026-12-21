@@ -4,7 +4,7 @@ title: コンピュータの部品と役割
 level: 初級
 area: コンピュータ基礎
 required: true
-time_min: 30
+time_min: 50
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -130,6 +130,58 @@ Filesystem        Size    Used   Avail Capacity ...  Mounted on
     あなたのパソコンでは、メモリとストレージのどちらが大きかったですか。
 
     なぜ、そのような大きさの関係になっているのでしょうか。値段や速さの違いから考えてみてください。
+
+## 小さなCPUを作ろう　`B01-COMP-001-H2`
+
+CPUがしていることは、「命令を取り出す → 何の命令か調べる → 実行する」のくり返しです。これを**フェッチ・デコード・実行**と呼びます。Pythonで小さなCPUを作り、その動きを1つずつ見てみます。
+
+`exercises/beginner/comp/001/starter/cpu.py`を読みます。
+
+| 名前 | 本物のCPUでいうと |
+|---|---|
+| `memory` | メモリ。番地（0, 1, 2…）の付いた箱が並んでいる |
+| `acc` | CPUの中の、計算用の小さな箱（レジスタ） |
+| `pc` | 次に実行する命令の番号（プログラムカウンタ） |
+| `program` | メモリに置かれた命令の列（機械語） |
+
+4つの`____`を書き換えます。
+
+- TODO 1：命令を取り出して、`pc`を1つ進める（フェッチ）
+- TODO 2：`ADD`命令（足し算）
+- TODO 3：`STORE`命令（メモリへの書き込み）
+- TODO 4：`JZ`命令（`acc`が0のときだけ、別の命令へ飛ぶ）
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/comp/001/check.py
+python exercises/beginner/comp/001/starter/cpu.py
+```
+
+```text
+ 1回目  LOAD  1    → acc=0   memory=[5, 0, 1]
+ 2回目  ADD   0    → acc=5   memory=[5, 0, 1]
+ 3回目  STORE 1    → acc=5   memory=[5, 5, 1]
+ 4回目  LOAD  0    → acc=5   memory=[5, 5, 1]
+ 5回目  SUB   2    → acc=4   memory=[5, 5, 1]
+ 6回目  STORE 0    → acc=4   memory=[4, 5, 1]
+ 7回目  JZ    8    → acc=4   memory=[4, 5, 1]
+ 8回目  JUMP  0    → acc=4   memory=[4, 5, 1]
+ 9回目  LOAD  1    → acc=5   memory=[4, 5, 1]
+…
+39回目  JZ    8    → acc=0   memory=[0, 15, 1]
+
+合計：15（実行した命令：40個）
+```
+
+`1+2+3+4+5`という計算も、CPUから見ると「読む・足す・書く・比べる・飛ぶ」という単純な命令を40回くり返しているだけです。Pythonの`for`や`if`も、最後はこのような命令の列になって実行されます。
+
+**確認：** `check.py`で3/3になり、合計が15と表示されれば成功です。
+
+!!! question "考えてみよう　`B01-COMP-001-Q3`"
+
+    1. `memory = [5, 0, 1]`の最初の`5`を`100`に変えると、実行する命令の数はおよそ何個になるでしょうか。予想してから試してみましょう。
+    2. CPUのクロック周波数が「3GHz（1秒に30億回）」なら、1秒間におよそ何個の命令を実行できるでしょうか。1回のクロックで1個の命令を実行すると考えます。
 
 ## Claudeと答え合わせしよう
 

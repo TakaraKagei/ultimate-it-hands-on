@@ -4,7 +4,7 @@ title: 0と1でデータを表す
 level: 初級
 area: コンピュータ基礎
 required: true
-time_min: 30
+time_min: 45
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -125,6 +125,37 @@ int("1010", 2)
     1バイトで256通りを表せます。では、2バイト（16ビット）では何通りを表せるでしょうか。
 
     Pythonで確かめる方法も考えてみてください。
+
+## 2進数の変換を自分で書こう　`B01-COMP-002-H2`
+
+`bin()`や`int("1010", 2)`の中で何が起きているかを、自分で書いて確かめます。
+
+`exercises/beginner/comp/002/starter/binary.py`の`____`を書き換えます。
+
+- TODO 1：`to_binary`　2で割った余りを、左へ付け足していく
+- TODO 2：`from_binary`　今までの値を2倍して、次のけたを足す
+- TODO 3：`add_8bit`　8ビット（0〜255）からあふれた分を捨てる
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/comp/002/check.py
+python exercises/beginner/comp/002/starter/binary.py
+```
+
+```text
+  5 →      101 → 5
+ 10 →     1010 → 10
+ 13 →     1101 → 13
+255 → 11111111 → 255
+
+8ビットで 100 + 50 = 150
+8ビットで 200 + 100 = 44（あふれた！）
+```
+
+8ビットの箱に300は入りません。あふれた分が捨てられ、44になりました。これを**オーバーフロー**（桁あふれ）と呼びます。古いゲームのスコアが255で止まったり、0に戻ったりするのは、このためです。
+
+**確認：** `check.py`で3/3になれば成功です。
 
 ## Claudeと答え合わせしよう
 

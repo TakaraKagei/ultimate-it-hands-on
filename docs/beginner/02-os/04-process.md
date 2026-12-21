@@ -4,7 +4,7 @@ title: プロセス・環境変数・ログ
 level: 初級
 area: OS・Linux
 required: true
-time_min: 30
+time_min: 45
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -126,6 +126,32 @@ grep ERROR logs/app.log
     1. 何時何分に、どんな問題が起きましたか。
     2. その問題は、そのあとどうなりましたか。
     3. ERRORのほかに、気にしておいたほうがよい行はありますか。
+
+## プロセスとログをコードで扱おう　`B01-OS-004-H2`
+
+H1では`ps`や`kill`で、プロセスを外から見て止めました。今度は、プログラムの中から子プロセスを起動して止めます。あわせて、`grep`でしたログの調査を、自分のコードで集計します。
+
+`exercises/beginner/os/004/starter/proc.py`の`____`を書き換えます。
+
+- TODO 1：`start_and_stop`　子プロセスに終わるよう知らせて（`terminate`）、終わるのを待つ（`wait`）
+- TODO 2：`count_levels`　ログのレベルごとに行数を数える
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/os/004/check.py
+python exercises/beginner/os/004/starter/proc.py
+```
+
+```text
+子プロセスを起動しました。PID=83600、動いている=True
+子プロセスを止めました。終了コード=-15
+{'INFO': 5, 'WARN': 1, 'ERROR': 1}
+```
+
+PIDは毎回変わります。終了コードの`-15`は「15番のシグナル（SIGTERM）で止められた」という意味です。`kill`コマンドが、何も指定しないときに送るのも、このSIGTERMです。
+
+**確認：** `check.py`で2/2になれば成功です。
 
 ## Claudeと答え合わせしよう
 

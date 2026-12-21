@@ -4,7 +4,7 @@ title: TCP・UDPとポート
 level: 初級
 area: ネットワーク
 required: true
-time_min: 25
+time_min: 45
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -99,6 +99,51 @@ nc -z -v localhost 12345
 ```text
 nc: connectx to localhost port 12345 (tcp) failed: Connection refused
 ```
+
+## TCPでつながるプログラムを書こう　`B01-NET-003-H2`
+
+ブラウザもWebサーバーも、OSの**ソケット**という仕組みを使って、TCPでつながっています。送った文字に「echo: 」を付けて返すサーバー（**エコーサーバー**）と、そのクライアントを書きます。
+
+`exercises/beginner/net/003/starter/echo.py`の`____`を書き換えます。
+
+- TODO 1：`handle`（サーバー側）　受け取ったデータの前に「echo: 」を付けて送り返す
+- TODO 2：`send`（クライアント側）　つながって、送って、返事を受け取る
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/net/003/check.py
+```
+
+合格したら、ターミナルを2つ開いて、本当につないでみます。1つ目でサーバーを起動します。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/net/003/starter/echo.py server
+```
+
+2つ目のターミナルから、自分のクライアントと`nc`の両方で送ってみます。
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/net/003/starter/echo.py client こんにちは
+echo "from nc" | nc -w 2 127.0.0.1 8007
+```
+
+```text
+echo: こんにちは
+echo: from nc
+```
+
+1つ目のターミナルには「`('127.0.0.1', 54321)` からつながりました」のように表示されます。この`54321`は、クライアント側のポート番号です。OSが空いている番号を自動で選ぶので、毎回変わります。終わったら、1つ目のターミナルで`Ctrl+C`を押してサーバーを止めます。
+
+**確認：** `check.py`で2/2になり、2つのターミナルで送受信できれば成功です。
+
+!!! question "考えてみよう　`B01-NET-003-Q2`"
+
+    サーバーを止めた状態で、クライアントを実行すると、どんなエラーが出るでしょうか。試して、エラーの名前から何が起きたかを説明してください。
 
 ## Claudeと答え合わせしよう
 

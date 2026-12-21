@@ -4,7 +4,7 @@ title: 文字コードと文字化け
 level: 初級
 area: コンピュータ基礎
 required: true
-time_min: 30
+time_min: 45
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -121,6 +121,36 @@ data.decode("utf-8")
     友達からもらったファイルが文字化けしていたら、どうすれば正しく読めそうですか。
 
 終わったら`exit()`で対話モードを終了します。
+
+## UTF-8の規則を自分で書こう　`B01-COMP-003-H2`
+
+UTF-8では、文字の番号（**コードポイント**）の大きさによって、1文字を1〜4バイトで表します。その規則を自分で書き、Pythonの`encode`と答え合わせをします。
+
+`exercises/beginner/comp/003/starter/utf8.py`の`____`を書き換えます。ファイルの最初に、番号の範囲とバイト数の表があります。
+
+- TODO 1：`utf8_length`　番号の範囲から、1〜4を返す
+- TODO 2：`count_bytes`　文字列全体のバイト数
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/comp/003/check.py
+python exercises/beginner/comp/003/starter/utf8.py
+```
+
+```text
+A  番号 U+0041  自分の計算 1バイト  Pythonの答え 1バイト  中身 41
+é  番号 U+00E9  自分の計算 2バイト  Pythonの答え 2バイト  中身 C3 A9
+あ  番号 U+3042  自分の計算 3バイト  Pythonの答え 3バイト  中身 E3 81 82
+漢  番号 U+6F22  自分の計算 3バイト  Pythonの答え 3バイト  中身 E6 BC A2
+😀  番号 U+1F600  自分の計算 4バイト  Pythonの答え 4バイト  中身 F0 9F 98 80
+
+「Hello、世界」は 8文字、14バイト
+```
+
+「文字数」と「バイト数」は違います。データベースの列の長さや、通信量を考えるときは、この違いが大事になります。
+
+**確認：** `check.py`で3/3になり、自分の計算とPythonの答えがすべて同じなら成功です。
 
 ## Claudeと答え合わせしよう
 

@@ -4,7 +4,7 @@ title: 権限とユーザー
 level: 初級
 area: OS・Linux
 required: true
-time_min: 30
+time_min: 45
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -112,6 +112,35 @@ ls -l scripts
 `chmod +x`は「実行権限（`x`）を付ける」という意味です。
 
 **確認：** 権限が`-rwxr-xr-x`に変わり、`こんにちは、あなたの名前 さん！`と表示されれば成功です。
+
+## 権限の数字を自分で変換しよう　`B01-OS-003-H2`
+
+`chmod 755`の`755`は、ただの番号ではありません。1けたが3つのビット（`r`＝4、`w`＝2、`x`＝1）の足し算になっています。OSは、この数をビットとして調べて、読める・書ける・実行できるを決めています。
+
+`exercises/beginner/os/003/starter/perm.py`の`____`を書き換えます。
+
+- TODO 1：`digit_to_symbol`　`d & 4`（ビットのAND）で、`r`が入っているかを調べる
+- TODO 2：`to_octal`　`r`・`w`・`x`を4・2・1にして足す
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/os/003/check.py
+python exercises/beginner/os/003/starter/perm.py
+```
+
+```text
+755 → rwxr-xr-x → 755
+644 → rw-r--r-- → 644
+600 → rw------- → 600
+777 → rwxrwxrwx → 777
+
+exercises/beginner/os/sandbox/scripts/hello.sh の権限：644（rw-r--r--）
+```
+
+H1で`chmod +x`をした人は、`hello.sh`の権限が`755`と表示されます。`ls -l`の表示と比べてみましょう。
+
+**確認：** `check.py`で3/3になれば成功です。
 
 ## Claudeと答え合わせしよう
 

@@ -4,7 +4,7 @@ title: HTTPとHTTPS
 level: 初級
 area: ネットワーク
 required: true
-time_min: 35
+time_min: 55
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -137,6 +137,46 @@ curl -v https://example.com -o /dev/null
 | `<` | サーバーから届いたレスポンス |
 
 **確認：** `port 443`への接続、`TLSv1.3`での暗号化、`GET`のリクエスト、`200`のレスポンスが見つかれば成功です。
+
+## ソケットだけでHTTPを話そう　`B01-NET-004-H2`
+
+curlやブラウザは、裏でどんな文字を送っているのでしょうか。HTTPの正体は、決まった形で書かれた「文字の列」です。ソケットだけで、HTTPのリクエストを作って送り、レスポンスを自分で読み解きます。
+
+`exercises/beginner/net/004/starter/raw_http.py`の`____`を書き換えます。
+
+- TODO 1：`build_request`　リクエストの文字列を作る（行の終わりは`\r\n`、最後に空の行）
+- TODO 2：`parse_response`　1行目からステータスコードを取り出す
+- TODO 3：`parse_response`　ヘッダーを「名前: 値」に分ける
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/net/004/check.py
+python exercises/beginner/net/004/starter/raw_http.py
+```
+
+```text
+送ったリクエスト：
+GET / HTTP/1.1\r\n
+Host: example.com\r\n
+Connection: close\r\n
+\r\n
+
+ステータスコード：200
+Content-Type: text/html; charset=utf-8
+Transfer-Encoding: chunked
+本文の最初の100バイト：b'241\r\n<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=vi'
+```
+
+表示されるヘッダーや本文は、サーバーの設定によって変わることがあります。本文の最初の`241`は、本文を小分けにして送る方法（`Transfer-Encoding: chunked`）で使う、次の固まりの大きさ（16進数）です。HTTPは、このような細かい決まりまで、すべて文字で書かれています。
+
+存在しないページも頼んでみましょう。
+
+```bash
+python exercises/beginner/net/004/starter/raw_http.py example.com /nothing
+```
+
+**確認：** `check.py`で3/3になり、`example.com`から200、`/nothing`から404が返れば成功です。
 
 ## Claudeと答え合わせしよう
 

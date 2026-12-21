@@ -4,9 +4,9 @@ title: 第1部 確認問題
 level: 初級
 area: ネットワーク
 required: true
-time_min: 20
+time_min: 45
 cost: 無料
-env: [ブラウザ]
+env: [macOS, Linux, WSL2]
 checked: 2026-12-21
 ---
 
@@ -43,6 +43,38 @@ checked: 2026-12-21
 !!! question "`B01-NET-005-Q5`"
 
     第1部で学んだ言葉の中から3つ選び、それぞれを中学生に説明するつもりで、身近なたとえを使って説明してください。
+
+## 第1部をつなげよう　`B01-NET-005-H1`
+
+ブラウザにURLを入れてからページが届くまでに、裏では「URLの分解 → DNSの名前解決 → TCPの接続 → HTTPの要求」が順に起きています。第1部で学んだことを1本のプログラムにまとめ、この流れを再現します。
+
+`exercises/beginner/net/005/starter/inspect_url.py`の`____`を書き換えます。
+
+- TODO 1：DNSで、ホスト名をIPアドレスにする
+- TODO 2：TCPでつながる
+- TODO 3：HTTPで頼み、ステータスコードを取り出す
+
+```bash
+cd ~/ultimate-it-hands-on
+source .venv/bin/activate
+python exercises/beginner/net/005/check.py
+python exercises/beginner/net/005/starter/inspect_url.py
+```
+
+```text
+① URLを分解      ホスト=example.com ポート=80
+② DNSで名前解決  IPアドレス=104.20.23.154
+③ TCPで接続      24.8 ミリ秒
+④ HTTPで要求     ステータスコード=200
+```
+
+IPアドレスと時間は、環境や時間によって変わります。別のURL（`http://example.com/nothing`など）でも試してみましょう。
+
+**確認：** `check.py`で2/2になり、4つの段階の結果が表示されれば成功です。
+
+!!! question "考えてみよう　`B01-NET-005-Q6`"
+
+    「Webページが表示されない」と相談されました。このプログラムの①〜④のどこで失敗したかによって、原因の見当がどう変わるかを説明してください。
 
 ## Claudeと答え合わせしよう
 
