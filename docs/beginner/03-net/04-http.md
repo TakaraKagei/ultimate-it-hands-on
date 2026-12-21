@@ -65,6 +65,7 @@ HTTPは、やり取りの中身がそのまま流れます。途中で誰かに�
 | 用語 | 意味 |
 |---|---|
 | <span class="term-star">★</span>HTTP | ブラウザとWebサーバーのやり取りの決まりごと |
+| <span class="term-star">★</span>HTTPリクエスト / HTTPレスポンス | クライアントからの依頼 / サーバーからの返事 |
 | <span class="term-star">★</span>HTTPS | TLSで暗号化したHTTP |
 | <span class="term-star">★</span>TLS | 通信を暗号化し、相手が本物か確かめる仕組み |
 | <span class="term-star">★</span>ファイアウォール（Firewall） | 通してよい通信だけを通す門番 |

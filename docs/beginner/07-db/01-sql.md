@@ -93,7 +93,7 @@ ORDER BY price DESC;      -- どの順番で（DESC は大きい順）
 |---|---|
 | <span class="term-star">★</span>データベース（Database） | データを整理して保存し、取り出すための仕組み |
 | <span class="term-star">★</span>リレーショナルデータベース（RDB） | データを表で管理し、表どうしを関係付けるデータベース |
-| <span class="term-star">★</span>テーブル・行・列 | 表 / 1件分のデータ / データの項目 |
+| <span class="term-star">★</span>テーブル・行（レコード）・列（カラム） | 表 / 1件分のデータ / データの項目 |
 | <span class="term-star">★</span>主キー（Primary Key） | 行を1つに決めるための列 |
 | <span class="term-star">★</span>SQL | データベースに命令する言葉 |
 

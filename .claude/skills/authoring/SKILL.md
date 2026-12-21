@@ -24,9 +24,9 @@ argument-hint: "[作業内容（例：NET章を制作）]"
 2. 公式ドキュメントを確認し、確認日・バージョン・出典を front matter に記録する。
 3. テンプレートに沿ってページを書く（コードありは「読む → 実行 → 書く」の順）。
 4. 問題ID（Q/H/R）ごとに `answers/` の答え合わせファイルを書く。
-5. 演習があれば `exercises/.../`（`starter/`・`broken/`・`check.py`・`tests/`・`exercise.yml`）と、模範解答のコードを用意する。
-6. 新しいレッスンを `ids.yml` と `zensical.toml` の `nav` に登録する。
-7. 用語辞典 `docs/glossary/index.md` に新しい用語を追加する。
+5. 演習があれば `exercises/.../`（`starter/`・`broken/`・`check.py`・`tests/`・`exercise.yml`）と、模範解答のコードを用意する。複数の演習で1つのフォルダを共有するときは、`exercise.yml` の `starter:` にそのパスを書く（例：CAP章）。
+6. 新しいレッスンを `ids.yml` と `zensical.toml` の `nav` に登録する（`python tools/register_ids.py` と `python tools/build_nav.py`）。
+7. 用語辞典 `docs/glossary/index.md` を作り直す（`python tools/build_glossary.py`。各レッスンの「覚えておく言葉」の表から自動で作るので、直接編集しない）。
 8. コマンドとコードは実際に実行し、出力例は実行結果を使う。実行していないものは「未検証」と書く。
 
 ## 品質チェック（すべて通してから報告する）

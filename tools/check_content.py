@@ -79,6 +79,12 @@ def main() -> int:
         if lesson_id not in seen:
             errors.append(f"ids.yml: {lesson_id}（{rel}）に対応するページがありません")
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_glossary
+    glossary, _ = build_glossary.render()
+    if build_glossary.OUTPUT.read_text(encoding="utf-8") != glossary:
+        errors.append("docs/glossary/index.md が各レッスンの「覚えておく言葉」と合っていません。python tools/build_glossary.py を実行してください")
+
     if errors:
         print("❌ 教材の構造チェックで問題が見つかりました：")
         for e in errors:
