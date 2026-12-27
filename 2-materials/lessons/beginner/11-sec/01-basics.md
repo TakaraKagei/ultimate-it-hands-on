@@ -192,7 +192,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `combinations`：1文字ごとに `charset_size` 通りあり、それが `length` 文字ぶん続く。ヒント：べき乗は \*\* を使う（例：10 \*\* 4 は 10000）
+- `combinations`：1文字ごとに `charset_size` 通りあり、それが `length` 文字ぶん続く。ヒント：べき乗は `**` を使う（例：`10 ** 4` は 10000）
 - `seconds_to_crack`：組み合わせの数を、1秒に試せる回数 `GUESSES_PER_SECOND` で割る
 <!-- /design -->
 

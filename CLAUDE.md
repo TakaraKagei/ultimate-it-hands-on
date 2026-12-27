@@ -37,6 +37,7 @@ IT全般を初級からSpecialistまで段階的に学べる、オープンな�
 source .venv/bin/activate          # 仮想環境
 zensical serve                     # 教材サイトをローカルで起動（http://localhost:8000）
 zensical build --strict            # サイトのビルド
+python 2-materials/tools/check_render.py       # ビルドしたサイトで、太字・箇条書きの崩れの検査
 python 2-materials/tools/check_content.py      # ID・front matter・答え合わせファイルの検査
 python 2-materials/tools/check_exercises.py    # 演習の検査（模範解答は合格・何もない状態は不合格）
 cd 1-workspace && python check.py <問題ID>      # 学習者の演習の動作確認（例：B01-PROG-001-H1）
