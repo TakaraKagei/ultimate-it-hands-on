@@ -37,6 +37,13 @@ sources:
 | `10-devops/02-actions/lint.py` | 最初から置いてある。読む・実行する |
 | `10-devops/02-actions/broken/` | 不具合を調べる演習で使うプログラム |
 
+!!! mydiagram "今回の構成図"
+
+    10章の最初に描いた自分の構成図（`10-devops/01-cicd/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のGitHub Actions（pushでテストが走るところ）です
+    - 図のGitHub Actionsに、ワークフローのファイル名（python-tests.yml）と、動くきっかけ（push・pull_request）を書きこもう
+
 ## まずイメージをつかもう
 
 GIT-003では、PRに付く✅❌を読みました。今度は、その自動チェックを自分で作ります。

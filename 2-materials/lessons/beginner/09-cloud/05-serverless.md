@@ -51,6 +51,13 @@ sources:
 | `09-cloud/05-serverless/requirements.txt` | 自分で作る（Google Cloudを選んだ人。`B01-CLOUD-005-H2`） |
 | `09-cloud/05-serverless/trust-policy.json` | 自分で作る（AWSを選んだ人。`B01-CLOUD-005-H3`） |
 
+!!! mydiagram "今回の構成図"
+
+    09章の最初に描いた自分の構成図（`09-cloud/01-cloud/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図の仮想サーバーの代わりに、サーバーレスの関数でAPIを動かします
+    - 図の仮想サーバーを「関数」に置きかえた図を、もう1枚描いてみよう。何がいらなくなったか
+
 ## まずイメージをつかもう
 
 08章では、コンテナでWebサーバーを動かしました。そのときは、サーバー（コンテナ）をずっと動かしておく必要がありました。

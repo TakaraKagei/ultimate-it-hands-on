@@ -1,0 +1,112 @@
+# B01-CLOUD-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  staff:
+    words:
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: 使いすぎの知らせを受ける担当者を描こう
+  user:
+    words:
+    - 利用者
+    - ユーザー
+    - お客さま
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    msg: サイトを見る利用者（スマホ）を描こう
+    exclude:
+    - staff
+  lb:
+    words:
+    - ロードバランサー
+    - load balancer
+    - lb
+    - alb
+    - 振り分け
+    msg: 入口で振り分ける、ロードバランサーを描こう
+  db:
+    words:
+    - データベース
+    - db
+    - database
+    - rds
+    - cloud sql
+    - firestore
+    - dynamodb
+    msg: 登録の情報をしまうデータベースを描こう
+  server:
+    words:
+    - サーバー
+    - server
+    - vm
+    - ec2
+    - compute engine
+    - 仮想
+    - コンテナ
+    - cloud run
+    msg: サイトを動かす仮想サーバーを描こう
+    exclude:
+    - lb
+    - db
+  storage:
+    words:
+    - ストレージ
+    - storage
+    - s3
+    - バケット
+    - bucket
+    msg: 写真をしまうオブジェクトストレージを描こう
+    exclude:
+    - server
+  budget:
+    words:
+    - 予算
+    - budget
+    - アラート
+    - 請求
+    - 費用
+    - 料金
+    msg: 使いすぎに気づく、予算のアラートを描こう
+links:
+- a: user
+  b: lb
+  msg: 利用者から、入口（ロードバランサー）への道を描こう
+  avoid:
+  - server
+  - db
+  - storage
+- a: lb
+  b: server
+  msg: ロードバランサーから、仮想サーバーへの矢印を描こう
+  direct: true
+- a: server
+  b: storage
+  msg: 仮想サーバーから、ストレージへの矢印を描こう
+  direct: true
+- a: server
+  b: db
+  msg: 仮想サーバーから、データベースへの矢印を描こう
+  direct: true
+- a: budget
+  b: staff
+  msg: 予算のアラートから、担当者に知らせる道を描こう
+never:
+- a: user
+  b: db
+  msg: 利用者とデータベースが直接つながっています。データベースには、サーバーからだけつなごう
+mention:
+- words:
+  - '2'
+  - 二
+  - 複数
+  - 台
+  msg: サーバーを2台にして、1台が止まっても動くようにしよう（2台あることを、図から読めるようにする）

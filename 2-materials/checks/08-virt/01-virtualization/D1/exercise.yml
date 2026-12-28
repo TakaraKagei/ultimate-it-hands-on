@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-VIRT-001-D1
+lesson: B01-VIRT-001
+target: 08-virt/01-virtualization
+solution: 2-materials/answers/beginner/virt/B01-VIRT-001
+files:
+  - architecture.drawio

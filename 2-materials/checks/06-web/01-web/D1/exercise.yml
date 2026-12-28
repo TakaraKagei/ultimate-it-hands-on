@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-WEB-001-D1
+lesson: B01-WEB-001
+target: 06-web/01-web
+solution: 2-materials/answers/beginner/web/B01-WEB-001
+files:
+  - architecture.drawio

@@ -28,6 +28,13 @@ checked: 2026-12-21
 |---|---|
 | `03-net/05-review/inspect_url.py` | 自分で作る（`B01-NET-005-H1`） |
 
+!!! mydiagram "今回の構成図"
+
+    03章の最初に描いた自分の構成図（`03-net/01-overview/architecture.drawio`）を開いて、横に置こう。
+
+    - この確認問題で作る`inspect_url.py`は、図の道を ① DNS → ② TCP → ③ HTTP の順にたどります
+    - 図に、①②③の番号を書きこんでから始めよう
+
 ## 問題
 
 1問ずつ、自分の考えをこの章のノート（`progress/note_03.md`）に書いてから、Claudeと答え合わせしましょう。

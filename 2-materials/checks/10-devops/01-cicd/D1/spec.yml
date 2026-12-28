@@ -1,0 +1,76 @@
+# B01-DEVOPS-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  dev:
+    words:
+    - 開発者
+    - developer
+    - エンジニア
+    - メンバー
+    - 自分
+    msg: コードを書く開発者を描こう
+  env:
+    words:
+    - 環境
+    - 本番
+    - stg
+    - prod
+    - サーバー
+    msg: 届け先（テスト環境・本番環境）を描こう
+  ci:
+    words:
+    - actions
+    - ci
+    - テスト
+    - pytest
+    - ワークフロー
+    msg: 自動でテストする仕組み（GitHub Actions）を描こう
+    exclude:
+    - env
+  repo:
+    words:
+    - github
+    - リポジトリ
+    - git
+    msg: コードを置くGitHubを描こう
+    exclude:
+    - ci
+  iac:
+    words:
+    - terraform
+    - iac
+    - main.tf
+    - 設定ファイル
+    msg: リソースを作る設定ファイル（Terraform）を描こう
+links:
+- a: dev
+  b: repo
+  msg: 開発者から、GitHubにpushする矢印を描こう
+  direct: true
+- a: repo
+  b: ci
+  msg: GitHubから、自動でテストする仕組み（GitHub Actions）への矢印を描こう
+  direct: true
+- a: ci
+  b: env
+  msg: テストに合格したら、環境に届く道を描こう
+  avoid:
+  - dev
+- a: iac
+  b: env
+  msg: Terraformから、作るリソース（環境）への矢印を描こう
+  avoid:
+  - dev
+  - repo
+  - ci
+never:
+- a: dev
+  b: env
+  msg: 開発者から、環境に直接届けています。テストに合格したものだけが届くように、CIを通そう
+mention:
+- words:
+  - 不合格
+  - 失敗
+  - 止め
+  - 落ち
+  - fail
+  msg: テストに不合格のとき、どうなるかを図に書こう

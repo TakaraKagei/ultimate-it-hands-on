@@ -37,6 +37,13 @@ sources:
 | `08-virt/03-dockerfile/app.py` | 自分で作る（`B01-VIRT-003-H1`） |
 | `08-virt/03-dockerfile/layers.py` | 自分で作る（`B01-VIRT-003-H2`） |
 
+!!! mydiagram "今回の構成図"
+
+    08章の最初に描いた自分の構成図（`08-virt/01-virtualization/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の「Dockerfile → イメージ → my-apiのコンテナ」です
+    - 図に、my-apiのコンテナのポート（8000番）と、curlからの道を描き足そう
+
 ## まずイメージをつかもう
 
 前のレッスンでは、ほかの人が作ったイメージを使いました。自分のアプリを入れたイメージを作るには、**Dockerfile**という「イメージの作り方（レシピ）」を書きます。

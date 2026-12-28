@@ -1,0 +1,89 @@
+# B01-AIML-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - 社員
+    - 利用者
+    - ユーザー
+    - 質問する人
+    - user
+    msg: 問い合わせる社員を描こう
+  llm:
+    words:
+    - llm
+    - claude
+    - 言語モデル
+    - gpt
+    - 生成ai
+    msg: 答えを作るLLMを描こう
+  model:
+    words:
+    - モデル
+    - model
+    - 分類
+    - 機械学習
+    - 決定木
+    msg: 種類を当てるモデルを描こう
+    exclude:
+    - llm
+  data:
+    words:
+    - 正解
+    - データ
+    - 過去
+    msg: 学習に使う、正解付きのデータを描こう
+    exclude:
+    - model
+  app:
+    words:
+    - アプリ
+    - app
+    - アシスタント
+    - 窓口
+    - サーバー
+    - システム
+    msg: 社員とやりとりするアプリを描こう
+  docs:
+    words:
+    - 資料
+    - 文書
+    - マニュアル
+    - ドキュメント
+    - docs
+    - 規程
+    msg: 答えのもとになる、社内の資料を描こう
+links:
+- a: data
+  b: model
+  msg: 正解付きのデータから、モデルを作る（学習の）道を描こう
+  avoid:
+  - user
+  - app
+- a: user
+  b: app
+  msg: 社員から、アプリへの道を描こう
+  avoid:
+  - llm
+- a: app
+  b: model
+  msg: アプリが、モデルに種類を当てさせる道を描こう
+  avoid:
+  - data
+- a: app
+  b: docs
+  msg: アプリが、社内の資料を探す道を描こう
+  avoid:
+  - llm
+- a: app
+  b: llm
+  msg: アプリから、LLMに資料と質問を渡す矢印を描こう
+  direct: true
+never:
+- a: user
+  b: llm
+  msg: 社員が、LLMに直接聞いています。社内の資料を探してから渡さないと、LLMは社内のことを知らずに答えてしまう
+mention:
+- words:
+  - 学習
+  - train
+  msg: データからモデルを作るところに「学習」と書こう

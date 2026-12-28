@@ -1,0 +1,55 @@
+# B01-CAP-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  browser:
+    words:
+    - ブラウザ
+    - browser
+    - 利用者
+    - ユーザー
+    msg: 利用者のブラウザを描こう
+  ui:
+    words:
+    - 画面
+    - html
+    - app.js
+    - static
+    - javascript
+    - フロント
+    msg: 画面のファイル（HTML・CSS・JavaScript）を描こう
+  api:
+    words:
+    - api
+    - server.py
+    - サーバー
+    msg: API（server.py）を描こう
+  db:
+    words:
+    - データベース
+    - db
+    - sqlite
+    - notes_db
+    - notes.db
+    msg: メモをしまうデータベースを描こう
+    exclude:
+    - api
+links:
+- a: browser
+  b: api
+  msg: ブラウザから、APIまでの道を描こう
+  avoid:
+  - db
+- a: api
+  b: db
+  msg: APIから、データベースまでの道を描こう
+  avoid:
+  - browser
+never:
+- a: browser
+  b: db
+  msg: 画面から、データベースに直接つないでいます。APIを通して、入力を確かめてから保存しよう
+mention:
+- words:
+  - json
+  - post
+  - /api
+  msg: 画面とAPIのあいだでやりとりするもの（JSON・POST /api/notes など）を、矢印に書こう

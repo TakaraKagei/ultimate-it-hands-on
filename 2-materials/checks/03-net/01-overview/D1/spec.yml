@@ -1,0 +1,67 @@
+# B01-NET-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  net:
+    words:
+    - インターネット
+    - internet
+    - プロバイダ
+    - isp
+    msg: 家の外のネットワーク（インターネット）を描こう
+  pc:
+    words:
+    - pc
+    - パソコン
+    - ブラウザ
+    - スマホ
+    - クライアント
+    - あなた
+    - 自分
+    msg: あなたのPC（ブラウザ）を描こう
+  router:
+    words:
+    - ルーター
+    - router
+    - wi-fi
+    - wifi
+    msg: 家のルーターを描こう
+    exclude:
+    - net
+  dns:
+    words:
+    - dns
+    msg: 名前からIPアドレスを調べる、DNSサーバーを描こう
+  web:
+    words:
+    - web
+    - example.com
+    - ホームページ
+    msg: ページを返すWebサーバーを描こう
+    exclude:
+    - dns
+    - pc
+links:
+- a: pc
+  b: router
+  msg: PCと家のルーターを、矢印でつなごう（ここが家のLAN）
+  direct: true
+- a: router
+  b: net
+  msg: 家のルーターから、インターネットへの矢印を描こう
+  direct: true
+- a: pc
+  b: dns
+  msg: PCから、DNSサーバーに届く道を描こう
+- a: net
+  b: web
+  msg: インターネットから、Webサーバーに届く道を描こう
+  avoid:
+  - pc
+never:
+- a: pc
+  b: web
+  msg: PCとWebサーバーが、直接つながっています。実際は、ルーターとインターネットを通って届きます
+mention:
+- words:
+  - '443'
+  - https
+  msg: Webサーバーが待っているポート（443番）か、HTTPSを、図に書こう

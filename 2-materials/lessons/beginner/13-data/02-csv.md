@@ -33,6 +33,13 @@ sources:
 | `13-data/02-csv/load_db.py` | 自分で作る（`B01-DATA-002-H2`） |
 | `13-data/02-csv/data/` | 演習で使うデータ |
 
+!!! mydiagram "今回の構成図"
+
+    13章の最初に描いた自分の構成図（`13-data/01-pipeline/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のTransformとLoad（sales.csvを整えて、集計して書き出す）です
+    - 図に、このレッスンのファイル（sales.csv → summary.csv）を書きこもう
+
 ## まずイメージをつかもう
 
 2つのお店から集めた売上のCSVがあります。人が手で入力したので、ところどころおかしなデータが混ざっています。

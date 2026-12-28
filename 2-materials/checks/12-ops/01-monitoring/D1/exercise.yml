@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-OPS-001-D1
+lesson: B01-OPS-001
+target: 12-ops/01-monitoring
+solution: 2-materials/answers/beginner/ops/B01-OPS-001
+files:
+  - architecture.drawio

@@ -1,0 +1,66 @@
+# B01-WEB-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  browser:
+    words:
+    - ブラウザ
+    - browser
+    - 利用者
+    - ユーザー
+    - スマホ
+    - クライアント
+    msg: 利用者のブラウザを描こう
+  db:
+    words:
+    - データベース
+    - db
+    - database
+    - sqlite
+    - postgres
+    - mysql
+    msg: メモをしまうデータベースを描こう
+  server:
+    words:
+    - サーバー
+    - server
+    - バックエンド
+    msg: リクエストを受けるWebサーバーを描こう
+    exclude:
+    - db
+  static:
+    words:
+    - html
+    - 静的
+    - css
+    - javascript
+    - static
+    msg: そのまま返すファイル（HTML・CSS・JavaScript）を描こう
+    exclude:
+    - browser
+  api:
+    words:
+    - api
+    - json
+    msg: メモを受け取って返す、APIを描こう
+links:
+- a: browser
+  b: server
+  msg: ブラウザから、Webサーバーへの矢印を描こう
+  direct: true
+- a: browser
+  b: api
+  msg: ブラウザから、APIまで届く道を描こう
+  avoid:
+  - db
+- a: api
+  b: db
+  msg: APIから、データベースへの矢印を描こう
+  direct: true
+never:
+- a: browser
+  b: db
+  msg: ブラウザとデータベースが直接つながっています。データベースには、サーバー（API）を通して読み書きしよう
+mention:
+- words:
+  - http
+  - https
+  msg: ブラウザとサーバーのあいだの約束（HTTP）を、矢印に書こう

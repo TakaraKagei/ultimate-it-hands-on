@@ -29,6 +29,13 @@ sources:
 |---|---|
 | `17-cap/app/` | CAP-002〜004で作ったアプリ。GitHubに送る |
 
+!!! mydiagram "今回の構成図"
+
+    17章の最初に描いた自分の構成図（`17-cap/01-design/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図の全体をGitHubに置いて仕上げます
+    - 図に、GitHub（リポジトリ）を描き足そう
+
 ## まずイメージをつかもう
 
 ```mermaid

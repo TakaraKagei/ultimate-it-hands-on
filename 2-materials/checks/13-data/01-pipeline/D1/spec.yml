@@ -1,0 +1,64 @@
+# B01-DATA-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  src:
+    words:
+    - 注文
+    - アクセスログ
+    - 広告
+    - ログ
+    msg: データの出どころ（注文のデータベース・アクセスログ・広告のCSV）を描こう
+  transform:
+    words:
+    - transform
+    - 整え
+    - 変換
+    - クレンジング
+    - きれいに
+    - まとめ
+    msg: データを整えるところ（Transform）を描こう
+  store:
+    words:
+    - データウェアハウス
+    - ウェアハウス
+    - dwh
+    - warehouse
+    - bigquery
+    - 分析用
+    msg: 分析用の置き場所（データウェアハウス）を描こう
+  chart:
+    words:
+    - グラフ
+    - chart
+    - ダッシュボード
+    - 可視化
+    - 分析する人
+    msg: データを見るグラフを描こう
+links:
+- a: src
+  b: transform
+  msg: 取り出したデータを、整える（Transform）までの道を描こう
+  avoid:
+  - store
+  - chart
+- a: transform
+  b: store
+  msg: 整えたデータを、データウェアハウスに入れる道を描こう
+  avoid:
+  - src
+- a: store
+  b: chart
+  msg: データウェアハウスから、グラフへの道を描こう
+  avoid:
+  - src
+  - transform
+never:
+- a: src
+  b: chart
+  msg: 元のデータから、直接グラフを作っています。整えて、まとめてから見るようにしよう
+mention:
+- words:
+  - etl
+  - extract
+  - load
+  - 取り出
+  msg: Extract・Transform・Loadのどれに当たるかを、図に書こう

@@ -33,6 +33,13 @@ sources:
 | `06-web/02-html/script.js` | 自分で作る（`B01-WEB-002-H1`） |
 | `06-web/02-html/style.css` | 自分で作る（`B01-WEB-002-H1`） |
 
+!!! mydiagram "今回の構成図"
+
+    06章の最初に描いた自分の構成図（`06-web/01-web/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の「静的なファイル」（HTML・CSS・JavaScript）です
+    - 届いたファイルがどこで動くか（サーバーか、ブラウザか）を、図に書きこもう
+
 ## まずイメージをつかもう
 
 Webページは、家づくりに似ています。

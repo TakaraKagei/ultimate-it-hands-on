@@ -34,6 +34,13 @@ sources:
 | `17-cap/app/server.py` | 自分で作る（`B01-CAP-003-H1`） |
 | `17-cap/app/notes_db.py` | CAP-002で作ったファイル。APIから使う |
 
+!!! mydiagram "今回の構成図"
+
+    17章の最初に描いた自分の構成図（`17-cap/01-design/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のAPI（server.py）です
+    - 図のブラウザからAPIへの矢印に、GET /api/notes と POST /api/notes を書きこもう
+
 ## まずイメージをつかもう
 
 APIの層は、お店の受付です。注文（リクエスト）を受け取り、中身を確かめ、問題なければ奥（データベースの層）に回し、結果を返します。

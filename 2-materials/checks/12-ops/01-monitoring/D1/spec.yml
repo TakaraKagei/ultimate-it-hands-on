@@ -1,0 +1,97 @@
+# B01-OPS-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  staff:
+    words:
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: 知らせを受けて調べる、担当者を描こう
+  user:
+    words:
+    - 利用者
+    - ユーザー
+    - お客さま
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    msg: サービスを使う利用者を描こう
+    exclude:
+    - staff
+  monitor:
+    words:
+    - 監視
+    - ダッシュボード
+    - dashboard
+    - monitor
+    - モニタ
+    msg: ログとメトリクスを集めて見る、監視を描こう
+  alert:
+    words:
+    - アラート
+    - alert
+    - 通知
+    - 知らせ
+    msg: 担当者に知らせる、アラートを描こう
+  log:
+    words:
+    - ログ
+    - log
+    msg: 1件ずつの記録（ログ）を描こう
+  metric:
+    words:
+    - メトリクス
+    - metric
+    - metrics
+    - 応答時間
+    - エラー率
+    msg: 数字の記録（メトリクス）を描こう
+  svc:
+    words:
+    - サービス
+    - サーバー
+    - アプリ
+    - service
+    - app
+    - システム
+    msg: 見張られるWebサービスを描こう
+    exclude:
+    - monitor
+    - alert
+    - log
+    - metric
+links:
+- a: svc
+  b: log
+  msg: Webサービスから、ログへの矢印を描こう
+  direct: true
+- a: svc
+  b: metric
+  msg: Webサービスから、メトリクスへの矢印を描こう
+  direct: true
+- a: metric
+  b: monitor
+  msg: メトリクスが、監視に集まる道を描こう
+  avoid:
+  - user
+- a: alert
+  b: staff
+  msg: アラートから、担当者に知らせる道を描こう
+  avoid:
+  - svc
+  - user
+mention:
+- words:
+  - しきい値
+  - 超え
+  - '%'
+  - ms
+  - 以上
+  msg: いつ知らせるか（しきい値）を、図に書こう

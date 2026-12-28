@@ -1,0 +1,62 @@
+# B01-VIRT-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  registry:
+    words:
+    - レジストリ
+    - registry
+    - docker hub
+    - dockerhub
+    msg: イメージを置いておく場所（レジストリ）を描こう
+  dockerfile:
+    words:
+    - dockerfile
+    - レシピ
+    msg: イメージのレシピ（Dockerfile）を描こう
+  container:
+    words:
+    - コンテナ
+    - container
+    msg: 動いているコンテナを描こう
+  image:
+    words:
+    - イメージ
+    - image
+    msg: コンテナのもとになる、イメージを描こう
+    exclude:
+    - container
+  browser:
+    words:
+    - ブラウザ
+    - browser
+    - curl
+    - 利用者
+    msg: コンテナにつなぐブラウザを描こう
+links:
+- a: registry
+  b: container
+  msg: レジストリから、イメージを通って、コンテナまでの道を描こう
+  avoid:
+  - browser
+- a: dockerfile
+  b: image
+  msg: Dockerfileから、イメージを作る矢印を描こう
+  direct: true
+- a: image
+  b: container
+  msg: イメージから、コンテナを動かす矢印を描こう
+  direct: true
+- a: browser
+  b: container
+  msg: ブラウザから、コンテナに届く道を描こう
+  avoid:
+  - registry
+never:
+- a: browser
+  b: registry
+  msg: ブラウザとレジストリがつながっています。ブラウザがつなぐのは、自分のパソコンで動くコンテナです
+mention:
+- words:
+  - '8080'
+  - -p
+  - ポート
+  msg: ブラウザがつなぐポートと、コンテナのポートの対応（-p 8080:80）を、図に書こう

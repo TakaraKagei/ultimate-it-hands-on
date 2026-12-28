@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-DATA-001-D1
+lesson: B01-DATA-001
+target: 13-data/01-pipeline
+solution: 2-materials/answers/beginner/data/B01-DATA-001
+files:
+  - architecture.drawio

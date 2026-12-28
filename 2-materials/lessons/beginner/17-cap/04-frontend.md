@@ -32,6 +32,13 @@ sources:
 | `17-cap/app/static/app.js` | 自分で作る（`B01-CAP-004-H1`） |
 | `17-cap/app/notes_db.py`・`server.py` | CAP-002・003で作ったファイル |
 
+!!! mydiagram "今回の構成図"
+
+    17章の最初に描いた自分の構成図（`17-cap/01-design/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の画面のファイル（index.html・style.css・app.js）です
+    - 画面のファイルが、どこから届いて、どこで動くかを、図で確かめよう
+
 ## まずイメージをつかもう
 
 ```mermaid

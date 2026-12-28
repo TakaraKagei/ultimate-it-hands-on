@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-AIML-001-D1
+lesson: B01-AIML-001
+target: 14-aiml/01-ml
+solution: 2-materials/answers/beginner/aiml/B01-AIML-001
+files:
+  - architecture.drawio
