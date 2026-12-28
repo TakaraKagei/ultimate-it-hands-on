@@ -187,9 +187,11 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `clean_rows`：`quantity` が整数に変換できない行は、飛ばす（`continue`）
+- `clean_rows`：空のリスト `cleaned` と、すでに見た行を覚える空の集合 `seen`（`set()`）を用意し、行を1つずつ見る。`category` は `row["category"].strip()` で前後の空白を取る
+- `clean_rows`：`quantity` が整数に変換できない行は、飛ばす（`try` で `int(row["quantity"])` を試し、`ValueError` なら `continue`）
 - `clean_rows`：`quantity` が1未満の行は、飛ばす
-- `clean_rows`：`key` がすでに `seen` にあれば飛ばし、なければ `seen` に追加する
+- `clean_rows`：その行の中身の組 `key` を作る。中身は `(row["date"], row["store"], row["product"], category, quantity, row["price"])`。`key` がすでに `seen` にあれば飛ばし、なければ `seen` に追加する
+- `clean_rows`：残った行は、整えた `category` と `quantity`、`int` にした `price` で辞書を作る。その辞書を `cleaned` に追加する
 <!-- /design -->
 
 ```bash
@@ -281,7 +283,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | 関数 | すること |
     |---|---|
     | `load(rows, conn)` | 整えた行を `sales` テーブルに入れ、入れた行数を返す。 |
-    | `sales_by_store(conn)` | 店ごとの売上（数量×単価の合計）を、多い順に `[(`店, 売上`), ...]` で返す。 |
+    | `sales_by_store(conn)` | 店ごとの売上（数量×単価の合計）を、多い順に `[(店, 売上), ...]` で返す。 |
 
 5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
@@ -296,7 +298,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `load`：`executemany` と ? のプレースホルダー6つで、`values` をまとめて INSERT する
+- `load`：まず `DROP TABLE IF EXISTS sales` で古い表を消す。次に、表を作り直す。列は `date TEXT, store TEXT, product TEXT, category TEXT, quantity INTEGER, price INTEGER` の6つ
+- `load`：`values` は、行ごとに組を作ったリスト。組は `(r["date"], r["store"], r["product"], r["category"], r["quantity"], r["price"])`
+- `load`：`executemany` と ? のプレースホルダー6つで、`values` をまとめて INSERT する。最後に `conn.commit()` し、入れた行の数を返す
 - `sales_by_store`：`GROUP BY store`、`SUM(quantity * price)`、ORDER BY を使う SQL を書く
 <!-- /design -->
 
@@ -337,7 +341,12 @@ B01-DATA-002-Q2
 
 ## 片付け
 
-`summary.csv`はGitで記録しない設定になっています。消してもかまいません。
+H1の`summary.csv`と、H2の`sales.db`は、Gitで記録しない設定になっています。消してもかまいません。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+rm 13-data/02-csv/summary.csv 13-data/02-csv/sales.db
+```
 
 !!! next "次のレベル"
 

@@ -175,12 +175,13 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `validate`：`title` が文字列でない、または前後の空白を除いて空・100文字より長いときは、`"title` は1〜100文字で入力してください`"` を返す
-- `validate`：`minutes` が整数でない、または1〜1440の範囲の外のときは、`"minutes` は1〜1440の整数で入力してください`"` を返す。注意：`True / False` も `int` の仲間なので、`bool` は除く
-- `Handler.do_GET`：画面のファイルは `(STATIC / name).``read_bytes()` で読み、`send_body` で返す
-- `Handler.do_GET`：データベースからメモの一覧と合計時間を取り出し、`{"notes": [...], "total_minutes":` 合計} をステータス200で返す
+- `validate`：`title` が文字列でない、または前後の空白を除いて空・100文字より長いときは、`"title は1〜100文字で入力してください"` を返す
+- `validate`：`minutes` が整数でない、または1〜1440の範囲の外のときは、`"minutes は1〜1440の整数で入力してください"` を返す。注意：`True / False` も `int` の仲間なので、`bool` は除く
+- `Handler.do_GET`：`self.path` が `FILES` にあれば、`name, content_type = FILES[self.path]` で、ファイル名と種類を取り出す。画面のファイルは `(STATIC / name).read_bytes()` で読み、`send_body` で返す
+- `Handler.do_GET`：データベースからメモの一覧と合計時間を取り出し、`{"notes": [...], "total_minutes": 合計}` をステータス200で返す
+- `Handler.do_POST`：パスが `/api/notes` でなければ、404 と `{"error": "見つかりません"}` を返して終わる
 - `Handler.do_POST`：届いたデータの長さは `int(self.headers.get("Content-Length", 0))`、中身は `self.rfile.read(長さ)`。`json.loads` で辞書に戻す。JSON として読めなければ（`json.JSONDecodeError`）400 を返す
-- `Handler.do_POST`：`validate(data)` でエラーがあれば、ステータス400で `{"error":` エラーの文} を返す。問題がなければ、`title` の前後の空白を除いてデータベースに追加し、ステータス201で `{"id":` 追加した `id}` を返す
+- `Handler.do_POST`：`validate(data)` でエラーがあれば、ステータス400で `{"error": エラーの文}` を返す。問題がなければ、`title` の前後の空白を除いてデータベースに追加し、ステータス201で `{"id": 追加したid}` を返す
 <!-- /design -->
 
 `17-cap/app/server.py`の`do_GET`の最初の部分（`FILES`を配るところ）と、`do_POST`の最初の部分を読みます。

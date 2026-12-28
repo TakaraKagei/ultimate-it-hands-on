@@ -97,7 +97,14 @@ flowchart LR
 
 ## やってみよう
 
-`python -m sqlite3 07-db/data/shop.db`で接続して、試します。
+練習用のデータベースを最初の状態にしてから接続して、試します。`shop.db`がまだない人も、`make_db.py`で作れます（作り方は`B01-DB-001`のH1）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 07-db/01-sql/make_db.py
+python -m sqlite3 07-db/data/shop.db
+```
 
 ```sql
 INSERT INTO products (name, price, category) VALUES ('ぶどう', 300, '果物');
@@ -118,6 +125,8 @@ SELECT COUNT(*) FROM products;
     `orders`の表だけを`SELECT * FROM orders;`で見ると、`(2, 1, 4, 1)`という行があります。
 
     これは「誰が・何を・いくつ」注文したものでしょうか。`customers`と`products`を見て調べてください。
+
+調べ終わったら、`.quit`で`sqlite>`を終了します。
 
 ## 自分で書いてみよう　`B01-DB-002-H1`
 

@@ -158,9 +158,11 @@ PRの「Files changed」タブを開きます。
 
 ### STEP 3：修正して再Pushする（修正者役）
 
-VS Codeで`05-git/04-review/shopping.py`を開き、レビューコメントに沿って直します。直したら確かめます。
+VS Codeで`05-git/04-review/shopping.py`を開き、レビューコメントに沿って直します。直したら、作業フォルダに移動して確かめます。
 
 ```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
 python check.py B01-GIT-004-H1
 ```
 

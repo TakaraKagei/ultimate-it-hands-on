@@ -236,9 +236,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `batch_errors_per_minute`：その行の分を `counts` に入れ（最初は0）、ステータス（4つ目）が500以上なら1増やす
-- `StreamDetector.add`：前の行と分が変わったら、`errors` を0に戻す
-- `StreamDetector.add`：`errors` がちょうど `limit` になったら、`"`⚠ `{minute}` にエラーが`{limit}`件`"` の文字列を返す
+- `batch_errors_per_minute`：1行ずつ、`minute_of(line)` でその行の分を求める。その分を `counts` に入れ（最初は0）、ステータス（`line.split()[3]` を整数にしたもの）が500以上なら1増やす
+- `StreamDetector.add`：`minute_of(line)` でその行の分を求める。前の行と分が変わったら、`self.minute` を新しい分にして、`errors` を0に戻す
+- `StreamDetector.add`：ステータスが500以上なら `errors` を1増やす。`errors` がちょうど `limit` になったら、`f"⚠ {minute} にエラーが{self.limit}件"` の文字列を返す。それ以外は None を返す
 <!-- /design -->
 
 ```bash

@@ -147,7 +147,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `count_next(text)` | 文字ごとに、その次に来た文字の回数を数えて返す。 例：`"`あいあう`"` → `{"`あ`":` `Counter({"い": 1, "う": 1})`, `"`い`":` `Counter({"あ": 1})`} |
+    | `count_next(text)` | 文字ごとに、その次に来た文字の回数を数えて返す。 例：`"あいあう"` → `{"あ": Counter({"い": 1, "う": 1}), "い": Counter({"あ": 1})}` |
     | `most_likely_next(counts, char)` | `char` の次に、いちばん多く来た文字を返す。`char` が一度も出てこなかったら None。 |
     | `generate(counts, start, length)` | `start` の1文字から始めて、いちばん来やすい文字を `length` 文字つなげた文章を返す。 |
 
@@ -186,7 +186,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `count_next`：`text` の `i` 文字目と `i+1` 文字目の組を順番に見て、`counts[`今の文字\] の Counter に、次の文字を1回分足す。ヒント：`counts.setdefault(今の文字, Counter())``[`次の文字`] += 1`
+- `count_next`：`text` の `i` 文字目と `i+1` 文字目の組を順番に見て、`counts[今の文字]` の Counter に、次の文字を1回分足す。ヒント：`counts.setdefault(今の文字, Counter())[次の文字] += 1`
 - `most_likely_next`：`counts` に `char` がなければ None を返し、あれば Counter の `most_common(1)` で、いちばん多い文字を返す
 - `generate`：`length` 回くり返し、最後の1文字の次に来やすい文字を `most_likely_next` で求めて、`text` の後ろにつなげる。None が返ったら、そこで止める
 <!-- /design -->

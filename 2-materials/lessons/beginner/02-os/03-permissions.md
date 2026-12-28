@@ -244,9 +244,10 @@ B01-OS-003-Q2
 
 ## 片付け
 
-権限を元に戻します。
+権限を元に戻します。H2で作業フォルダに移動しているので、先に`sandbox`へ移動します。
 
 ```bash
+cd ~/ultimate-it-hands-on/1-workspace/02-os/sandbox
 chmod -x scripts/hello.sh
 ```
 
@@ -263,4 +264,4 @@ chmod -x scripts/hello.sh
 
 !!! next "次のレベル"
 
-    中級では、ユーザーやグループの作成、数字で権限を表す方法（`755`など）を学びます。
+    中級では、ユーザーやグループの作成や、ファイルの持ち主を変える方法を学びます。

@@ -263,7 +263,7 @@ B01-PROG-006-Q2
 | 状況 | 確認すること |
 |---|---|
 | `no tests ran` | 関数名が`test_`で始まっているか |
-| `ModuleNotFoundError: No module named 'grade'` | 教材のフォルダで、上のコマンドのとおりに実行したか |
+| `ModuleNotFoundError: No module named 'grade'` | 作業フォルダ（`1-workspace`）で、上のコマンドのとおりに実行したか |
 
 !!! next "次のレベル"
 

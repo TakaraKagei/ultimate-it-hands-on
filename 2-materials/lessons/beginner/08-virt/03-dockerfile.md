@@ -82,7 +82,7 @@ mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/app.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
+このレッスンの主役はDockerfileなので、`app.py`は完成したコードを載せています。VS Codeで作ったファイルを開き、1行ずつ意味を考えながら打ち込みます（WEB-003で書いたAPIサーバーとほとんど同じです）。
 
 ```python title="08-virt/03-dockerfile/app.py"
 """コンテナの中で動かす、小さなAPIサーバー。
@@ -137,7 +137,7 @@ mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/Dockerfile
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、自分で書きます。Pythonのファイルは、設計を見ながら一から書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。それ以外のファイルは、載せてある内容を、1行ずつ意味を考えながら打ち込みます。
+VS Codeのエクスプローラーで作ったファイルを開き、次の骨組みを打ち込みます。`# ← ここを自分で書く`の行に、上の「Dockerfileの主な命令」の表を見ながら、命令を自分で書きます。
 
 ```dockerfile title="08-virt/03-dockerfile/Dockerfile"
 # app.py を動かすコンテナイメージの作り方
@@ -293,7 +293,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `uses_changed_file`：`sources` に `"."` がある（全部コピーする）か、`changed` のファイルが `sources` にあれば True
+- `uses_changed_file`：命令を空白で分ける（`instruction.split()`）。最初が `"COPY"` でなければ False
+- `uses_changed_file`：`COPY 元1 元2 … 先` の形なので、最初と最後を除いた部分（`parts[1:-1]`）がコピー元（`sources`）。`sources` に `"."` がある（全部コピーする）か、`changed` のファイルが `sources` にあれば True
 - `rebuild_steps`：まだ作り直しが始まっていなくても、この命令が変更されたファイルを使うなら、作り直しが始まる。作り直しが始まったら、それより下の命令は、すべて作り直しにする
 <!-- /design -->
 
@@ -319,7 +320,7 @@ python 08-virt/03-dockerfile/layers.py
 
 **確認：** `check.py`で3/3になり、2つの順番で結果が違えば成功です。
 
-Dockerがある場合は、本物でも確かめられます。よい順番のDockerfileで一度ビルドし、`app.py`を少し書き換えてから、もう一度ビルドします。
+Dockerがある場合は、本物でも確かめられます。H1の`Dockerfile`を、上の`GOOD`と同じ6行に書き換えます。`requirements.txt`は、空のファイルでかまいません（`touch 08-virt/03-dockerfile/requirements.txt`）。`docker build -t my-api 08-virt/03-dockerfile`で一度ビルドし、`app.py`の最後にコメントを1行足してから、もう一度ビルドします。2回目の表示は、次のようになります。
 
 ```text
 Step 1/6 : FROM python:3.14-slim
@@ -333,7 +334,7 @@ Step 5/6 : COPY app.py .
 Step 6/6 : CMD ["python", "app.py"]
 ```
 
-`Using cache`は「保存した層をそのまま使った」という意味です。`COPY app.py .`から下だけが作り直しになり、自分のプログラムの結果と同じになります。表示の形は、Dockerの設定（BuildKitを使うかどうか）によって違うことがあります。BuildKitでは、`CACHED`と表示されます。
+`Using cache`は「保存した層をそのまま使った」という意味です。確かめ終わったら、`Dockerfile`をH1の形に戻しておきましょう（`check.py`はH1の形で確かめます）。`COPY app.py .`から下だけが作り直しになり、自分のプログラムの結果と同じになります。表示の形は、Dockerの設定（BuildKitを使うかどうか）によって違うことがあります。BuildKitでは、`CACHED`と表示されます。
 
 !!! question "考えてみよう　`B01-VIRT-003-Q3`"
 

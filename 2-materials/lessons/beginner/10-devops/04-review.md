@@ -86,7 +86,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `run_checks(commands)` | コマンドを順に実行する。すべて成功なら True。1つでも失敗したら、そこで止めて False。 |
     | `next_version(releases)` | 次の版の名前（`v1, v2`, …）を返す。 |
-    | `release(app, releases)` | `app` を `releases/<`次の版&gt; にコピーし、`current.txt` に版の名前を書く。版の名前を返す。 |
+    | `release(app, releases)` | `app` を `releases/<次の版>` にコピーし、`current.txt` に版の名前を書く。版の名前を返す。 |
 
 5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
@@ -106,8 +106,10 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
+- `run_checks`：コマンドを1つずつ取り出し、実行する前に `print(f"▶ {' '.join(command)}", flush=True)` で何を実行するかを表示する
 - `run_checks`：`subprocess.run(command)` で実行し、終了コード（`returncode`）が 0 でなければ False を返す
-- `next_version`：今ある番号の最大＋1（何もなければ1）を使って、`"v3"` のような名前を返す
+- `next_version`：まず `releases.mkdir(parents=True, exist_ok=True)` でフォルダを用意する。中にある `v1`・`v2` のようなフォルダの名前から、先頭の `v` を除いて整数にする（`int(p.name[1:])`）
+- `next_version`：今ある番号の最大＋1（何もなければ1）を使って、`"v3"` のような名前を返す。ヒント：`max(numbers, default=0)` は、リストが空なら0になる
 - `release`：`shutil.copytree` で `app` を `releases / version` にコピーし、`releases / "current.txt"` に `version` を書き込む
 <!-- /design -->
 
@@ -129,6 +131,14 @@ python 10-devops/04-review/pipeline.py
 もう一度実行すると`v2`ができます。次に、`10-devops/01-cicd/app/calc.py`をわざと壊して（たとえば`+`を`-`に変える）実行し、リリースされないことを確かめます。確かめたら、元に戻しましょう。
 
 **確認：** `check.py`で3/3になり、テストが失敗したときに「リリースしませんでした」と表示されれば成功です。
+
+確かめ終わったら、壊した`calc.py`を元に戻し、リリースのフォルダを消しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+git restore 10-devops/01-cicd/app/calc.py
+rm -r 10-devops/04-review/releases
+```
 
 !!! question "考えてみよう　`B01-DEVOPS-004-Q6`"
 

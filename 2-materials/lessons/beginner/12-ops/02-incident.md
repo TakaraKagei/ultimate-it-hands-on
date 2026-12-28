@@ -79,7 +79,7 @@ flowchart LR
 
 ## コードを読もう
 
-`12-ops/02-incident/analyze.py`の`parse`関数です。
+このあと作る`12-ops/02-incident/analyze.py`に、そのまま打ち込む`parse`関数です。先に読んでおきます。
 
 ```python
 def parse(line):

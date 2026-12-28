@@ -74,7 +74,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `check(url, timeout=2)` | URL にアクセスし、`(`成功したか, かかったミリ秒) を返す。200番台なら成功。 |
+    | `check(url, timeout=2)` | URL にアクセスし、(成功したか, かかったミリ秒) を返す。200番台なら成功。 |
 
 4. クラス`Alerter`を作ります（1行目は`class Alerter:`）。結果を順に受け取り、知らせるべきときに文字列を返す。
 
@@ -111,7 +111,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `check`：`urllib.request.urlopen(url, timeout=timeout)` で開き、ステータス（`status`）が 200〜299 なら `ok` を True にする
+- `check`：最初に `start = time.perf_counter()` で時刻を測っておく。最後に `round((time.perf_counter() - start) * 1000)` で、かかったミリ秒を求める
+- `check`：`urllib.request.urlopen(url, timeout=timeout)` で開き、ステータス（`status`）が 200〜299 なら `ok` を True にする。つながらない・時間切れ・404 などのときは `OSError` が起きるので、`try` / `except OSError` で受け止めて `ok` を False にする
 - `Alerter.record`：成功したとき：知らせている最中なら `"RECOVERED"` を返し、状態を戻す。失敗したとき：回数を1増やし、`threshold` 回目で1回だけ `"ALERT"` を返す。それ以外は None を返す
 <!-- /design -->
 

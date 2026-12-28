@@ -228,6 +228,12 @@ git push -u origin learn/B01-DEVOPS-002
 
 `10-devops/02-actions/app/test_calc.py`の`assert add(2, 3) == 5`を`== 6`に変えて、コミットしてPushします。
 
+```bash
+git add 10-devops/02-actions/app/test_calc.py
+git commit -m "わざとテストを失敗させる"
+git push
+```
+
 **確認：** 「Actions」タブで、`python-tests`が❌になれば成功です。失敗した手順を開き、どのテストが失敗したか読みましょう。読めたら、`== 5`に戻してPushし、✅に戻ることを確かめます。
 
 ## エラーを読んでみよう　`B01-DEVOPS-002-R1`
@@ -269,7 +275,15 @@ B01-DEVOPS-002-R1
 
 ## 片付け
 
-STEP 2のワークフローは、残しておくと、Pushのたびに動きます。不要なら、PRをマージせずに閉じるか、`.github/workflows/python-tests.yml`を削除してPushします。
+STEP 2のワークフローは、`learn/B01-DEVOPS-002`ブランチにだけあります。このブランチへPushするたびに動きます。確かめ終わったら`main`へ戻り、GitHubのブランチを削除します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+git switch main
+git push origin --delete learn/B01-DEVOPS-002
+```
+
+手元のブランチは、自分の記録として残しておいてかまいません。
 
 ## よくあるつまずき
 

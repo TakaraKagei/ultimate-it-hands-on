@@ -183,7 +183,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | メソッド | すること |
     |---|---|
-    | `Handler.do_GET()` | GET のリクエストに答える。`/api/hello` → `{"message": "`こんにちは`"}`、`/api/items` → ITEMS、それ以外 → 404。 |
+    | `Handler.do_GET()` | GET のリクエストに答える。`/api/hello` → `{"message": "こんにちは"}`、`/api/items` → ITEMS、それ以外 → 404。 |
 
     クラスの中の、次の部分は、このまま打ち込みます。
 
@@ -215,7 +215,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 - `Handler.do_GET`：どのパスが来たかは `self.path` に入っている。`if / elif / else` でパスごとに分ける
 - `Handler.do_GET`：果物の一覧 ITEMS を、ステータスコード200で返す
-- `Handler.do_GET`：それ以外のパスには、ステータスコード404と`{"error": "`見つかりません`"}` を返す
+- `Handler.do_GET`：それ以外のパスには、ステータスコード404と`{"error": "見つかりません"}` を返す
 <!-- /design -->
 
 ```bash
@@ -248,7 +248,9 @@ curl http://127.0.0.1:8001/api/hello
 
 ## 自分で書いてみよう　`B01-WEB-003-H1`
 
-書き換えたら、サーバーを`Ctrl`＋`C`で止めて、もう一度起動します（変更は起動し直すまで反映されません）。
+設計の`do_GET`のうち、まだ書いていない部分（`/api/items`と、それ以外のパスに404を返す部分）を書き足します。STEP 1で全部書けた人は、そのまま確かめに進みます。
+
+書き足したら、サーバーを`Ctrl`＋`C`で止めて、もう一度起動します（変更は起動し直すまで反映されません）。起動したまま、別のターミナルで次を実行します。
 
 ```bash
 curl http://127.0.0.1:8001/api/items
@@ -348,7 +350,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | メソッド | すること |
     |---|---|
     | `@staticmethod Router.match(pattern, path)` | パスがパスの形に合えば、`{}` の部分を取り出した辞書を、合わなければ None を返す。 例：`match("/notes/{id}", "/notes/3")` → `{"id": "3"}` `match("/notes/{id}", "/users/3")` → None |
-    | `Router.dispatch(method, path)` | リクエストに合う関数を呼び、`(`ステータスコード, 結果) を返す。 |
+    | `Router.dispatch(method, path)` | リクエストに合う関数を呼び、(ステータスコード, 結果) を返す。 |
 
     クラスの中の、次の部分は、このまま打ち込みます。
 
@@ -394,8 +396,11 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `Router.match`：`p` が `"{id}"` のような形なら、`params["id"] = a` とする。そうでなければ、`p` と `a` が同じときだけ合う（違えば None を返す）
-- `Router.dispatch`：メソッドも合えば、関数に `params` を渡して呼び（`func(**params)`）、`(200`, 結果) を返す
+- `Router.match`：`pattern` と `path` を、前後の「/」を取ってから「/」で分ける（`strip("/").split("/")`）。区切りの数が違えば None を返す
+- `Router.match`：空の辞書 `params` を用意し、`zip` で2つのリストの部品を1つずつ組にして（`p` と `a`）比べる
+- `Router.match`：`p` が `"{id}"` のような形なら、`params["id"] = a` とする（`{` と `}` を除いた名前は `p[1:-1]`）。そうでなければ、`p` と `a` が同じときだけ合う（違えば None を返す）
+- `Router.dispatch`：`self.routes` の `(メソッド, パスの形, 関数)` を1つずつ見る。`self.match(パスの形, path)` が None でなければ、「パスは合った」と覚えておく（`path_found = True`）
+- `Router.dispatch`：メソッドも合えば、関数に `params` を渡して呼び（`func(**params)`）、`(200, 結果)` を返す
 - `Router.dispatch`：パスは合ったがメソッドが違えば 405、パスが1つも合わなければ 404 を返す
 <!-- /design -->
 

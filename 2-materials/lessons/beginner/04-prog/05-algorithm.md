@@ -27,7 +27,6 @@ versions:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `04-prog/05-algorithm/sample.py` | 自分で作る（動かしてみよう） |
-| `04-prog/05-algorithm/sample.py` | 自分で作る（`B01-PROG-005-H1`） |
 | `04-prog/05-algorithm/task.py` | 自分で作る（`B01-PROG-005-H1`） |
 
 ## まずイメージをつかもう

@@ -174,9 +174,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、自分で�
 
     | 関数 | すること |
     |---|---|
-    | `parse_url(url)` | URL を、部品ごとの辞書に分ける。例： `"https://example.com:8443/search?q=it&page=2#top"` → `{"scheme": "https", "host": "example.com", "port": 8443, "path": "/search"`, `"query": {"q": "it", "page": "2"}}` |
+    | `parse_url(url)` | URL を、部品ごとの辞書に分ける。例： `"https://example.com:8443/search?q=it&page=2#top"` → `{"scheme": "https", "host": "example.com", "port": 8443, "path": "/search", "query": {"q": "it", "page": "2"}}` |
     | `parse_query(text)` | `"q=it&page=2"` を `{"q": "it", "page": "2"}` にする。 |
-    | `make_response(path_and_query)` | リクエストのパス（例：`"/hello?name=`太郎`"`）から、`(`ステータスコード, 本文) を作る。 |
+    | `make_response(path_and_query)` | リクエストのパス（例：`"/hello?name=太郎"`）から、(ステータスコード, 本文) を作る。 |
 
 5. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
 
@@ -206,9 +206,15 @@ VS Codeのエクスプローラーで作ったファイルを開き、自分で�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `parse_url`：`host_port` が `"example.com:8443"` ならホストとポートに分ける。ポートがなければ、`http` なら 80、`https` なら 443
-- `parse_query`：`"`名前`=`値`"` を「`=`」で分け、値は `unquote` で日本語などに戻して、`query` に入れる
-- `make_response`：動的なページ。名前（なければ「ゲスト」）を入れて「こんにちは、〇〇さん」を返す
+- `parse_url`：まず `url.split("#")[0]` で `#` から後ろを捨てる。次に `split("://", 1)` で `scheme`（`https`）と残りに分ける
+- `parse_url`：残りを `partition("/")` で、`host_port`（`example.com:8443`）と、その後ろに分ける。後ろの頭に `"/"` を付け直し、`partition("?")` でパスとクエリの文字に分ける
+- `parse_url`：`host_port` が `"example.com:8443"` ならホストとポートに分ける（ポートは `int` にする）。ポートがなければ、`http` なら 80、`https` なら 443
+- `parse_url`：`query` には、クエリの文字を `parse_query` で辞書にしたものを入れる
+- `parse_query`：空の辞書 `query` を用意し、`text.split("&")` の1つずつ（`pair`）を見る。`pair` が空なら飛ばす（`continue`）
+- `parse_query`：`"名前=値"` を「`=`」で分け、値は `unquote` で日本語などに戻して、`query` に入れる
+- `make_response`：届くのはパスだけなので、`parse_url("http://localhost" + path_and_query)` のように頭を付けて、`parse_url` で分ける
+- `make_response`：パスが `/hello` なら動的なページ。名前（`query` の `"name"`、なければ「ゲスト」）を入れて、`(200, "<h1>こんにちは、〇〇さん</h1>")` を返す
+- `make_response`：それ以外は静的なページ。`PUBLIC / パス.lstrip("/")` のファイルがあれば、その中身を200で返す。なければ 404 と「ページが見つかりません」を返す
 <!-- /design -->
 
 ```html title="06-web/01-web/public/index.html"

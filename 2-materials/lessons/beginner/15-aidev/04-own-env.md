@@ -101,6 +101,15 @@ python 1-workspace/15-aidev/sandbox/scores.py
 3. Claudeに「この変更のコミットメッセージの案を3つ出して」と頼みます
 4. 案を読んで、自分の言葉に直してからコミットします
 
+リポジトリのフォルダ（`~/ultimate-it-hands-on`）で作業するので、パスは`1-workspace/`から書きます。
+
+```bash
+cd ~/ultimate-it-hands-on
+git switch -c aidev-practice
+git add 1-workspace/15-aidev/sandbox/scores.py
+git commit -m "（自分の言葉で決めたメッセージ）"
+```
+
 **確認：** コミットメッセージが、変更の内容を正しく表していれば成功です。終わったら`git switch main`で戻ります。
 
 ## 自分の環境をまとめよう　`B01-AIDEV-004-H2`

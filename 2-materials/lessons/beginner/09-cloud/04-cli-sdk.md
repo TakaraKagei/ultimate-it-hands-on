@@ -498,7 +498,9 @@ touch 09-cloud/04-cli-sdk/aws_sync.py
 
 **書き方のヒント**（迷ったときに読みます）
 
+- `remote_inventory`：ページネーターは `s3.get_paginator("list_objects_v2").paginate(Bucket=bucket)` で作る。これを `for page in …` で回すと、1ページずつ取り出せる
 - `remote_inventory`：`page.get("Contents", [])` の1つずつについて、キー（`"Key"`）と ETag（`"ETag"`）を辞書に入れる。ETag は「`"`」で囲まれた文字列なので、`strip('"')` で外す
+- `sync`：計画は `make_plan(local_inventory(folder), remote_inventory(s3, bucket))` で作る
 - `sync`：`plan["upload"]` のキーは、`s3.upload_file(ファイルのパス, bucket, キー)` でアップロードする
 - `sync`：`plan["delete"]` のキーは、`s3.delete_object(Bucket=bucket, Key=キー)` で削除する
 <!-- /design -->
@@ -577,6 +579,7 @@ touch 09-cloud/04-cli-sdk/gcp_sync.py
 **書き方のヒント**（迷ったときに読みます）
 
 - `remote_inventory`：`bucket.list_blobs()` の1つずつ（`blob`）について、`blob.name` をキー、`to_hex(blob.md5_hash)` を値として辞書に入れる
+- `sync`：計画は `make_plan(local_inventory(folder), remote_inventory(bucket))` で作る
 - `sync`：`plan["upload"]` のキーは、`bucket.blob(キー).upload_from_filename(ファイルのパス)` でアップロードする
 - `sync`：`plan["delete"]` のキーは、`bucket.blob(キー).delete()` で削除する
 <!-- /design -->
@@ -620,8 +623,8 @@ python 09-cloud/04-cli-sdk/aws_sync.py "$BUCKET"
 2. CLIで、バケットに余計なファイルを置いてから、もう一度同期する。`extra.html`が削除の計画に入るはずです。
 
     ```bash
-    aws s3 cp downloaded.html "s3://$BUCKET/extra.html"            # AWS
-    gcloud storage cp downloaded.html "gs://$BUCKET/extra.html"    # Google Cloud
+    aws s3 cp 09-cloud/04-cli-sdk/downloaded.html "s3://$BUCKET/extra.html"            # AWS
+    gcloud storage cp 09-cloud/04-cli-sdk/downloaded.html "gs://$BUCKET/extra.html"    # Google Cloud
     ```
 
 上の出力は、制作時に、手元で動くクラウドのまね（エミュレーター）を相手に確かめたものです。本物のクラウドでも同じになるはずですが、未検証です。

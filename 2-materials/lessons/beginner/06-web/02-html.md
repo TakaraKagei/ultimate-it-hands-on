@@ -169,19 +169,7 @@ button {
 /* TODO 2: id が "count" の要素の文字を大きく（font-size: 2rem）しよう */
 ```
 
-次の`script.js`を読みます。
-
-```javascript
-// ボタンを押した回数を数えるプログラム
-let count = 0;
-
-const button = document.getElementById("count-button");
-const countText = document.getElementById("count");
-
-button.addEventListener("click", () => {
-  // TODO 3: count を1増やし、countText の表示を「〇 回」に変えよう
-});
-```
+打ち込んだ`script.js`を読み返して、次の問題を考えます。TODOはまだ書かなくてかまいません。
 
 !!! question "読んで説明しよう　`B01-WEB-002-Q1`"
 
@@ -263,7 +251,7 @@ B01-WEB-002-Q2
 |---|---|
 | ボタンを押しても何も起きない | Consoleにエラーがないか。`id`のつづりがHTMLとJavaScriptで同じか |
 | CSSが効かない | `#count`の`#`を付けたか。ファイルを保存して再読み込みしたか |
-| `Address already in use` | 8002番ポートを使っている別のサーバーがないか（次のレッスン） |
+| `Address already in use` | 8002番ポート（03章で学んだ「部屋番号」）を、ほかのターミナルで動かしたままのサーバーが使っていないか。そのサーバーを`Ctrl`＋`C`で止めるか、`8003`など別の番号にする |
 
 !!! next "次のレベル"
 

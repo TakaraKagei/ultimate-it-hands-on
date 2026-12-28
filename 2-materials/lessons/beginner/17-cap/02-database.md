@@ -128,7 +128,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `add_note`：INSERT 文でメモを追加する。値は ? で渡す（SQLインジェクション対策、SEC-003）追加したら `conn.commit()` で確定し、`cursor.lastrowid` を返す
+- `add_note`：INSERT 文でメモを追加する。値は ? で渡す（SQLインジェクション対策、SEC-003）。追加したら `conn.commit()` で確定し、`cursor.lastrowid` を返す
 - `list_notes`：SELECT 文で `id, title, minutes, created_at` を `id` の大きい順に取り出し、1行ずつ `dict(row)` で辞書にしたリストを返す
 - `total_minutes`：SUM で合計を求める。0件のとき SUM は NULL（None）になるので、`COALESCE(SUM(minutes), 0)` を使う
 <!-- /design -->

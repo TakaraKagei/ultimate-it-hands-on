@@ -148,6 +148,8 @@ mkdir -p ~/.claude/skills/explain-simple
 code ~/.claude/skills/explain-simple/SKILL.md
 ```
 
+`code`は、VS Codeでファイルを開くコマンドです。`code: command not found`と表示されることがあります。macOSでは、VS Codeで`Cmd`＋`Shift`＋`P`を押し、「Shell Command: Install 'code' command in PATH」を実行します。そのあと、ターミナルを開き直します。WSL2では、WindowsにVS Codeを入れてあれば、そのまま使えます。
+
 VS Codeで、次のように書いて保存します。
 
 ```markdown

@@ -238,7 +238,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `current_branch(repo)` | 今いるブランチの名前を返す。 |
     | `branch_commit(repo, branch)` | ブランチが指しているコミットのハッシュを返す。 |
-    | `read_commit(repo, sha)` | コミットを読み、`(1`つ前のコミットのハッシュ `or None`, メッセージ) を返す。 |
+    | `read_commit(repo, sha)` | コミットを読み、(1つ前のコミットのハッシュ（なければ `None`）, メッセージ) を返す。 |
 
 4. 次の下準備の関数は、このまま打ち込みます。
 
@@ -270,9 +270,12 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `current_branch`：`head` は `"ref: refs/heads/main"` のような文字。最後の `"main"` の部分を返す
-- `branch_commit`：`.git/refs/heads/<`ブランチ名&gt; のファイルを読み、前後の空白・改行を取って返す
-- `read_commit`：`"parent "` で始まる行があれば、その後ろのハッシュを `parent` にする
+- `current_branch`：`.git/HEAD` のファイルを読み、前後の空白・改行を取った文字を `head` とする
+- `current_branch`：`head` は `"ref: refs/heads/main"` のような文字。最後の `"main"` の部分を返す（`removeprefix` が使える）
+- `branch_commit`：`.git/refs/heads/<ブランチ名>` のファイルを読み、前後の空白・改行を取って返す
+- `read_commit`：`.git/objects/<最初の2文字>/<残り>` のファイルを読み、`zlib.decompress` で戻す。`partition(b"\0")` で見出しを除いた後ろを `decode()` して文字列にする
+- `read_commit`：その文字列は、空の行（`"\n\n"`）の前が見出しの行、後ろがメッセージ。`partition("\n\n")` で分ける
+- `read_commit`：見出しの行のうち、`"parent "` で始まる行があれば、その後ろのハッシュを `parent` にする（なければ None のまま）。メッセージは前後の空白を取って返す
 <!-- /design -->
 
 ```bash

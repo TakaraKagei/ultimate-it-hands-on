@@ -74,6 +74,8 @@ CAP-002から、`cap-notes-app`ブランチで3つのコミットを重ねてき
 Pushする前に、自分で確かめます。
 
 ```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
 git status
 git log --oneline main..HEAD
 git diff main --stat

@@ -189,7 +189,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `hash_password(password, salt=None)` | パスワードをハッシュにして、`(`ソルト, ハッシュ) を16進数の文字列で返す。 `salt` を省略すると、新しいランダムなソルトを作る。 |
+    | `hash_password(password, salt=None)` | パスワードをハッシュにして、(ソルト, ハッシュ) を16進数の文字列で返す。 `salt` を省略すると、新しいランダムなソルトを作る。 |
     | `verify_password(password, salt_hex, hash_hex)` | 入力されたパスワードが、保存してあるハッシュと一致すれば True を返す。 |
 
 5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
@@ -205,8 +205,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `hash_password`：`hashlib.pbkdf2_hmac` を使って、パスワードのハッシュ `digest` を計算する
-- `verify_password`：同じソルトで `password` をハッシュにし直して、保存してある `hash_hex` と比べる
+- `hash_password`：`salt` が None なら、`os.urandom(16)`（16バイトのランダムな値）を新しいソルトにする
+- `hash_password`：`hashlib.pbkdf2_hmac("sha256", パスワードをバイト列にしたもの, salt, ITERATIONS)` で、ハッシュ `digest` を計算する。`salt.hex()` と `digest.hex()` の組を返す
+- `verify_password`：`bytes.fromhex(salt_hex)` で、16進数の文字列のソルトをバイト列に戻す。同じソルトで `password` をハッシュにし直して、保存してある `hash_hex` と比べる（`hmac.compare_digest`）
 <!-- /design -->
 
 ```bash
@@ -309,6 +310,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 **書き方のヒント**（迷ったときに読みます）
 
 - `sign`：`hmac.new(鍵, 値をバイト列にしたもの, hashlib.sha256).hexdigest()` を返す
+- `read_cookie`：まず、Cookie を最後の「.」で、ユーザー名と署名に分ける（`user, _, signature = cookie.rpartition(".")`）
 - `read_cookie`：`sign(user)` と `signature` が同じなら `user` を、違えば None を返す。比べるときは `==` ではなく `hmac.compare_digest` を使う（比べる時間から、正解を推測されないため）
 <!-- /design -->
 
@@ -389,7 +391,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `brute_force(cipher, hint)` | すべての鍵を試し、`hint`（元の文に入っているはずの単語）を含む `(`鍵, 文) を返す。 |
+    | `brute_force(cipher, hint)` | すべての鍵を試し、`hint`（元の文に入っているはずの単語）を含む (鍵, 文) を返す。 |
 
 7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
@@ -402,8 +404,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `encrypt`：`ch` の位置（`LETTERS.index`）に `key` を足し、26 で割った余りの位置の文字にする
-- `brute_force`：`decrypt(cipher, key)` が `hint` を含んでいれば、`(key`, その文) を返す
+- `encrypt`：`text` の1文字ずつ（`ch`）について、`LETTERS` にある文字なら、`ch` の位置（`LETTERS.index`）に `key` を足し、26 で割った余りの位置の文字にする。それ以外の文字（空白など）は、そのまま足す
+- `brute_force`：鍵を0から25まで順に試す。`decrypt(cipher, key)` が `hint` を含んでいれば、`(key, その文)` を返す
 <!-- /design -->
 
 ```bash

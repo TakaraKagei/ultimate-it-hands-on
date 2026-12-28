@@ -111,7 +111,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `handle(conn, path)` | パスに合わせて SQL を実行し、`(`ステータスコード, JSON にするデータ) を返す。 |
+    | `handle(conn, path)` | パスに合わせて SQL を実行し、(ステータスコード, JSON にするデータ) を返す。 |
 
 6. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
 
@@ -147,7 +147,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 - `CATEGORY_SQL`：カテゴリごとの売上（値段×個数の合計）を、売上の大きい順に取り出す SQL を書く。ヒント：`orders` と `products` を JOIN し、`GROUP BY products.category`、`SUM(products.price * orders.quantity)`
 - `CUSTOMER_SQL`：1人の客（`id` は ? で受け取る）の、名前と、注文の合計金額を取り出す SQL を書く
-- `handle`：`CUSTOMER_SQL` を `customer_id` で実行し、名前が None（その客がいない）なら 404 を返す。いれば `(200, {"name":` 名前, `"total":` 合計}) を返す
+- `handle`：パスが `/stats/category` なら、`CATEGORY_SQL` の結果を `fetchall()` で取り出す。`{"category": カテゴリ, "sales": 売上}` の辞書のリストにして、200で返す
+- `handle`：パスが `/stats/customer/` で始まれば、最後の「/」の後ろを客の `id` にする（`path.rsplit("/", 1)[1]`）。どちらでもなければ 404
+- `handle`：`CUSTOMER_SQL` を `customer_id` で実行し（`fetchone()` で名前と合計の組を受け取る）、名前が None（その客がいない）なら 404 を返す。いれば `(200, {"name": 名前, "total": 合計})` を返す
 <!-- /design -->
 
 `GROUP BY`は「同じ値の行をまとめる」、`SUM`は「まとめた行の合計」です。

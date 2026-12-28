@@ -225,8 +225,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 - `Queue.put`：`items` の右端（後ろ）に足す（`append`）
 - `Queue.get`：空でなければ、左端（前）から取り出して返す（`popleft`）
-- `LRUCache.get`：使ったので、`key` をいちばん後ろに動かす（`move_to_end`）
-- `LRUCache.get`：いちばん前（いちばん長く使っていないもの）を捨てる（`popitem(last=False)`）
+- `LRUCache.get`：`key` を覚えていれば、`hits` を1増やし、使ったので `key` をいちばん後ろに動かして（`move_to_end`）、値を返す
+- `LRUCache.get`：覚えていなければ、`misses` を1増やし、`compute(key)` で計算して `data` に入れる。覚えている数が `capacity` を超えたら、いちばん前（いちばん長く使っていないもの）を捨てる（`popitem(last=False)`）。計算した値を返す
 <!-- /design -->
 
 ```bash

@@ -136,7 +136,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `split(data, target)` | データを、学習用70%・テスト用30%に分けて `(X_train, X_test, y_train, y_test)` を返す。 |
     | `train(X_train, y_train)` | 決定木のモデルを作り、学習させて返す。 |
     | `evaluate(model, X_test, y_test)` | テスト用のデータで推論し、正解率（0〜1）を返す。 |
-    | `compare_depths(X_train, X_test, y_train, y_test, depths)` | 木の深さ（`max_depth`）を変えて学習し、`(`深さ, 学習用の正解率, テスト用の正解率) のリストを返す。 |
+    | `compare_depths(X_train, X_test, y_train, y_test, depths)` | 木の深さ（`max_depth`）を変えて学習し、(深さ, 学習用の正解率, テスト用の正解率) のリストを返す。 |
 
 4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
@@ -167,7 +167,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 **書き方のヒント**（迷ったときに読みます）
 
 - `split`：`train_test_split` で分ける（`test_size=0.3`、`random_state=0`）
-- `train`：`model.fit` で、学習用のデータを使って学習させる
+- `train`：`model = DecisionTreeClassifier(random_state=0)` でモデルを作る。`model.fit(X_train, y_train)` で学習させて、`model` を返す
 - `evaluate`：`model.predict` で推論し、`accuracy_score(正解, 予測)` で正解率を返す
 - `compare_depths`：`depths` の1つずつについて、`DecisionTreeClassifier(max_depth=深さ, random_state=0)` を作って学習させる。`evaluate` で学習用とテスト用の正解率を測り、`results` に追加する
 <!-- /design -->

@@ -30,7 +30,6 @@ sources:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `04-prog/02-if-loop/sample.py` | 自分で作る（動かしてみよう） |
-| `04-prog/02-if-loop/sample.py` | 自分で作る（`B01-PROG-002-H1`） |
 | `04-prog/02-if-loop/task.py` | 自分で作る（`B01-PROG-002-H1`） |
 
 ## まずイメージをつかもう

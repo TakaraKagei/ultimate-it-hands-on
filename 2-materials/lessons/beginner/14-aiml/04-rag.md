@@ -146,7 +146,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | 関数 | すること |
     |---|---|
     | `score(question, body)` | 質問と資料に、共通する2文字の並びがいくつあるかを返す。 |
-    | `search(question, docs_dir=DOCS)` | `docs_dir` の中の `.md` ファイルを、質問に近い順に並べて `(`点数, ファイル名, 本文) のリストで返す。 |
+    | `search(question, docs_dir=DOCS)` | `docs_dir` の中の `.md` ファイルを、質問に近い順に並べて (点数, ファイル名, 本文) のリストで返す。 |
     | `build_prompt(question, name, body)` | LLMに渡すプロンプトを作る。INSTRUCTION・資料・質問の順に並べる。 |
 
 6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
@@ -172,9 +172,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 **書き方のヒント**（迷ったときに読みます）
 
 - `score`：`bigrams(question)` と `bigrams(body)` の両方にある並びの数を返す。ヒント：集合の & で、両方にあるものだけを取り出せる
-- `search`：`score` で点数を求めて、`(`点数, ファイル名, 本文) を `results` に追加する
+- `search`：`sorted(docs_dir.glob("*.md"))` で資料のファイルを1つずつ取り出し、`read_text(encoding="utf-8")` で本文を読む。`score` で点数を求めて、`(点数, path.name, 本文)` を `results` に追加する
 - `search`：点数の大きい順に並べて返す。ヒント：`sorted(results, reverse=True)`
-- `build_prompt`：次の形の文字列を返す（`f`文字列を使う）INSTRUCTION（空行）資料（ファイル名）:本文質問: 質問の文
+- `build_prompt`：「INSTRUCTION」「空の行」「資料（ファイル名）:」「本文」「質問: 質問の文」を、この順に改行でつないだ文字列を返す。ヒント：`f"{INSTRUCTION}\n\n資料（{name}）:\n{body}\n質問: {question}"`
 <!-- /design -->
 
 ```bash
@@ -252,7 +252,7 @@ python 14-aiml/04-rag/rag.py "社員食堂は何時から使えますか？" --p
 Claude Codeで、ファイルの場所を教えずに質問します。
 
 ```text
-14-aiml/04-rag の中の資料から、経費は何日以内に精算するか調べて、どのファイルに書いてあったかも教えてください。
+1-workspace/14-aiml/04-rag の中の資料から、経費は何日以内に精算するか調べて、どのファイルに書いてあったかも教えてください。
 ```
 
 答えが返ってくるまでの画面を見て、Claudeが使った道具（ファイルの一覧を見る、ファイルを読む、など）を順番にメモします。

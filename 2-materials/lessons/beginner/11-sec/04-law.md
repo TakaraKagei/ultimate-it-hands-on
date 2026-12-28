@@ -168,7 +168,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `license_of(name)` | パッケージのライセンス名を返す。分からなければ `"`不明`"`。 |
+    | `license_of(name)` | パッケージのライセンス名を返す。分からなければ `"不明"`。 |
     | `read_requirements(path)` | `requirements.txt` から、パッケージ名のリストを返す（# の行と空の行は飛ばす）。 |
 
 4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
@@ -182,8 +182,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `license_of`：`meta.get("License-Expression")` があればそれを返す
-- `license_of`：いちばん最後の「 :: 」の後ろ（例：`MIT License`）を返す
+- `license_of`：`meta = importlib.metadata.metadata(name)` で、パッケージの情報を読む。`meta.get("License-Expression")` があればそれを返す
+- `license_of`：なければ、`meta.get_all("Classifier") or []` の1つずつを見る。`"License ::"` で始まるもの（例：`License :: OSI Approved :: MIT License`）があれば、いちばん最後の「 :: 」の後ろ（例：`MIT License`）を返す
+- `license_of`：どちらもなければ、`meta.get("License")` を返す。それもなければ `"不明"`
 - `read_requirements`：`"pytest==9.2.0"` から `"pytest"` だけを取り出して `names` に足す（`"=="` で分ける）
 <!-- /design -->
 

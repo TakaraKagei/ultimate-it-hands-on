@@ -304,6 +304,7 @@ touch 09-cloud/05-serverless/lambda_function.py
 **書き方のヒント**（迷ったときに読みます）
 
 - `lambda_handler`：メソッドは `event["requestContext"]["http"]["method"]`、パスは `event["rawPath"]` から取り出す。クエリは `event.get("queryStringParameters")` で、クエリがないときは None なので `{}` にする
+- `lambda_handler`：`handle` の結果を受け取ったら、`print(f"{method} {path} -> {status}")` で記録を出す（`print` したものは、ログに残る）
 - `lambda_handler`：`"statusCode"`（`status`）・`"headers"`・`"body"` の3つを持つ辞書を返す
 - `lambda_handler`：`headers` の Content-Type は `"application/json; charset=utf-8"`。`body` は `to_json(body)` の文字列
 <!-- /design -->
@@ -356,6 +357,7 @@ functions-framework==3.10.3
 **書き方のヒント**（迷ったときに読みます）
 
 - `api`：関数の1行上に `@functions_framework.http` を書く（HTTP で呼ばれる関数だと伝える）。メソッドは `request.method`、パスは `request.path`、クエリは `request.args.to_dict()` で取り出し、`handle` に渡す
+- `api`：`handle` の結果を受け取ったら、`print(f"{request.method} {request.path} -> {status}")` で記録を出す。`print` したものは、ログに残る
 - `api`：`to_json(body)` の文字列、`status`、ヘッダーの辞書の3つを、この順に並べて返す
 - `api`：ヘッダーの辞書では、Content-Type を `"application/json; charset=utf-8"` にする
 <!-- /design -->

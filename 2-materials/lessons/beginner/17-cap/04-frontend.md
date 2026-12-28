@@ -250,8 +250,8 @@ python 17-cap/app/server.py
 確かめたら、サーバーを`Ctrl + C`で止めて、コミットします。
 
 ```bash
-git add 17-cap/app/static/app.js
-git commit -m "Connect notes page to API"
+git add 17-cap/app/static/
+git commit -m "Add notes page and connect it to API"
 ```
 
 !!! question "考えてみよう　`B01-CAP-004-Q2`"

@@ -30,7 +30,6 @@ sources:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `04-prog/01-first-program/sample.py` | 自分で作る（動かしてみよう） |
-| `04-prog/01-first-program/sample.py` | 自分で作る（`B01-PROG-001-H1`） |
 | `04-prog/01-first-program/task.py` | 自分で作る（`B01-PROG-001-H1`） |
 | `04-prog/01-first-program/broken/` | 不具合を調べる演習で使うプログラム |
 
@@ -140,8 +139,6 @@ print("合計:", total, "円")
 
 ### STEP 1：実行する
 
-教材のフォルダで、仮想環境を有効にしてから実行します。
-
 まず、「コードを読もう」のコードを、自分でファイルに打ち込みます。
 
 **作るファイル：** `04-prog/01-first-program/sample.py`（作業フォルダ`1-workspace`の中）
@@ -159,7 +156,7 @@ touch 04-prog/01-first-program/sample.py
 
 VS Codeの左側のエクスプローラーに、作ったフォルダとファイルが表示されます。`sample.py`をクリックして開き、上のコードを1行目のコメントも含めて打ち込み、保存します（`Ctrl+S`、Macは`Cmd+S`）。コピーして貼り付けずに、自分の手で打つことが大事です。
 
-打ち込んだら、実行します。
+打ち込んだら、作業フォルダで仮想環境を有効にしてから実行します。`source ../.venv/bin/activate`は、作業フォルダの1つ上（教材のフォルダ）にある仮想環境を使い始めるコマンドです。2回目からも、ターミナルを開いたら最初にこの2行を実行します。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -308,8 +305,8 @@ B01-PROG-001-Q2
 
 | 状況 | 確認すること |
 |---|---|
-| `No such file or directory` | 教材のフォルダ（`~/ultimate-it-hands-on`）にいるか。`pwd`で確かめる |
-| `python: command not found` | 仮想環境を有効にしたか（`source .venv/bin/activate`） |
+| `No such file or directory` | 作業フォルダ（`~/ultimate-it-hands-on/1-workspace`）にいるか。`pwd`で確かめる |
+| `python: command not found` | 仮想環境を有効にしたか（作業フォルダで`source ../.venv/bin/activate`） |
 | 日本語が文字化けする | ファイルをUTF-8で保存したか（VS Codeの右下で確認できる） |
 
 ## 片付け

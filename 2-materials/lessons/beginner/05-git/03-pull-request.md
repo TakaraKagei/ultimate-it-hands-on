@@ -109,7 +109,29 @@ PROG-002の演習（`04-prog/02-if-loop/task.py`）を題材にします。ま�
 
 ### STEP 1：GitHub CLIでログインする（最初の1回だけ）
 
-Pushするには、GitHubへのログインが必要です。
+Pushするには、GitHubへのログインが必要です。ログインには、GitHubをターミナルから使う道具**GitHub CLI**（コマンド名は`gh`）を使います。まず、入っているか確かめます。
+
+```bash
+gh --version
+```
+
+`gh version 2.…`と表示されれば入っています。`command not found`なら、次の方法で入れます。
+
+=== "macOS"
+
+    ```bash
+    brew install gh
+    ```
+
+    `brew`（Homebrew）がない場合は、[Homebrewの公式サイト](https://brew.sh/ja/)の手順で先に入れます。
+
+=== "WSL2（Ubuntu）"
+
+    [GitHub CLIの公式の手順](https://github.com/cli/cli/blob/trunk/docs/install_linux.md)を開き、「Debian」の欄のコマンドをまとめてコピーして、ターミナルに貼り付けて実行します。GitHub CLIの配布元を`apt`に登録してから入れる手順です。
+
+    Ubuntuにもともと入っている`gh`（`sudo apt install gh`だけで入るもの）は古く、うまく動かないことがあると、公式の手順に書かれています。公式の手順で入れましょう。
+
+入れたら、ログインします。
 
 ```bash
 gh auth login
@@ -139,10 +161,12 @@ git switch -c learn/B01-PROG-002
 `main`で`task.py`を書き換えていた場合も、まだコミットしていない変更は、新しいブランチにそのまま持っていけます。
 
 ```bash
-git add 04-prog/02-if-loop/task.py
+git add 1-workspace/04-prog/02-if-loop/task.py
 git commit -m "B01-PROG-002-H1 を解いた"
 git push -u origin learn/B01-PROG-002
 ```
+
+今いるのは教材のフォルダ（リポジトリのいちばん上）なので、パスは`1-workspace/`から書きます。
 
 `-u`は「このブランチは、今後`origin`の同じ名前のブランチと対応させる」という設定です。2回目からは`git push`だけで送れます。
 
@@ -334,7 +358,9 @@ B01-GIT-003-Q1
 
 | 状況 | 確認すること |
 |---|---|
+| `gh: command not found` | STEP 1でGitHub CLIを入れたか。入れたあと、ターミナルを開き直したか |
 | `Permission denied`や`Authentication failed` | `gh auth status`でログインしているか |
+| `git add`で`pathspec … did not match any files` | 教材のフォルダ（`~/ultimate-it-hands-on`）にいるか。パスを`1-workspace/`から書いたか |
 | 自動チェックが動かない | Forkの「Actions」タブで、ワークフローを有効にしたか（00章） |
 | 元の教材にPRを送ってしまった | あわてなくて大丈夫。PRの画面で「Close pull request」を押して閉じる |
 | `fatal: 'upstream' does not appear to be a git repository` | 00章の`git remote add upstream …`をしたか。`git remote -v`で確かめる |

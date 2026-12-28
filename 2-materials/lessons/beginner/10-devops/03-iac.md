@@ -152,7 +152,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     | 関数 | すること |
     |---|---|
-    | `plan(desired, current)` | 計画を `(`記号, 名前) のリストで返す。名前の順に並べる。 |
+    | `plan(desired, current)` | 計画を (記号, 名前) のリストで返す。名前の順に並べる。 |
     | `apply(desired, current, actions)` | 計画どおりに今の状態を変え、新しい状態を返す。 |
 
 4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
@@ -273,6 +273,12 @@ B01-DEVOPS-003-R1
     - クラウドのリソースを作る`apply`は、費用がかかる。初級では読むだけにする
 
 ## 片付け
+
+H2で作った`state.json`を消すと、最初の状態からやり直せます。
+
+```bash
+rm ~/ultimate-it-hands-on/1-workspace/10-devops/03-iac/state.json
+```
 
 STEP 3の`destroy`まで実行していれば、`hello.txt`は消えています。`init`で作られた`.terraform`フォルダなどは、Gitで記録しない設定になっています。
 

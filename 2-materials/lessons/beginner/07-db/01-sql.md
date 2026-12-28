@@ -290,7 +290,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 - `where`：`rows` のうち、`row[column] == value` の行だけのリストを返す
 - `order_by`：`sorted` と `key=lambda row: row[column]` を使い、`desc` なら `reverse=True` にする
 - `select`：1行ごとに、`columns` の順に値を並べたタプルを作る
-- `SQL`：上の Python と同じ結果になる SQL を書く。飲み物（`category = '`飲み物`'`）の名前と値段を、値段の安い順に
+- `SQL`：上の Python と同じ結果になる SQL を書く。飲み物（`category = '飲み物'`）の名前と値段を、値段の安い順に
 <!-- /design -->
 
 ```bash

@@ -30,7 +30,6 @@ sources:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `04-prog/03-list-dict/sample.py` | 自分で作る（動かしてみよう） |
-| `04-prog/03-list-dict/sample.py` | 自分で作る（`B01-PROG-003-H1`） |
 | `04-prog/03-list-dict/task.py` | 自分で作る（`B01-PROG-003-H1`） |
 
 ## まずイメージをつかもう
@@ -149,6 +148,8 @@ python 04-prog/03-list-dict/sample.py
 prices = {"りんご": 150}
 prices["ぶどう"]
 ```
+
+試し終わったら、`exit()`で対話モードを終了します。
 
 !!! question "考えてみよう　`B01-PROG-003-Q2`"
 

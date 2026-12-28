@@ -158,6 +158,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|---|
     | `self.folder` | `Path(folder)` | データを置くフォルダ |
 
+    `__init__`の最後に、`self.folder.mkdir(parents=True, exist_ok=True)`でフォルダを作っておきます（フォルダがないと、ファイルを書き込めません）。
+
     次のメソッドを、**中身を自分で考えて**書きます。
 
     | メソッド | すること |
@@ -224,8 +226,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 **書き方のヒント**（迷ったときに読みます）
 
 - `ObjectStorage.put`：`self._path(key)` のファイルに `data` を書き込む（`write_text`、`encoding="utf-8"`）
-- `ObjectStorage.list`：`keys` のうち `prefix` で始まるものだけを、名前順（`sorted`）に並べて返す
-- `LoadBalancer.next_server`：今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る：% を使う）。そのサーバーが止まっていなければ、それを返す
+- `ObjectStorage.list`：まず、フォルダの中のファイル名を、キーの形に戻したリスト `keys` を作る。書き方は `[p.name.replace("__", "/") for p in self.folder.iterdir()]`。次に、`keys` のうち `prefix` で始まるものだけを、名前順（`sorted`）に並べて返す
+- `LoadBalancer.next_server`：今の位置のサーバーを取り出し、位置を1つ進める（最後まで行ったら0に戻る：% を使う）。そのサーバーが止まっていなければ、それを返す。これを、多くてもサーバーの台数の回数だけくり返す（`for _ in range(len(self.servers)):`）。くり返しが終わっても見つからなければ None を返す
 <!-- /design -->
 
 ```bash
