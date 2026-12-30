@@ -167,6 +167,7 @@ def solutions() -> dict[str, list[Path]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="レッスンごとに、初めて試す書き方を一覧にする")
+    ap.add_argument("--dump-known", metavar="JSON", help="初級で試した書き方と説明した名前を、JSON に書き出す（中級の検査で使う）")
     args = ap.parse_args()
     sols = solutions()
     tried: dict[str, str] = {}   # 書き方 → 初めて小さく試したレッスン
@@ -207,6 +208,10 @@ def main() -> int:
                 problems.append(f"{rel}（{lid}）：{name} を、説明する前に使っています（{where}）")
         if args.list and new_here:
             print(f"{rel}（{lid}）\n    " + "、".join(sorted(new_here)))
+    if args.dump_known:
+        import json
+        Path(args.dump_known).write_text(json.dumps({"tried": sorted(tried), "names": sorted(names)},
+                                                    ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if args.list:
         return 0
     if problems:
