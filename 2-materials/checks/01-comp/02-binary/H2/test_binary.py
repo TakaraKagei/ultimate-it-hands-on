@@ -22,7 +22,8 @@ def load(name):
 import inspect
 
 
-def test_1_10進数から2進数():
+def test_1():
+    """10進数から2進数"""
     m = load("binary")
     assert "bin(" not in inspect.getsource(m.to_binary), "bin() を使わずに書こう"
     assert m.to_binary(10) == "1010", "10 は 2進数で 1010"
@@ -30,14 +31,16 @@ def test_1_10進数から2進数():
     assert m.to_binary(255) == "11111111", "255 は 11111111"
 
 
-def test_2_2進数から10進数():
+def test_2():
+    """2進数から10進数"""
     m = load("binary")
     assert "int(text" not in inspect.getsource(m.from_binary).replace(" ", ""), "int(…, 2) を使わずに書こう"
     assert m.from_binary("1101") == 13, "1101 は 8+4+0+1=13"
     assert m.from_binary("11111111") == 255, "11111111 は 255"
 
 
-def test_3_桁あふれ():
+def test_3():
+    """桁あふれ"""
     m = load("binary")
     assert m.add_8bit(100, 50) == (150, False), "100+50=150 は8ビットに入る"
     assert m.add_8bit(200, 100) == (44, True), "200+100=300 は256以上なので、300-256=44 になり、あふれる"

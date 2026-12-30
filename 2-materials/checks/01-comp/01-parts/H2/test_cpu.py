@@ -20,14 +20,16 @@ def load(name):
         sys.path.remove(str(TARGET))
 
 
-def test_1_足し算と書き込み():
+def test_1():
+    """足し算と書き込み"""
     m = load("cpu")
     memory = [2, 3, 0]
     m.run([("LOAD", 0), ("ADD", 1), ("STORE", 2), ("HALT", None)], memory)
     assert memory[2] == 5, "LOAD 0 → ADD 1 → STORE 2 で、memory[2] は 2+3=5 になるはず"
 
 
-def test_2_ジャンプ():
+def test_2():
+    """ジャンプ"""
     m = load("cpu")
     memory = [0, 7, 0]
     steps = m.run([("LOAD", 0), ("JZ", 3), ("STORE", 1), ("HALT", None)], memory)
@@ -35,7 +37,8 @@ def test_2_ジャンプ():
     assert steps == 3, "実行される命令は LOAD・JZ・HALT の3つ"
 
 
-def test_3_1から5までの合計():
+def test_3():
+    """1から5までの合計"""
     m = load("cpu")
     memory = [5, 0, 1]
     steps = m.run(m.SUM_PROGRAM, memory)

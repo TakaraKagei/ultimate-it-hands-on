@@ -36,14 +36,21 @@ def fetch(host, path="/", port=80):
     with socket.create_connection((host, port), timeout=10) as s:
         s.sendall(build_request(host, path).encode("ascii"))
         chunks = []
-        while chunk := s.recv(4096):            # サーバーが接続を閉じるまで読む
+        while True:
+            chunk = s.recv(4096)
+            if not chunk:                        # 空なら、サーバーが接続を閉じた
+                break
             chunks.append(chunk)
     return parse_response(b"".join(chunks))
 
 
 if __name__ == "__main__":
-    host = sys.argv[1] if len(sys.argv) > 1 else "example.com"
-    path = sys.argv[2] if len(sys.argv) > 2 else "/"
+    host = "example.com"
+    path = "/"
+    if len(sys.argv) > 1:
+        host = sys.argv[1]
+    if len(sys.argv) > 2:
+        path = sys.argv[2]
     print("送ったリクエスト：")
     print(build_request(host, path).replace("\r\n", "\\r\\n\n"))
     status, headers, body = fetch(host, path)
@@ -51,4 +58,4 @@ if __name__ == "__main__":
     for name in ["Content-Type", "Content-Length", "Transfer-Encoding"]:
         if name in headers:
             print(f"{name}: {headers[name]}")
-    print(f"本文の最初の100バイト：{body[:100]!r}")
+    print("本文の最初の100バイト：", body[:100])

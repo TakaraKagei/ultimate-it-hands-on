@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: B01-PROG-008-H1
+lesson: B01-PROG-008
+target: 04-prog/08-class            # 1-workspace の中の、学習者のファイルを置くフォルダ
+solution: 2-materials/answers/beginner/prog/B01-PROG-008
+files:                         # 学習者が作るファイル
+  - todo.py

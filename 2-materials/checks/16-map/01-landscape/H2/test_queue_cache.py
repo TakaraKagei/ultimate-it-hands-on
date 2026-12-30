@@ -19,7 +19,8 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_キューは先に入れたものが先に出る():
+def test_1():
+    """キューは先に入れたものが先に出る"""
     m = load("queue_cache")
     q = m.Queue()
     for x in "abc":
@@ -27,7 +28,8 @@ def test_1_キューは先に入れたものが先に出る():
     assert [q.get(), q.get(), q.get(), q.get()] == ["a", "b", "c", None]
 
 
-def test_2_キャッシュは同じ質問にすぐ答える():
+def test_2():
+    """キャッシュは同じ質問にすぐ答える"""
     m = load("queue_cache")
     calls = []
     c = m.LRUCache(2)
@@ -37,7 +39,8 @@ def test_2_キャッシュは同じ質問にすぐ答える():
     assert (c.hits, c.misses) == (1, 1)
 
 
-def test_3_いちばん長く使っていないものを捨てる():
+def test_3():
+    """いちばん長く使っていないものを捨てる"""
     m = load("queue_cache")
     c = m.LRUCache(2)
     f = lambda k: k

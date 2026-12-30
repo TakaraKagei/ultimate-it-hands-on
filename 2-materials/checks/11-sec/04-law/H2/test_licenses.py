@@ -19,13 +19,15 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_ライセンスを読む():
+def test_1():
+    """ライセンスを読む"""
     m = load("licenses")
     assert m.license_of("pytest") == "MIT"
     assert m.license_of("PyYAML") in ("MIT", "MIT License"), "Classifier からも読めるようにしよう"
 
 
-def test_2_requirementsを読む():
+def test_2():
+    """requirementsを読む"""
     m = load("licenses")
     import tempfile
     p = Path(tempfile.mkdtemp()) / "req.txt"

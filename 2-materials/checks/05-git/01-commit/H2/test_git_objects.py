@@ -41,20 +41,23 @@ def make_repo():
     return repo
 
 
-def test_1_blobのハッシュ():
+def test_1():
+    """blobのハッシュ"""
     m = load("git_objects")
     assert m.blob_hash(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a", "見出しは b\"blob 6\\0\" のような形"
     assert m.blob_hash(b"") == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
 
 
-def test_2_gitと同じ答え():
+def test_2():
+    """gitと同じ答え"""
     m = load("git_objects")
     repo = make_repo()
     content = (repo / "memo.txt").read_bytes()
     assert m.blob_hash(content) == git(repo, "hash-object", "memo.txt")
 
 
-def test_3_オブジェクトを読む():
+def test_3():
+    """オブジェクトを読む"""
     m = load("git_objects")
     repo = make_repo()
     sha = git(repo, "hash-object", "memo.txt")

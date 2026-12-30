@@ -4,7 +4,7 @@ title: ネットワークの全体像
 level: 初級
 area: ネットワーク
 required: true
-time_min: 75
+time_min: 95
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -225,6 +225,101 @@ traceroute to example.com (…), 5 hops max, 40 byte packets
 
     通信の仕組みを、役割ごとに7つの層に分けて整理した考え方を**OSI参照モデル**と呼びます。「ケーブルや電波」「隣の機器まで届ける」「宛先まで届ける」「アプリどうしのやり取り」のように、下から順に役割を分けます。実際のインターネットはTCP/IPで動いていますが、問題の場所を話し合うときの共通の言葉として使われます。
 
+## H3で使う書き方を小さく試そう
+
+H3では、メッセージを決まった文字数ずつに切り分けたり、ばらばらの順番を並べ直したりします。使う書き方を、先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### 決まった文字数ずつ切り出す
+
+02章03で試した`range(始まり, 終わり, 間隔)`と、スライス`[a:b]`を組み合わせると、文字列を決まった文字数ずつに切り分けられます。最後の切れ端が短くても、スライスはエラーになりません。
+
+```pycon
+>>> message = "abcdefghijkl"
+>>> len(message)
+12
+>>> list(range(0, len(message), 5))
+[0, 5, 10]
+>>> message[0:5]
+'abcde'
+>>> message[10:15]
+'kl'
+```
+
+`range`に数を1つだけ書くと、`0`からその数の手前までになります。
+
+```pycon
+>>> list(range(4))
+[0, 1, 2, 3]
+```
+
+### タプルのリストを並べかえる
+
+`sorted`でタプルのリストを並べかえると、タプルの最初の要素の順に並びます。パケットの「番号」を最初に入れておけば、番号の順に並べ直せます。
+
+```pycon
+>>> packets = [(2, "c"), (0, "a"), (1, "b")]
+>>> sorted(packets)
+[(0, 'a'), (1, 'b'), (2, 'c')]
+>>> for number, data in sorted(packets):
+...     print(number, data)
+...
+0 a
+1 b
+2 c
+```
+
+### リストのスライスとコピー
+
+リストにもスライスが使えます。`[:3]`のように始まりを省くと「最初から」、`[:]`のように両方を省くと「全部」です。`リスト[:]`は、同じ中身の**別のリスト**（コピー）を作ります。コピーを変えても、元のリストは変わりません。
+
+`pop(番号)`のように番号を書くと、最後ではなく、その番号の要素を取り除きます。
+
+```pycon
+>>> nums = [0, 1, 2, 3, 4]
+>>> nums[:3]
+[0, 1, 2]
+>>> copy = nums[:]
+>>> copy.pop(2)
+2
+>>> copy
+[0, 1, 3, 4]
+>>> nums
+[0, 1, 2, 3, 4]
+```
+
+### not in
+
+`値 not in 並び`は、`in`の逆で、「並びの中にその値がないか」を調べます。
+
+```pycon
+>>> received = [0, 1, 3]
+>>> 2 in received
+False
+>>> 2 not in received
+True
+```
+
+### ばらばらに並べかえる
+
+`random`モジュールは、でたらめな数（乱数）を扱います。`random.shuffle(リスト)`は、リストの中身をばらばらの順番に並べかえます。`random.seed(数)`で始まりの数を決めておくと、何回動かしても同じ並べ方になります（結果を確かめやすくするため）。
+
+```pycon
+>>> import random
+>>> random.seed(1)
+>>> cards = [0, 1, 2, 3, 4, 5]
+>>> random.shuffle(cards)
+>>> cards
+[2, 3, 5, 0, 4, 1]
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## パケットに分けて送ろう　`B01-NET-001-H3`
 
 インターネットでは、データを小さな**パケット**に分けて送ります。パケットは別々の道を通ることがあるので、届く順番が入れ替わったり、途中でなくなったりします。それでも元のデータに戻せるのは、パケットに番号が付いているからです。これをコードで再現します。
@@ -241,6 +336,10 @@ flowchart TD
 
 **作るファイル：** `03-net/01-overview/packets.py`（作業フォルダ`1-workspace`の中）
 
+関数を1つ書くたびに動かして確かめます。3つのSTEPに分けて進めます。
+
+### STEP 1：パケットに分ける（split_message）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -249,9 +348,9 @@ mkdir -p 03-net/01-overview
 touch 03-net/01-overview/packets.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、上で試した書き方を思い出して、自分で書きます。
 
-```python title="03-net/01-overview/packets.py"
+```python title="03-net/01-overview/packets.py（STEP 1）"
 """メッセージをパケットに分けて送り、受け取った側で組み立て直すプログラム。
 
 インターネットでは、データは小さなパケットに分けて送られます。
@@ -264,21 +363,54 @@ import random
 def split_message(message, size):
     """message を size 文字ずつに分け、(番号, 中身) のリストにする。番号は0から。"""
     packets = []
-    # TODO 1: range(0, len(message), size) で、size 文字ずつ切り出し、番号を付けて packets に入れよう
-    ...
+    number = 0
+    for start in range(0, len(message), size):
+        # TODO 1: message の start 文字目から size 文字を切り出し、(number, 中身) の組にして packets に足そう。
+        #         そのあと number を1増やす
+        ...
     return packets
+
+
+if __name__ == "__main__":
+    message = "インターネットでは、データを小さなパケットに分けて送ります。"
+    packets = split_message(message, 5)
+    print(f"{len(packets)}個のパケットに分けました：{packets[:3]} …")
+```
+
+TODO 1のヒント：
+
+- 切り出すのは`message[start:start + size]`
+- `(number, 切り出した中身)`のタプルを、`packets.append(...)`で足す。かっこが二重になる
+- そのあと`number += 1`
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 03-net/01-overview/packets.py
+```
+
+```text
+6個のパケットに分けました：[(0, 'インターネ'), (1, 'ットでは、'), (2, 'データを小')] …
+```
+
+`packets[:3]`で、最初の3つだけを表示しています。同じになれば、STEP 1は完成です。
+
+### STEP 2：組み立て直す（reassemble）
+
+`split_message`の下に`reassemble`を書き足し、`if __name__ == "__main__":`の中に、届く順番をばらばらにして組み立て直す行を書き足します。ファイルの後半は次のとおりです。
+
+```python title="03-net/01-overview/packets.py（STEP 2・後半）"
+def split_message(message, size):
+    # （STEP 1で書いたまま）
 
 
 def reassemble(packets):
     """届いたパケット（順番はばらばら）を、番号の順に並べて、元のメッセージに戻す。"""
-    # TODO 2: 番号の順に並べ替えて（sorted）、中身をつなげよう
-    return ...
-
-
-def find_missing(packets, total):
-    """全部で total 個のはずのパケットのうち、届いていない番号をリストで返す。"""
-    # TODO 3: 0〜total-1 の番号のうち、届いたパケットにない番号を集めよう
-    ...
+    message = ""
+    for number, data in sorted(packets):
+        # TODO 2: data を message の後ろにつなげよう
+        ...
+    return message
 
 
 if __name__ == "__main__":
@@ -289,19 +421,71 @@ if __name__ == "__main__":
     random.seed(1)
     arrived = packets[:]
     random.shuffle(arrived)                       # 届く順番がばらばらになる
-    print(f"届いた順番：{[n for n, d in arrived]}")
+    order = []
+    for number, data in arrived:
+        order.append(number)
+    print(f"届いた順番：{order}")
+    print(f"組み立て直した結果：{reassemble(arrived)}")
+```
+
+`arrived = packets[:]`で、パケットのコピーを作ってから、`random.shuffle`でばらばらにしています。`order`は、届いた順番の番号だけを集めたリストです。
+
+TODO 2のヒント：`message += data`の1行です。`sorted(packets)`で番号の順に並んでいるので、前から順につなげれば元に戻ります。
+
+```bash
+python 03-net/01-overview/packets.py
+```
+
+```text
+6個のパケットに分けました：[(0, 'インターネ'), (1, 'ットでは、'), (2, 'データを小')] …
+届いた順番：[2, 3, 5, 0, 4, 1]
+組み立て直した結果：インターネットでは、データを小さなパケットに分けて送ります。
+```
+
+### STEP 3：届いていない番号を探す（find_missing）
+
+最後に、`reassemble`の下に`find_missing`を書き足し、`if __name__ == "__main__":`の最後に、パケットを1つなくして試す行を書き足します。
+
+```python title="03-net/01-overview/packets.py（STEP 3・後半）"
+def reassemble(packets):
+    # （STEP 2で書いたまま）
+
+
+def find_missing(packets, total):
+    """全部で total 個のはずのパケットのうち、届いていない番号をリストで返す。"""
+    received = []
+    for number, data in packets:
+        received.append(number)
+    missing = []
+    for n in range(total):
+        # TODO 3: n が received の中になければ、missing に足そう
+        ...
+    return missing
+
+
+if __name__ == "__main__":
+    message = "インターネットでは、データを小さなパケットに分けて送ります。"
+    packets = split_message(message, 5)
+    print(f"{len(packets)}個のパケットに分けました：{packets[:3]} …")
+
+    random.seed(1)
+    arrived = packets[:]
+    random.shuffle(arrived)                       # 届く順番がばらばらになる
+    order = []
+    for number, data in arrived:
+        order.append(number)
+    print(f"届いた順番：{order}")
     print(f"組み立て直した結果：{reassemble(arrived)}")
 
     lost = arrived[:]
     lost.pop(2)                                   # 途中で1つなくなる
-    print(f"\n1つなくなった場合、届いていない番号：{find_missing(lost, len(packets))}")
+    print()
+    print(f"1つなくなった場合、届いていない番号：{find_missing(lost, len(packets))}")
 ```
 
-骨組みの`...`の部分を、自分で書きます。
+`find_missing`は、まず届いた番号だけを`received`に集めます。そのあと、0から`total - 1`までの番号を1つずつ調べます。
 
-- TODO 1：`split_message`　決まった文字数ずつに分けて、番号を付ける
-- TODO 2：`reassemble`　番号の順に並べ直して、つなげる
-- TODO 3：`find_missing`　届いていない番号を見つける
+TODO 3のヒント：`if n not in received:`の中で、`missing.append(n)`します。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

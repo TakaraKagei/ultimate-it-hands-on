@@ -4,7 +4,7 @@ title: プロセス・環境変数・ログ
 level: 初級
 area: OS・Linux
 required: true
-time_min: 45
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -136,6 +136,120 @@ grep ERROR logs/app.log
     2. その問題は、そのあとどうなりましたか。
     3. ERRORのほかに、気にしておいたほうがよい行はありますか。
 
+## H2で使う書き方を小さく試そう
+
+H2では、プログラムの中から子プロセスを起動して止めたり、ログファイルを読んで数えたりします。使う書き方を、先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### 待つ
+
+`time`モジュールの`time.sleep(秒)`は、その秒数だけ何もせずに待ちます。`0.5`のように、小数も書けます。
+
+```pycon
+>>> import time
+>>> time.sleep(0.5)
+```
+
+### 子プロセスを起動して、止める
+
+02章01の`subprocess.run`は、子プロセスが終わるまで待ちました。`subprocess.Popen(リスト)`は、子プロセスを起動したら**待たずに**すぐ戻ってきます。そのあいだに、親は別のことができます。
+
+| 書き方 | 意味 |
+|---|---|
+| `child = subprocess.Popen(リスト)` | 子プロセスを起動して、すぐ戻る |
+| `child.pid` | 子プロセスのPID（プロセスの番号） |
+| `child.poll()` | まだ動いていれば`None`、終わっていれば終了コードを返す |
+| `child.terminate()` | 子プロセスに「終わって」と知らせる（SIGTERMを送る） |
+| `child.wait()` | 子プロセスが終わるまで待ち、終了コードを返す |
+
+`None`は「何もない」ことを表す値でした。ある値が`None`かどうかは、`値 is None`で調べます。
+
+```pycon
+>>> import subprocess
+>>> child = subprocess.Popen(["sleep", "10"])
+>>> child.poll()
+>>> child.poll() is None
+True
+>>> child.terminate()
+>>> child.wait()
+-15
+>>> child.poll() is None
+False
+```
+
+`sleep 10`は10秒待つだけのコマンドです。止めたので、10秒たたずに終わりました。`-15`は「15番のシグナル（SIGTERM）で止められた」という意味です。
+
+`sys`モジュールの`sys.executable`には、今動いているPythonの場所が入っています。H2では、`sleep`の代わりに、このPythonで「10秒待つプログラム」を子プロセスとして起動します（Windowsにも対応できるようにするため）。
+
+```pycon
+>>> import sys
+>>> sys.executable
+'/Users/you/ultimate-it-hands-on/.venv/bin/python'
+```
+
+### 辞書：名前で値を引く
+
+`{}`は**辞書**です。リストは番号で要素を取り出しましたが、辞書は**キー**（名前）で値を取り出します。`辞書[キー] = 値`で、値を入れたり書きかえたりします。
+
+```pycon
+>>> counts = {}
+>>> counts["INFO"] = 1
+>>> counts["WARN"] = 1
+>>> counts
+{'INFO': 1, 'WARN': 1}
+>>> counts["INFO"]
+1
+>>> counts["INFO"] = counts["INFO"] + 1
+>>> counts
+{'INFO': 2, 'WARN': 1}
+```
+
+まだないキーを`辞書[キー]`で取り出そうとすると、エラーになります。`辞書.get(キー, 0)`と書くと、キーがなければ`0`を返します。数えるときに便利です。
+
+```pycon
+>>> counts.get("ERROR", 0)
+0
+>>> counts.get("INFO", 0)
+2
+>>> counts["ERROR"] = counts.get("ERROR", 0) + 1
+>>> counts
+{'INFO': 2, 'WARN': 1, 'ERROR': 1}
+```
+
+### ファイルを1行ずつ読む
+
+`open(パス, encoding="utf-8")`は、ファイルを開きます。`with 〜 as f:`と書くと、開いたファイルが`f`に入り、字下げしたところが終わったら、自動でファイルを閉じてくれます。開いたファイルを`for`で回すと、1行ずつ取り出せます。
+
+```pycon
+>>> with open("02-os/sandbox/logs/app.log", encoding="utf-8") as f:
+...     for line in f:
+...         print(line.split())
+...
+['2026-12-21', '09:00:01', 'INFO', 'アプリを起動しました']
+['2026-12-21', '09:00:02', 'INFO', '設定ファイルを読み込みました']
+['2026-12-21', '09:05:13', 'INFO', 'ユーザー', 'yamada', 'がログインしました']
+['2026-12-21', '09:07:45', 'WARN', 'ディスクの空きが少なくなっています（残り', '15%）']
+['2026-12-21', '09:10:02', 'ERROR', 'データベースに接続できません:', 'connection', 'refused']
+['2026-12-21', '09:10:05', 'INFO', 'データベースへの接続を再試行します']
+['2026-12-21', '09:10:06', 'INFO', 'データベースに接続しました']
+```
+
+`split()`で空白ごとに分けると、`[日付, 時刻, レベル, メッセージ…]`になります（メッセージに空白があれば、さらに分かれます）。3つ目（番号は2）がレベルです。`<`は「より小さい」なので、`len(parts) < 3`は「3つに分けられなかった行（空の行など）」を表します。
+
+```pycon
+>>> len("".split()) < 3
+True
+>>> len("2026-12-21 09:00:01 INFO 起動".split()) < 3
+False
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## プロセスとログをコードで扱おう　`B01-OS-004-H2`
 
 H1では`ps`や`kill`で、プロセスを外から見て止めました。今度は、プログラムの中から子プロセスを起動して止めます。あわせて、`grep`でしたログの調査を、自分のコードで集計します。
@@ -164,6 +278,10 @@ flowchart TD
 
 **作るファイル：** `02-os/04-process/proc.py`（作業フォルダ`1-workspace`の中）
 
+2つのSTEPに分けて進めます。まずプロセスを起動して止め、次にログを数えます。
+
+### STEP 1：子プロセスを起動して止める（start_and_stop）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -172,9 +290,9 @@ mkdir -p 02-os/04-process
 touch 02-os/04-process/proc.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、上で試した書き方を思い出して、自分で書きます。
 
-```python title="02-os/04-process/proc.py"
+```python title="02-os/04-process/proc.py（STEP 1）"
 """プロセスを起動して止める、ログを数える。"""
 import subprocess
 import sys
@@ -192,6 +310,42 @@ def start_and_stop():
     ...
     print(f"子プロセスを止めました。終了コード={child.returncode}")
     return child.pid, running, child.returncode
+
+
+if __name__ == "__main__":
+    start_and_stop()
+```
+
+`[sys.executable, "-c", "import time; time.sleep(10)"]`で起動するのは、ターミナルで次のコマンドを打ったときと同じプログラムです。
+
+```bash
+python -c "import time; time.sleep(10)"
+```
+
+`-c`は「後ろの文字列を、Pythonのプログラムとして実行する」という指定です。
+
+TODO 1のヒント：`child.terminate()`と`child.wait()`の2行です。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 02-os/04-process/proc.py
+```
+
+```text
+子プロセスを起動しました。PID=83600、動いている=True
+子プロセスを止めました。終了コード=-15
+```
+
+PIDは毎回変わります。10秒待たずに、すぐ終われば、STEP 1は完成です。
+
+### STEP 2：ログのレベルを数える（count_levels）
+
+`start_and_stop`の下に`count_levels`を書き足し、`if __name__ == "__main__":`の中に1行書き足します。ファイルの後半は次のとおりです。
+
+```python title="02-os/04-process/proc.py（STEP 2・後半）"
+def start_and_stop():
+    # （STEP 1で書いたまま）
 
 
 def count_levels(path):
@@ -213,10 +367,7 @@ if __name__ == "__main__":
     print(count_levels("02-os/sandbox/logs/app.log"))
 ```
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`start_and_stop`　子プロセスに終わるよう知らせて（`terminate`）、終わるのを待つ（`wait`）
-- TODO 2：`count_levels`　ログのレベルごとに行数を数える
+TODO 2のヒント：上で試した`counts.get(キー, 0) + 1`の形です。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -231,7 +382,7 @@ python 02-os/04-process/proc.py
 {'INFO': 5, 'WARN': 1, 'ERROR': 1}
 ```
 
-PIDは毎回変わります。終了コードの`-15`は「15番のシグナル（SIGTERM）で止められた」という意味です。`kill`コマンドが、何も指定しないときに送るのも、このSIGTERMです。
+終了コードの`-15`は「15番のシグナル（SIGTERM）で止められた」という意味です。`kill`コマンドが、何も指定しないときに送るのも、このSIGTERMです。
 
 **確認：** `check.py`で2/2になれば成功です。
 

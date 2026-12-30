@@ -42,13 +42,15 @@ def start_http():
     return server.server_address[1]
 
 
-def test_1_リクエストを作る():
+def test_1():
+    """リクエストを作る"""
     m = load("raw_http")
     assert m.build_request("example.com", "/a") == "GET /a HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n", \
         "行の終わりは \\r\\n、最後に空の行（\\r\\n をもう1つ）"
 
 
-def test_2_レスポンスを分ける():
+def test_2():
+    """レスポンスを分ける"""
     m = load("raw_http")
     raw = b"HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nX-Note: a:b\r\n\r\nno page"
     status, headers, body = m.parse_response(raw)
@@ -57,7 +59,8 @@ def test_2_レスポンスを分ける():
     assert body == b"no page"
 
 
-def test_3_本物のサーバーとやり取りする():
+def test_3():
+    """本物のサーバーとやり取りする"""
     m = load("raw_http")
     port = start_http()
     status, headers, body = m.fetch("127.0.0.1", "/", port)

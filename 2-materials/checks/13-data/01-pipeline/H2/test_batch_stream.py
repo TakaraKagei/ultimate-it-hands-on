@@ -30,12 +30,14 @@ LINES = [
 ]
 
 
-def test_1_バッチで集計する():
+def test_1():
+    """バッチで集計する"""
     m = load("batch_stream")
     assert m.batch_errors_per_minute(LINES) == {"10:00": 1, "10:01": 4, "10:02": 0}
 
 
-def test_2_ストリームですぐ知らせる():
+def test_2():
+    """ストリームですぐ知らせる"""
     m = load("batch_stream")
     d = m.StreamDetector(limit=3)
     results = [d.add(line) for line in LINES]
@@ -43,7 +45,8 @@ def test_2_ストリームですぐ知らせる():
     assert [i for i, r in enumerate(results) if r] == [4], "知らせるのは1回だけ"
 
 
-def test_3_分が変わったら数え直す():
+def test_3():
+    """分が変わったら数え直す"""
     m = load("batch_stream")
     d = m.StreamDetector(limit=2)
     lines = ["2026-12-21T10:00:59 GET / 500 1ms", "2026-12-21T10:01:00 GET / 500 1ms"]

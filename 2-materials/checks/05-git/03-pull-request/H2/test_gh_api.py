@@ -25,14 +25,16 @@ FORK = {"full_name": "you/ultimate-it-hands-on", "default_branch": "main", "fork
 ORIGINAL = {"full_name": "owner/ultimate-it-hands-on", "default_branch": "main", "fork": False}
 
 
-def test_1_リポジトリの情報():
+def test_1():
+    """リポジトリの情報"""
     m = load("gh_api")
     assert m.summarize_repo(FORK) == {"name": "you/ultimate-it-hands-on", "default_branch": "main",
                                       "is_fork": True, "parent": "owner/ultimate-it-hands-on"}
     assert m.summarize_repo(ORIGINAL)["parent"] is None, "Fork でないときは parent が None"
 
 
-def test_2_プルリクエストを数える():
+def test_2():
+    """プルリクエストを数える"""
     m = load("gh_api")
     pulls = [{"state": "open", "merged_at": None},
              {"state": "closed", "merged_at": "2026-12-21T01:00:00Z"},

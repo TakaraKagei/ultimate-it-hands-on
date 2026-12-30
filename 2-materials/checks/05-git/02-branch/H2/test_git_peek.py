@@ -41,7 +41,8 @@ def make_repo():
     return repo
 
 
-def test_1_今いるブランチ():
+def test_1():
+    """今いるブランチ"""
     m = load("git_peek")
     repo = make_repo()
     assert m.current_branch(repo) == "main"
@@ -49,14 +50,16 @@ def test_1_今いるブランチ():
     assert m.current_branch(repo) == "feature"
 
 
-def test_2_ブランチが指すコミット():
+def test_2():
+    """ブランチが指すコミット"""
     m = load("git_peek")
     repo = make_repo()
     assert m.branch_commit(repo, "main") == git(repo, "rev-parse", "main")
     assert m.branch_commit(repo, "feature") == git(repo, "rev-parse", "main"), "作ったばかりのブランチは、同じコミットを指す"
 
 
-def test_3_履歴をたどる():
+def test_3():
+    """履歴をたどる"""
     m = load("git_peek")
     repo = make_repo()
     messages = [message for sha, message in m.log(repo, "main")]

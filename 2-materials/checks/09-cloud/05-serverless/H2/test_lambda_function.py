@@ -65,14 +65,16 @@ def call(name, method, path, query):
     return status, headers, body
 
 
-def test_1_クエリ付きのリクエスト():
+def test_1():
+    """クエリ付きのリクエスト"""
     for name in providers():
         status, headers, body = call(name, "GET", "/add", {"a": "2", "b": "3"})
         assert status == 200, f"{name}：ステータスコードが違います：{status}"
         assert json.loads(body) == {"a": 2, "b": 3, "sum": 5}, f"{name}：本文が違います：{body}"
 
 
-def test_2_クエリなしと404():
+def test_2():
+    """クエリなしと404"""
     for name in providers():
         status, headers, body = call(name, "GET", "/", {})
         assert status == 200, f"{name}：クエリがないときに失敗しています（{status}）"
@@ -80,7 +82,8 @@ def test_2_クエリなしと404():
         assert status == 404, f"{name}：ないパスのステータスコードが違います：{status}"
 
 
-def test_3_JSONと日本語():
+def test_3():
+    """JSONと日本語"""
     for name in providers():
         status, headers, body = call(name, "GET", "/echo", {"text": "雲"})
         assert headers.get("Content-Type") == "application/json; charset=utf-8", f"{name}：Content-Type が違います：{headers}"

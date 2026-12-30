@@ -19,34 +19,39 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_トップページ():
+def test_1():
+    """トップページ"""
     m = load("api_core")
     status, body = m.handle("GET", "/", {})
     assert status == 200, f"/ のステータスコードが違います：{status}"
     assert body.get("routes") == ["/", "/add", "/echo"], f"/ の routes が違います：{body}"
 
 
-def test_2_足し算():
+def test_2():
+    """足し算"""
     m = load("api_core")
     assert m.handle("GET", "/add", {"a": "2", "b": "3"}) == (200, {"a": 2, "b": 3, "sum": 5}), "2 + 3 の結果が違います"
     status, body = m.handle("GET", "/add", {"a": "2", "b": "3.5"})
     assert status == 200 and body["sum"] == 5.5, f"2 + 3.5 の結果が違います：{body}"
 
 
-def test_3_数でなければ400():
+def test_3():
+    """数でなければ400"""
     m = load("api_core")
     for params in ({"a": "2", "b": "abc"}, {"a": "2"}, {}, {"a": "inf", "b": "1"}):
         status, body = m.handle("GET", "/add", params)
         assert status == 400 and "error" in body, f"{params} のときは 400 と error を返します（{status}, {body}）"
 
 
-def test_4_エコー():
+def test_4():
+    """エコー"""
     m = load("api_core")
     assert m.handle("GET", "/echo", {"text": "クラウド"}) == (200, {"text": "クラウド", "length": 4}), "/echo の結果が違います"
     assert m.handle("GET", "/echo", {}) == (200, {"text": "", "length": 0}), "text がないときは空の文字列にします"
 
 
-def test_5_404と405():
+def test_5():
+    """404と405"""
     m = load("api_core")
     assert m.handle("GET", "/nothing", {})[0] == 404, "ないパスは 404 にします"
     assert m.handle("POST", "/", {})[0] == 405, "GET 以外は 405 にします"

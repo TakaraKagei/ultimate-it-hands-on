@@ -23,17 +23,20 @@ DESIRED = {"web": {"size": "small"}, "db": {"size": "large"}, "cache": {"size": 
 CURRENT = {"web": {"size": "small"}, "db": {"size": "small"}, "old-server": {"size": "small"}}
 
 
-def test_1_計画を立てる():
+def test_1():
+    """計画を立てる"""
     m = load("mini_iac")
     assert m.plan(DESIRED, CURRENT) == [("+", "cache"), ("~", "db"), ("-", "old-server")]
 
 
-def test_2_同じなら何もしない():
+def test_2():
+    """同じなら何もしない"""
     m = load("mini_iac")
     assert m.plan(DESIRED, DESIRED) == [], "あるべき姿と今が同じなら、計画は空"
 
 
-def test_3_実行する():
+def test_3():
+    """実行する"""
     m = load("mini_iac")
     actions = m.plan(DESIRED, CURRENT)
     new_state = m.apply(DESIRED, CURRENT, actions)

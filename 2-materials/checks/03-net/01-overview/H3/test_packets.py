@@ -20,16 +20,19 @@ def load(name):
         sys.path.remove(str(TARGET))
 
 
-def test_1_パケットに分ける():
+def test_1():
+    """パケットに分ける"""
     m = load("packets")
     assert m.split_message("abcdefg", 3) == [(0, "abc"), (1, "def"), (2, "g")]
 
 
-def test_2_組み立て直す():
+def test_2():
+    """組み立て直す"""
     m = load("packets")
     assert m.reassemble([(2, "g"), (0, "abc"), (1, "def")]) == "abcdefg", "番号の順に並べてからつなげよう"
 
 
-def test_3_なくなったパケットを見つける():
+def test_3():
+    """なくなったパケットを見つける"""
     m = load("packets")
     assert m.find_missing([(0, "a"), (3, "d"), (1, "b")], 5) == [2, 4]

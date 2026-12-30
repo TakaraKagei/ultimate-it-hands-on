@@ -19,7 +19,8 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_暗号にする():
+def test_1():
+    """暗号にする"""
     m = load("caesar")
     assert m.encrypt("abc", 1) == "bcd"
     assert m.encrypt("xyz", 3) == "abc", "z の次は a に戻る"
@@ -27,11 +28,13 @@ def test_1_暗号にする():
     assert m.encrypt("a b", 1) == "b c", "空白はそのまま"
 
 
-def test_2_元に戻す():
+def test_2():
+    """元に戻す"""
     m = load("caesar")
     assert m.decrypt(m.encrypt("attack at dawn", 13), 13) == "attack at dawn"
 
 
-def test_3_総当たりで破る():
+def test_3():
+    """総当たりで破る"""
     m = load("caesar")
     assert m.brute_force(m.encrypt("the password is cat", 11), "password") == (11, "the password is cat")

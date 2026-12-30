@@ -19,7 +19,8 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_正しくログインできる():
+def test_1():
+    """正しくログインできる"""
     m = load("safe_app")
     conn = m.create_db()
     m.register(conn, "yamada", "himitsu")
@@ -28,7 +29,8 @@ def test_1_正しくログインできる():
     assert m.login(conn, "nobody", "himitsu") is False
 
 
-def test_2_SQLインジェクションが効かない():
+def test_2():
+    """SQLインジェクションが効かない"""
     m = load("safe_app")
     conn = m.create_db()
     m.register(conn, "yamada", "himitsu")
@@ -38,7 +40,8 @@ def test_2_SQLインジェクションが効かない():
     assert m.login(conn, "o'brien", "pw") is True, "名前に ' が入っていても登録・ログインできる"
 
 
-def test_3_パスワードをそのまま保存しない():
+def test_3():
+    """パスワードをそのまま保存しない"""
     m = load("safe_app")
     conn = m.create_db()
     m.register(conn, "a", "same-password")
@@ -49,7 +52,8 @@ def test_3_パスワードをそのまま保存しない():
     assert rows[0][2] != rows[1][2], "同じパスワードでも、ソルトが違えばハッシュは違う"
 
 
-def test_4_コードに秘密を書かない():
+def test_4():
+    """コードに秘密を書かない"""
     text = (TARGET / "safe_app.py").read_text(encoding="utf-8")
     assert "admin1234" not in text and "mail-demo-key" not in text, "秘密情報をコードに書かない"
     assert 'f"SELECT' not in text and 'f"INSERT' not in text, "SQL を f文字列で組み立てない"

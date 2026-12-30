@@ -19,11 +19,13 @@ def load():
         raise AssertionError(f"YAMLとして読み込めません。インデント（字下げ）を確認しよう → {error}")
 
 
-def test_1_YAMLとして読み込める():
+def test_1():
+    """YAMLとして読み込める"""
     assert isinstance(load(), dict), "ワークフローの中身が空か、形がおかしいです"
 
 
-def test_2_pushとpull_requestで動く():
+def test_2():
+    """push と pull_request で動く"""
     data = load()
     # YAML 1.1 では on が True と読まれるため、両方を見る
     trigger = data.get("on", data.get(True))
@@ -31,12 +33,14 @@ def test_2_pushとpull_requestで動く():
     assert "push" in trigger and "pull_request" in trigger, f"push と pull_request の両方が必要です（今は {list(trigger)}）"
 
 
-def test_3_ubuntuで動く():
+def test_3():
+    """ubuntuで動く"""
     job = (load().get("jobs") or {}).get("test") or {}
     assert job.get("runs-on") == "ubuntu-latest", "jobs の test に runs-on: ubuntu-latest を書こう（steps と同じ字下げ）"
 
 
-def test_4_テストを実行する():
+def test_4():
+    """テストを実行する"""
     job = (load().get("jobs") or {}).get("test") or {}
     runs = [step.get("run", "") for step in job.get("steps") or [] if isinstance(step, dict)]
     assert any("pytest" in r and "1-workspace/10-devops/02-actions/app" in r for r in runs), "最後の手順で python -m pytest 1-workspace/10-devops/02-actions/app を実行しよう"

@@ -27,22 +27,24 @@ def serve(server_socket):
         try:
             handle(conn)
         except Exception as error:      # handle の中でエラーが起きても、サーバーは動き続ける
-            print(f"エラー：{error!r}")
+            print(f"エラー：{error}")
 
 
 def send(message, host=HOST, port=PORT):
     """サーバーにつながり、message を送り、返事を文字列で返す。"""
-    # TODO 2: socket.create_connection((host, port)) でつながり、
-    #         message を UTF-8 のバイトにして送り、返事を受け取って文字列に戻そう
     with socket.create_connection((host, port)) as s:
+        # TODO 2: message を UTF-8 のバイトにして送り（s.sendall）、
+        #         返事を受け取って（s.recv(1024)）文字列に戻して返そう
         s.sendall(message.encode("utf-8"))
         return s.recv(1024).decode("utf-8")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["server"]:
+    mode = sys.argv[1]                  # server か client
+    if mode == "server":
         with socket.create_server((HOST, PORT)) as server_socket:
             print(f"{HOST}:{PORT} で待っています（Ctrl+C で止まります）")
             serve(server_socket)
     else:
-        print(send(" ".join(sys.argv[2:]) or "hello"))
+        message = " ".join(sys.argv[2:])
+        print(send(message))

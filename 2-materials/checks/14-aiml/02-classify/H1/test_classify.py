@@ -25,7 +25,8 @@ def data():
     return iris.data, iris.target
 
 
-def test_1_学習用とテスト用に分ける():
+def test_1():
+    """学習用とテスト用に分ける"""
     m = load()
     result = m.split(*data())
     assert result is not None and len(result) == 4, "split は (X_train, X_test, y_train, y_test) の4つを返そう"
@@ -33,14 +34,16 @@ def test_1_学習用とテスト用に分ける():
     assert (len(X_train), len(X_test)) == (105, 45), f"学習用105件・テスト用45件のはずですが、{len(X_train)}件・{len(X_test)}件でした"
 
 
-def test_2_学習する():
+def test_2():
+    """学習する"""
     m = load()
     X_train, X_test, y_train, y_test = m.split(*data())
     model = m.train(X_train, y_train)
     assert hasattr(model, "classes_"), "モデルが学習していません。model.fit(X_train, y_train) を書こう"
 
 
-def test_3_テスト用データで評価する():
+def test_3():
+    """テスト用データで評価する"""
     from sklearn.metrics import accuracy_score
     m = load()
     X_train, X_test, y_train, y_test = m.split(*data())
@@ -52,7 +55,8 @@ def test_3_テスト用データで評価する():
     assert score > 0.9, f"正解率が低すぎます（{score:.3f}）"
 
 
-def test_4_木の深さを変えて比べる():
+def test_4():
+    """木の深さを変えて比べる"""
     m = load()
     X_train, X_test, y_train, y_test = m.split(*data())
     results = m.compare_depths(X_train, X_test, y_train, y_test, [1, 2, 3])

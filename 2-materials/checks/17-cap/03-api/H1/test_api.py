@@ -8,7 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from helpers import load, request, running_server  # noqa: E402
 
 
-def test_1_入力を確かめる():
+def test_1():
+    """入力を確かめる"""
     validate = load("server").validate
     assert validate({"title": "SQLのJOIN", "minutes": 30}) is None, "正しいメモでは None を返そう"
     bad = [
@@ -25,14 +26,16 @@ def test_1_入力を確かめる():
         assert validate(data), f"{data} はエラーにしよう"
 
 
-def test_2_一覧を返す():
+def test_2():
+    """一覧を返す"""
     with running_server() as url:
         status, headers, body = request(url + "/api/notes")
     assert status == 200, f"GET /api/notes のステータスコードが {status} でした"
     assert json.loads(body) == {"notes": [], "total_minutes": 0}, f"最初は空の一覧と合計0を返そう：{body}"
 
 
-def test_3_メモを追加する():
+def test_3():
+    """メモを追加する"""
     with running_server() as url:
         status, _, body = request(url + "/api/notes", {"title": "  SQLのJOIN  ", "minutes": 30})
         assert status == 201, f"追加に成功したら201を返そう（{status}：{body}）"
@@ -43,7 +46,8 @@ def test_3_メモを追加する():
     assert data["notes"][0]["title"] == "SQLのJOIN", "title の前後の空白を除いて保存しよう"
 
 
-def test_4_おかしな入力は400():
+def test_4():
+    """おかしな入力は400"""
     with running_server() as url:
         status, _, body = request(url + "/api/notes", {"title": "", "minutes": 30})
         assert status == 400, f"おかしな入力には400を返そう（{status}）"

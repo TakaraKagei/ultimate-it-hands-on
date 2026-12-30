@@ -20,20 +20,23 @@ def load(name):
         sys.path.remove(str(TARGET))
 
 
-def test_1_数字から記号():
+def test_1():
+    """数字から記号"""
     m = load("perm")
     assert m.to_symbolic("755") == "rwxr-xr-x"
     assert m.to_symbolic("640") == "rw-r-----"
     assert m.to_symbolic("000") == "---------"
 
 
-def test_2_記号から数字():
+def test_2():
+    """記号から数字"""
     m = load("perm")
     assert m.to_octal("rw-r--r--") == "644"
     assert m.to_octal("rwx------") == "700"
 
 
-def test_3_行って戻る():
+def test_3():
+    """行って戻る"""
     m = load("perm")
     for n in range(512):
         octal = format(n, "03o")

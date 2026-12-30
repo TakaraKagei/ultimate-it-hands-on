@@ -18,8 +18,11 @@ def execute(line):
 
     if args[0] == "cd":
         # TODO 2: cd だけは、シェル自身が場所を移動する（os.chdir を使う）。
-        #         行き先がなければ、ホームフォルダ（os.path.expanduser("~")）へ
-        os.chdir(args[1] if len(args) > 1 else os.path.expanduser("~"))
+        #         行き先があれば（args が2つ以上なら）そこへ、なければホームフォルダ（os.path.expanduser("~")）へ
+        if len(args) > 1:
+            os.chdir(args[1])
+        else:
+            os.chdir(os.path.expanduser("~"))
         return 0
 
     try:
@@ -35,8 +38,9 @@ if __name__ == "__main__":
     print("minishell を起動しました。exit で終わります。")
     code = 0
     while True:
+        folder = os.path.basename(os.getcwd())
         try:
-            line = input(f"[{code}] {os.path.basename(os.getcwd()) or '/'} $ ")
+            line = input(f"[{code}] {folder} $ ")
         except EOFError:
             break
         if line.strip() == "exit":

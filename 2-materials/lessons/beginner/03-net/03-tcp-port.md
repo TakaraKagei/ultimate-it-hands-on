@@ -4,7 +4,7 @@ title: TCP・UDPとポート
 level: 初級
 area: ネットワーク
 required: true
-time_min: 45
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -115,6 +115,115 @@ nc -z -v localhost 12345
 nc: connectx to localhost port 12345 (tcp) failed: Connection refused
 ```
 
+## H2で使う書き方を小さく試そう
+
+H2では、ソケットを使ってサーバーとクライアントをつなぎます。プログラムを書く前に、対話モードで、つないで・送って・受け取る流れを1行ずつ手で動かしてみます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### バイト列
+
+ネットワークで送れるのは、文字ではなく**バイト列**（0〜255の数の並び）です。01章03で試したように、文字列は`encode("utf-8")`でバイト列に、バイト列は`decode("utf-8")`で文字列に戻せます。
+
+英数字だけなら、`b"..."`と書いて、バイト列を直接作れます。バイト列どうしも`+`でつなげられます。
+
+```pycon
+>>> b"echo: "
+b'echo: '
+>>> "こんにちは".encode("utf-8")
+b'\xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf'
+>>> b"echo: " + "こんにちは".encode("utf-8")
+b'echo: \xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf'
+>>> (b"echo: " + "こんにちは".encode("utf-8")).decode("utf-8")
+'echo: こんにちは'
+```
+
+### 1つのPythonの中で、サーバーとクライアントをつなぐ
+
+`socket`モジュールの次の関数・メソッドを使います。
+
+| 書き方 | 意味 |
+|---|---|
+| `socket.create_server((IPアドレス, ポート))` | そのIPアドレスとポートで、接続を待つソケットを作る（サーバー側） |
+| `socket.create_connection((IPアドレス, ポート))` | そのIPアドレスとポートにつながる（クライアント側） |
+| `conn, address = server.accept()` | 届いた接続を1つ受け取る。`conn`はその相手と話すためのソケット、`address`は相手の（IPアドレス, ポート） |
+| `ソケット.sendall(バイト列)` | 相手にバイト列を送る |
+| `ソケット.recv(1024)` | 相手から届いたバイト列を受け取る（一度に最大1024バイト） |
+| `ソケット.close()` | 接続を閉じる |
+
+`(IPアドレス, ポート)`のように、IPアドレスとポートはタプルにして渡します。かっこが二重になるので、気をつけよう。
+
+```pycon
+>>> import socket
+>>> server = socket.create_server(("127.0.0.1", 8007))
+>>> client = socket.create_connection(("127.0.0.1", 8007))
+>>> conn, address = server.accept()
+>>> address
+('127.0.0.1', 59663)
+>>> client.sendall("こんにちは".encode("utf-8"))
+>>> data = conn.recv(1024)
+>>> data
+b'\xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf'
+>>> conn.sendall(b"echo: " + data)
+>>> client.recv(1024).decode("utf-8")
+'echo: こんにちは'
+>>> client.close()
+>>> conn.close()
+>>> server.close()
+```
+
+`client`から送った「こんにちは」が`conn`に届き、`conn`から返した「echo: こんにちは」が`client`に届きました。H2では、これを「サーバーのプログラム」と「クライアントのプログラム」に分けて書きます。
+
+`address`の2つ目の数は、クライアント側のポート番号です。OSが空いている番号を自動で選ぶので、毎回変わります。
+
+### with で、使い終わったら閉じる
+
+02章04では、ファイルを`with open(...) as f:`で開きました。ソケットも同じように`with ソケット as 名前:`と書けます。字下げしたところが終わると、自動で`close()`されます。
+
+```pycon
+>>> with socket.create_server(("127.0.0.1", 8007)) as server:
+...     print("待っています")
+...
+待っています
+```
+
+### エラーを受け止めて、中身を表示する
+
+`except Exception as error:`と書くと、どんな種類のエラーでも受け止め、そのエラーを`error`という名前で受け取れます。サーバーは、1つの接続でエラーが起きても止まらずに、次の接続を待ち続けたいので、この書き方を使います。
+
+```pycon
+>>> try:
+...     int("abc")
+... except Exception as error:
+...     print("エラー：", error)
+...
+エラー： invalid literal for int() with base 10: 'abc'
+```
+
+### コマンドの引数を受け取る
+
+`python echo.py client こんにちは`のように実行すると、`sys`モジュールの`sys.argv`に、`["echo.py", "client", "こんにちは"]`のようなリストが入ります。0番目がファイル名、1番目から後ろが、後ろに打った引数です。
+
+対話モードでは引数がないので、同じ形のリストを作って試します。
+
+```pycon
+>>> argv = ["echo.py", "client", "こんにちは", "世界"]
+>>> argv[1]
+'client'
+>>> argv[2:]
+['こんにちは', '世界']
+>>> " ".join(argv[2:])
+'こんにちは 世界'
+```
+
+`[2:]`は「2番目から最後まで」です。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## TCPでつながるプログラムを書こう　`B01-NET-003-H2`
 
 ブラウザもWebサーバーも、OSの**ソケット**という仕組みを使って、TCPでつながっています。送った文字に「echo: 」を付けて返すサーバー（**エコーサーバー**）と、そのクライアントを書きます。
@@ -136,6 +245,10 @@ sequenceDiagram
 
 **作るファイル：** `03-net/03-tcp-port/echo.py`（作業フォルダ`1-workspace`の中）
 
+2つのSTEPに分けて進めます。まずサーバーを作って`nc`でつなぎ、次に自分のクライアントを作ります。
+
+### STEP 1：サーバーを作る（handle）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -144,9 +257,9 @@ mkdir -p 03-net/03-tcp-port
 touch 03-net/03-tcp-port/echo.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、上の対話モードで`conn`に打った2行を思い出して、自分で書きます。
 
-```python title="03-net/03-tcp-port/echo.py"
+```python title="03-net/03-tcp-port/echo.py（STEP 1）"
 """TCPでつながって、送った文字をそのまま返す「エコーサーバー」と、そのクライアント。
 
 使い方（ターミナルを2つ使う）:
@@ -175,37 +288,24 @@ def serve(server_socket):
         try:
             handle(conn)
         except Exception as error:      # handle の中でエラーが起きても、サーバーは動き続ける
-            print(f"エラー：{error!r}")
-
-
-def send(message, host=HOST, port=PORT):
-    """サーバーにつながり、message を送り、返事を文字列で返す。"""
-    # TODO 2: socket.create_connection((host, port)) でつながり、
-    #         message を UTF-8 のバイトにして送り、返事を受け取って文字列に戻そう
-    ...
+            print(f"エラー：{error}")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["server"]:
+    mode = sys.argv[1]                  # server か client
+    if mode == "server":
         with socket.create_server((HOST, PORT)) as server_socket:
             print(f"{HOST}:{PORT} で待っています（Ctrl+C で止まります）")
             serve(server_socket)
-    else:
-        print(send(" ".join(sys.argv[2:]) or "hello"))
 ```
 
-骨組みの`...`の部分を、自分で書きます。
+`HOST`と`PORT`のように、全部大文字の名前は「プログラムの中で変えない値」（定数）を表す習慣です。
 
-- TODO 1：`handle`（サーバー側）　受け取ったデータの前に「echo: 」を付けて送り返す
-- TODO 2：`send`（クライアント側）　つながって、送って、返事を受け取る
+`serve`は完成済みです。`while True:`で、`accept()`で接続を受け取っては`handle`に渡す、をずっとくり返します。
 
-```bash
-cd ~/ultimate-it-hands-on/1-workspace
-source ../.venv/bin/activate
-python check.py B01-NET-003-H2
-```
+TODO 1のヒント：`data = conn.recv(1024)`で受け取り、`conn.sendall(b"echo: " + data)`で返します。`with conn:`の中なので、スペース8つ字下げします。
 
-合格したら、ターミナルを2つ開いて、本当につないでみます。1つ目でサーバーを起動します。
+ターミナルを2つ開きます。1つ目でサーバーを起動します。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -213,21 +313,67 @@ source ../.venv/bin/activate
 python 03-net/03-tcp-port/echo.py server
 ```
 
-2つ目のターミナルから、自分のクライアントと`nc`の両方で送ってみます。
+2つ目のターミナルから、`nc`コマンドで送ってみます。`nc`は、TCPでつないで文字を送るコマンドです（`-w 2`は「2秒で切る」）。
 
 ```bash
-cd ~/ultimate-it-hands-on/1-workspace
-source ../.venv/bin/activate
-python 03-net/03-tcp-port/echo.py client こんにちは
 echo "from nc" | nc -w 2 127.0.0.1 8007
 ```
 
 ```text
-echo: こんにちは
 echo: from nc
 ```
 
-1つ目のターミナルには「`('127.0.0.1', 54321)` からつながりました」のように表示されます。この`54321`は、クライアント側のポート番号です。OSが空いている番号を自動で選ぶので、毎回変わります。終わったら、1つ目のターミナルで`Ctrl+C`を押してサーバーを止めます。
+1つ目のターミナルには「`('127.0.0.1', 54321)` からつながりました」のように表示されます。返事が来れば、STEP 1は完成です。サーバーは動かしたままにしておきます。
+
+### STEP 2：クライアントを作る（send）
+
+`serve`の下に`send`を書き足し、`if __name__ == "__main__":`の中に`else:`のところを書き足します。ファイルの後半は次のとおりです。
+
+```python title="03-net/03-tcp-port/echo.py（STEP 2・後半）"
+def serve(server_socket):
+    # （STEP 1で書いたまま）
+
+
+def send(message, host=HOST, port=PORT):
+    """サーバーにつながり、message を送り、返事を文字列で返す。"""
+    with socket.create_connection((host, port)) as s:
+        # TODO 2: message を UTF-8 のバイトにして送り（s.sendall）、
+        #         返事を受け取って（s.recv(1024)）文字列に戻して返そう
+        ...
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]                  # server か client
+    if mode == "server":
+        with socket.create_server((HOST, PORT)) as server_socket:
+            print(f"{HOST}:{PORT} で待っています（Ctrl+C で止まります）")
+            serve(server_socket)
+    else:
+        message = " ".join(sys.argv[2:])
+        print(send(message))
+```
+
+`send`の引数`host=HOST, port=PORT`は、01章01で試した「引数の初期値」です。省略すると`127.0.0.1`と`8007`になります。
+
+TODO 2のヒント：
+
+- `s.sendall(message.encode("utf-8"))`で送る
+- `s.recv(1024)`で受け取ったバイト列を`.decode("utf-8")`で文字列に戻し、`return`する
+
+保存したら、2つ目のターミナルで、自分のクライアントから送ってみます（1つ目のサーバーは動かしたまま）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-NET-003-H2
+python 03-net/03-tcp-port/echo.py client こんにちは
+```
+
+```text
+echo: こんにちは
+```
+
+終わったら、1つ目のターミナルで`Ctrl+C`を押してサーバーを止めます。
 
 **確認：** `check.py`で2/2になり、2つのターミナルで送受信できれば成功です。
 

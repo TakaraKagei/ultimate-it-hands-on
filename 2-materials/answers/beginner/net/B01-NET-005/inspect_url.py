@@ -13,8 +13,12 @@ def inspect(url):
     # ① URL を分解する（完成済み）
     parts = urlsplit(url)
     host = parts.hostname
-    port = parts.port or 80
-    path = parts.path or "/"
+    port = parts.port
+    if port is None:          # ポートが書いていなければ、HTTP の 80
+        port = 80
+    path = parts.path
+    if path == "":            # パスが書いていなければ、"/"
+        path = "/"
 
     # TODO 1: ② DNS で、host の IPアドレスを調べよう（socket.gethostbyname）
     ip = socket.gethostbyname(host)
@@ -37,7 +41,9 @@ def inspect(url):
 
 
 if __name__ == "__main__":
-    url = sys.argv[1] if len(sys.argv) > 1 else "http://example.com/"
+    url = "http://example.com/"
+    if len(sys.argv) > 1:
+        url = sys.argv[1]
     result = inspect(url)
     print(f"① URLを分解      ホスト={result['host']} ポート={result['port']}")
     print(f"② DNSで名前解決  IPアドレス={result['ip']}")

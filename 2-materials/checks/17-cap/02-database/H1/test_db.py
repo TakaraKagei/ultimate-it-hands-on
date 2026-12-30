@@ -18,18 +18,21 @@ def with_db(test):
             finally:
                 conn.close()
     run.__name__ = test.__name__
+    run.__doc__ = test.__doc__
     return run
 
 
 @with_db
-def test_1_メモを追加する(db, conn):
+def test_1(db, conn):
+    """メモを追加する"""
     first = db.add_note(conn, "SQLのJOIN", 30)
     second = db.add_note(conn, "Gitのブランチ", 45)
     assert (first, second) == (1, 2), f"add_note は追加した id を返そう（1件目 {first}、2件目 {second}）"
 
 
 @with_db
-def test_2_メモを新しい順に取り出す(db, conn):
+def test_2(db, conn):
+    """メモを新しい順に取り出す"""
     db.add_note(conn, "SQLのJOIN", 30)
     db.add_note(conn, "Gitのブランチ", 45)
     notes = db.list_notes(conn)
@@ -40,7 +43,8 @@ def test_2_メモを新しい順に取り出す(db, conn):
 
 
 @with_db
-def test_3_合計時間を求める(db, conn):
+def test_3(db, conn):
+    """合計時間を求める"""
     assert db.total_minutes(conn) == 0, "メモが0件のときは 0 を返そう（COALESCE を使う）"
     db.add_note(conn, "SQLのJOIN", 30)
     db.add_note(conn, "Gitのブランチ", 45)
@@ -48,7 +52,8 @@ def test_3_合計時間を求める(db, conn):
 
 
 @with_db
-def test_4_SQLインジェクションに強い(db, conn):
+def test_4(db, conn):
+    """SQLインジェクションに強い"""
     title = "'); DROP TABLE notes; --"
     db.add_note(conn, title, 10)
     notes = db.list_notes(conn)

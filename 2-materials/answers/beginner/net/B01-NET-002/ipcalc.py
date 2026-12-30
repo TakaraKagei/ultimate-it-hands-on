@@ -18,7 +18,10 @@ def ip_to_int(ip):
 
 def int_to_ip(value):
     """32ビットの整数を "192.168.1.10" の形に戻す（完成済み）。"""
-    return ".".join(str((value >> shift) & 255) for shift in (24, 16, 8, 0))
+    parts = []
+    for shift in [24, 16, 8, 0]:
+        parts.append(str((value >> shift) & 255))   # 8ビットずつ取り出す
+    return ".".join(parts)
 
 
 def network_of(ip, prefix):
@@ -37,7 +40,9 @@ def same_network(a, b, prefix):
 if __name__ == "__main__":
     ip = "192.168.1.10"
     print(f"{ip} は 32ビットの数 {ip_to_int(ip)}（2進数 {ip_to_int(ip):032b}）")
-    print(f"/24 のネットワーク：{network_of(ip, 24)}（答え合わせ：{ipaddress.ip_network(ip + '/24', strict=False).network_address}）")
+    answer = ipaddress.ip_network(ip + "/24", strict=False).network_address   # 答え合わせ用
+    print(f"/24 のネットワーク：{network_of(ip, 24)}（答え合わせ：{answer}）")
     print(f"192.168.1.10 と 192.168.1.200 は同じネットワーク（/24）？ {same_network(ip, '192.168.1.200', 24)}")
     print(f"192.168.1.10 と 192.168.2.10 は同じネットワーク（/24）？ {same_network(ip, '192.168.2.10', 24)}")
-    print(f"\nlocalhost の IPアドレス：{socket.gethostbyname('localhost')}")
+    print()
+    print(f"localhost の IPアドレス：{socket.gethostbyname('localhost')}")

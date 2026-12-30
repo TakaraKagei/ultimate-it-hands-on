@@ -15,20 +15,23 @@ def load():
     return module
 
 
-def test_1_クラウドの料金():
+def test_1():
+    """クラウドの料金"""
     m = load()
     assert m.cloud_monthly(1, 8) == 6000, f"1台・1日8時間なら 1×8×30×25 = 6000 円のはず（{m.cloud_monthly(1, 8)}）"
     assert m.cloud_monthly(2, 24) == 36000, "2台・24時間なら 36000 円のはず"
     assert m.cloud_monthly(3, 0) == 0, "使わなければ 0 円（従量課金）"
 
 
-def test_2_オンプレミスの費用():
+def test_2():
+    """オンプレミスの費用"""
     m = load()
     assert m.onprem_monthly(1) == 15000, f"1台なら 360000÷36 + 5000 = 15000 円のはず（{m.onprem_monthly(1)}）"
     assert m.onprem_monthly(2) == 30000, "2台なら 30000 円のはず"
 
 
-def test_3_安いほうを選ぶ():
+def test_3():
+    """安いほうを選ぶ"""
     m = load()
     assert m.cheaper(1, 8) == "クラウド", "1台・8時間なら、クラウドのほうが安いはず"
     assert m.cheaper(2, 24) == "オンプレミス", "2台・24時間なら、オンプレミスのほうが安いはず"

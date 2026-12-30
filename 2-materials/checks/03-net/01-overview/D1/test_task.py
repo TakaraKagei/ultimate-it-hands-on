@@ -9,21 +9,26 @@ from diagram import Spec
 spec = Spec(__file__)
 
 
-def test_1_図形と矢印を読める():
+def test_1():
+    """図形と矢印を読める"""
     spec.readable()
 
 
-def test_2_必要な部品がある():
+def test_2():
+    """必要な部品がある"""
     spec.parts()
 
 
-def test_3_つながりがある():
+def test_3():
+    """つながりがある"""
     spec.links()
 
 
-def test_4_つないではいけないところ():
+def test_4():
+    """つないではいけないところ"""
     spec.never()
 
 
-def test_5_流れに合う():
+def test_5():
+    """流れに合う"""
     spec.fits()

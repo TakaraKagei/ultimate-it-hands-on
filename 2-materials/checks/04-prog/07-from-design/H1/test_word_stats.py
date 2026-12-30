@@ -19,19 +19,22 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_単語に分ける():
+def test_1():
+    """単語に分ける"""
     m = load("word_stats")
     assert m.split_words("The cat, the DOG!") == ["the", "cat", "the", "dog"]
     assert m.split_words("") == []
 
 
-def test_2_回数を数える():
+def test_2():
+    """回数を数える"""
     m = load("word_stats")
     assert m.count_words(["a", "b", "a"]) == {"a": 2, "b": 1}
     assert m.count_words([]) == {}
 
 
-def test_3_多い順に並べる():
+def test_3():
+    """多い順に並べる"""
     m = load("word_stats")
     counts = {"cat": 3, "dog": 2, "ant": 2, "bee": 1}
     assert m.top_words(counts, 3) == [("cat", 3), ("ant", 2), ("dog", 2)], "同じ回数なら、アルファベット順"

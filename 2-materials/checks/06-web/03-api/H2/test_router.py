@@ -20,7 +20,8 @@ def load(name):
         sys.path.remove(str(TARGET))
 
 
-def test_1_パスの形に合わせる():
+def test_1():
+    """パスの形に合わせる"""
     m = load("router")
     assert m.Router.match("/notes/{id}", "/notes/3") == {"id": "3"}
     assert m.Router.match("/notes/{id}", "/users/3") is None
@@ -28,13 +29,15 @@ def test_1_パスの形に合わせる():
     assert m.Router.match("/a/{x}/b/{y}", "/a/1/b/2") == {"x": "1", "y": "2"}
 
 
-def test_2_関数を呼ぶ():
+def test_2():
+    """関数を呼ぶ"""
     m = load("router")
     assert m.router.dispatch("GET", "/notes/2") == (200, "宿題をする")
     assert m.router.dispatch("GET", "/notes")[0] == 200
 
 
-def test_3_404と405():
+def test_3():
+    """404と405"""
     m = load("router")
     assert m.router.dispatch("GET", "/users") == (404, "Not Found")
     assert m.router.dispatch("DELETE", "/notes/2") == (405, "Method Not Allowed")

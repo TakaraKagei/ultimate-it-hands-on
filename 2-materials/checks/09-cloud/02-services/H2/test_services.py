@@ -22,7 +22,8 @@ def load(name):
 import tempfile
 
 
-def test_1_保存して取り出す():
+def test_1():
+    """保存して取り出す"""
     m = load("services")
     s = m.ObjectStorage(tempfile.mkdtemp())
     s.put("a/b.txt", "こんにちは")
@@ -31,7 +32,8 @@ def test_1_保存して取り出す():
     assert s.get("a/b.txt") == "上書き", "同じキーなら上書きする"
 
 
-def test_2_キーの一覧():
+def test_2():
+    """キーの一覧"""
     m = load("services")
     s = m.ObjectStorage(tempfile.mkdtemp())
     for k in ["photos/2.jpg", "docs/x.txt", "photos/1.jpg"]:
@@ -40,13 +42,15 @@ def test_2_キーの一覧():
     assert s.list() == ["docs/x.txt", "photos/1.jpg", "photos/2.jpg"]
 
 
-def test_3_順番に振り分ける():
+def test_3():
+    """順番に振り分ける"""
     m = load("services")
     lb = m.LoadBalancer(["A", "B", "C"])
     assert [lb.next_server() for _ in range(4)] == ["A", "B", "C", "A"]
 
 
-def test_4_止まったサーバーを飛ばす():
+def test_4():
+    """止まったサーバーを飛ばす"""
     m = load("services")
     lb = m.LoadBalancer(["A", "B", "C"])
     lb.mark_down("B")

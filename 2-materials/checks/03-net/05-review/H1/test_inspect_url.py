@@ -42,7 +42,8 @@ def start_http():
     return server.server_address[1]
 
 
-def test_1_ローカルのサーバーを調べる():
+def test_1():
+    """ローカルのサーバーを調べる"""
     m = load("inspect_url")
     port = start_http()
     r = m.inspect(f"http://localhost:{port}/")
@@ -52,7 +53,8 @@ def test_1_ローカルのサーバーを調べる():
     assert r["connect_ms"] >= 0
 
 
-def test_2_存在しないページ():
+def test_2():
+    """存在しないページ"""
     m = load("inspect_url")
     port = start_http()
     assert m.inspect(f"http://127.0.0.1:{port}/nothing")["status"] == 404

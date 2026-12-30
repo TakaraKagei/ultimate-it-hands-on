@@ -17,13 +17,15 @@ def load():
     return module
 
 
-def test_1_点数を付ける():
+def test_1():
+    """点数を付ける"""
     m = load()
     assert m.score("有給休暇", "有給休暇は10日") == 3, "「有給」「給休」「休暇」の3つが共通するはず"
     assert m.score("社員食堂", "有給休暇は10日") == 0, "共通する並びがなければ 0"
 
 
-def test_2_近い順に並べる():
+def test_2():
+    """近い順に並べる"""
     m = load()
     results = m.search("有給休暇は何日前までに申請しますか？", DOCS)
     assert results is not None and len(results) == 3, "3つの資料すべての結果を返そう"
@@ -33,7 +35,8 @@ def test_2_近い順に並べる():
     assert points == sorted(points, reverse=True), f"点数の大きい順に並べよう：{points}"
 
 
-def test_3_プロンプトを作る():
+def test_3():
+    """プロンプトを作る"""
     m = load()
     prompt = m.build_prompt("質問A", "doc.md", "本文B\n")
     assert prompt is not None, "build_prompt が何も返していません"

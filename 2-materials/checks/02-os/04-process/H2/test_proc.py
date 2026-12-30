@@ -24,7 +24,8 @@ from pathlib import Path as _P
 LOG = WORKSPACE / "02-os" / "sandbox" / "logs" / "app.log"
 
 
-def test_1_プロセスを起動して止める():
+def test_1():
+    """プロセスを起動して止める"""
     m = load("proc")
     pid, running, code = m.start_and_stop()
     assert pid > 0
@@ -32,6 +33,7 @@ def test_1_プロセスを起動して止める():
     assert code is not None and code != 0, "terminate で止め、wait で終わるのを待とう"
 
 
-def test_2_ログのレベルを数える():
+def test_2():
+    """ログのレベルを数える"""
     m = load("proc")
     assert m.count_levels(LOG) == {"INFO": 5, "WARN": 1, "ERROR": 1}

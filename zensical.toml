@@ -53,6 +53,7 @@ nav = [
       "beginner/04-prog/05-algorithm.md",
       "beginner/04-prog/06-test.md",
       "beginner/04-prog/07-from-design.md",
+      "beginner/04-prog/08-class.md",
     ] },
     { "05 Git・GitHub" = [
       "beginner/05-git/index.md",

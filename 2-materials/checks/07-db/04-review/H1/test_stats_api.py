@@ -56,20 +56,23 @@ def get(url):
         return e.code, json.loads(e.read())
 
 
-def test_1_カテゴリごとの売上():
+def test_1():
+    """カテゴリごとの売上"""
     m = load("stats_api")
     conn = fresh_db()
     assert conn.execute(m.CATEGORY_SQL).fetchall() == [("果物", 2050), ("飲み物", 440)], \
         "果物：150×3＋100×5＋80×10＋150×2＝2050、飲み物：200×1＋120×2＝440"
 
 
-def test_2_客ごとの合計():
+def test_2():
+    """客ごとの合計"""
     m = load("stats_api")
     conn = fresh_db()
     assert conn.execute(m.CUSTOMER_SQL, (1,)).fetchone() == ("山田", 650)
 
 
-def test_3_APIで返す():
+def test_3():
+    """APIで返す"""
     m = load("stats_api")
     base = start(m)
     assert get(base + "/stats/category") == (200, [{"category": "果物", "sales": 2050}, {"category": "飲み物", "sales": 440}])

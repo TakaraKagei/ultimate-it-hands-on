@@ -4,7 +4,7 @@ title: 文字コードと文字化け
 level: 初級
 area: コンピュータ基礎
 required: true
-time_min: 45
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -73,7 +73,7 @@ UTF-8では、英字は1バイト、日本語の多くの文字は3バイトで�
 
 ## やってみよう　`B01-COMP-003-H1`
 
-Pythonの対話モードで、文字を0と1（バイト）にしてみます。
+Pythonの対話モードで、文字を0と1（バイト）にしてみます。次の例は、1行ずつ打ちます（`>>>`は打たない）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -81,16 +81,16 @@ source ../.venv/bin/activate
 python
 ```
 
-```python
-"A".encode("utf-8")
-"あ".encode("utf-8")
-len("あ".encode("utf-8"))
+```pycon
+>>> "A".encode("utf-8")
+>>> "あ".encode("utf-8")
+>>> len("あ".encode("utf-8"))
 ```
 
 | 命令 | 意味 |
 |---|---|
 | `"あ".encode("utf-8")` | 「あ」をUTF-8でバイトにする |
-| `len(...)` | 長さ（ここではバイト数）を数える |
+| `len(...)` | 長さを数える。文字列なら文字数、バイト列ならバイト数 |
 
 **確認：** 次のように表示されれば成功です。`\xe3`は、1バイトを**16進数**で表したものです。16進数は、0〜9とa〜fの16種類の文字で数を表す書き方で、1バイト（8ビット）をちょうど2けたで書けます（`e3`は10進数の227、2進数の`11100011`）。
 
@@ -107,11 +107,16 @@ b'\xe3\x81\x82'
 
 UTF-8で保存した「こんにちは」を、Shift_JISのルールで読んでみます。
 
-```python
-data = "こんにちは".encode("utf-8")
-data.decode("shift_jis", errors="replace")
-data.decode("utf-8")
+```pycon
+>>> data = "こんにちは".encode("utf-8")
+>>> data.decode("shift_jis", errors="replace")
+>>> data.decode("utf-8")
 ```
+
+| 命令 | 意味 |
+|---|---|
+| `バイト列.decode("shift_jis", errors="replace")` | バイト列を、Shift_JISのルールで文字に戻す。`errors="replace"`は、読めないところを別の文字に置きかえて、エラーで止まらないようにする指定 |
+| `バイト列.decode("utf-8")` | バイト列を、UTF-8のルールで文字に戻す |
 
 **確認：** 1つ目は文字化けし、2つ目は正しく表示されます。
 
@@ -129,6 +134,97 @@ data.decode("utf-8")
     友達からもらったファイルが文字化けしていたら、どうすれば正しく読めそうですか。
 
 終わったら`exit()`で対話モードを終了します。
+
+## H2で使う書き方を小さく試そう
+
+H2で使う書き方を、先に対話モードで試します。H1の対話モードを終了していたら、もう一度`python`で開きます。
+
+### 文字の番号を調べる
+
+`ord(文字)`は、その文字の番号（コードポイント）を返します。Pythonでは、数を`0x`で始めると16進数として書けます。`0x7F`は10進数の127です。`<=`は「以下」を表します。
+
+```pycon
+>>> ord("A")
+65
+>>> ord("あ")
+12354
+>>> 0x7F
+127
+>>> ord("A") <= 0x7F
+True
+>>> ord("あ") <= 0x7F
+False
+```
+
+### 当てはまったところで返す
+
+関数の中で`return`が実行されると、そこで関数は終わります。そのため、`if`を上から順に並べて、当てはまったところで`return`すると、`elif`を使わなくても「最初に当てはまったところだけ」になります。
+
+```pycon
+>>> def size(n):
+...     if n <= 10:
+...         return "小"
+...     if n <= 100:
+...         return "中"
+...     return "大"
+...
+>>> size(5)
+'小'
+>>> size(50)
+'中'
+>>> size(500)
+'大'
+```
+
+### 1つずつ足して合計する
+
+`for`で1つずつ取り出しながら、`+=`で足していくと合計を求められます。合計を入れる変数は、`for`の前で0にしておきます。
+
+```pycon
+>>> total = 0
+>>> for n in [3, 1, 2]:
+...     total += n
+...
+>>> total
+6
+```
+
+### リストに足して、文字列につなぐ
+
+`リスト.append(値)`は、リストの最後に要素を1つ足します。空のリスト`[]`から始めて、`for`の中で足していくのがよくある使い方です。
+
+`"区切り".join(リスト)`は、文字列のリストを、区切りの文字列でつないで1つの文字列にします。
+
+```pycon
+>>> parts = []
+>>> parts.append("E3")
+>>> parts.append("81")
+>>> parts
+['E3', '81']
+>>> " ".join(parts)
+'E3 81'
+>>> "-".join(["a", "b", "c"])
+'a-b-c'
+```
+
+### バイトを1つずつ取り出す
+
+`encode`で作ったバイト列を`for`で回すと、1バイトずつ、0〜255の数として取り出せます。
+
+f文字列の中で`{数:02X}`と書くと、2けたの16進数（大文字）で表示します。`02`は「2けたにそろえて、足りなければ前を0で埋める」、`X`は「16進数」という意味です。
+
+```pycon
+>>> for b in "あ".encode("utf-8"):
+...     print(b, f"{b:02X}")
+...
+227 E3
+129 81
+130 82
+>>> f"{65:04X}"
+'0041'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## UTF-8の規則を自分で書こう　`B01-COMP-003-H2`
 
@@ -179,27 +275,37 @@ def utf8_length(ch):
 
 def count_bytes(text):
     """文字列 text 全体を UTF-8 で表したときのバイト数を返す。"""
-    # TODO 2: 1文字ずつ utf8_length を足していこう
-    return ...
+    total = 0
+    for ch in text:
+        # TODO 2: 1文字ずつ utf8_length を足していこう
+        ...
+    return total
 
 
 def to_hex(ch):
     """文字を UTF-8 のバイトにして、16進数で表示する（完成済み）。"""
-    return " ".join(f"{b:02X}" for b in ch.encode("utf-8"))
+    parts = []
+    for b in ch.encode("utf-8"):
+        parts.append(f"{b:02X}")
+    return " ".join(parts)
 
 
 if __name__ == "__main__":
     for ch in ["A", "é", "あ", "漢", "😀"]:
-        print(f"{ch}  番号 U+{ord(ch):04X}  自分の計算 {utf8_length(ch)}バイト"
-              f"  Pythonの答え {len(ch.encode('utf-8'))}バイト  中身 {to_hex(ch)}")
+        mine = utf8_length(ch)
+        answer = len(ch.encode("utf-8"))
+        print(f"{ch}  番号 U+{ord(ch):04X}  自分の計算 {mine}バイト  Pythonの答え {answer}バイト  中身 {to_hex(ch)}")
     text = "Hello、世界"
-    print(f"\n「{text}」は {len(text)}文字、{count_bytes(text)}バイト")
+    print()
+    print(f"「{text}」は {len(text)}文字、{count_bytes(text)}バイト")
 ```
 
 骨組みの`...`の部分を、自分で書きます。ファイルの最初に、番号の範囲とバイト数の表があります。
 
 - TODO 1：`utf8_length`　番号の範囲から、1〜4を返す
-- TODO 2：`count_bytes`　文字列全体のバイト数
+- TODO 2：`count_bytes`　1文字ずつ`utf8_length`を呼び、`total`に足していく
+
+`to_hex`は完成済みです。上で試した`append`と`join`で、バイトを1つずつ16進数にしてつないでいます。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

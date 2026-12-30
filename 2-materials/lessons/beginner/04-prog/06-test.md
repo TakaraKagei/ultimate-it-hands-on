@@ -4,7 +4,7 @@ title: テストと開発の流れ
 level: 初級
 area: プログラミング・CS
 required: true
-time_min: 45
+time_min: 50
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -63,6 +63,25 @@ def test_add():
 
 - 関数名を`test_`で始めると、pytestがテストとして見つけて実行する
 - `assert 条件`は「この条件が正しいはず」という宣言。正しくなければテストが失敗する
+- 関数名は、半角の英字・数字・`_`で付けるのがふつうです（`test_boundaries`など）。日本語の名前も動きますが、ほかの人やツールが扱いにくくなるので使いません
+
+`assert`は、対話モードでも試せます。条件が正しければ何も起きず、正しくなければ`AssertionError`というエラーになります。pytestは、このエラーが起きたテストを「失敗」と数えます。
+
+```pycon
+>>> assert 2 + 3 == 5
+>>> assert 2 + 3 == 6
+Traceback (most recent call last):
+  ...
+AssertionError
+```
+
+「エラーが起きること」を確かめたいときは、`with pytest.raises(エラーの名前):`を使います。字下げした中でそのエラーが起きれば合格、起きなければ失敗です。
+
+```python
+def test_negative_price():
+    with pytest.raises(ValueError):
+        price_with_tax(-100)
+```
 
 このように、関数などの小さな部品を1つずつ確かめるテストを**単体テスト**（ユニットテスト）と呼びます。部品を組み合わせた全体を確かめるテストもあります（中級）。
 
@@ -172,15 +191,13 @@ def test_A():
 
 # TODO 1: 境目の点数（80, 79, 70, 60, 59）で、正しい評価が返るか確かめるテストを書こう
 # ヒント：関数名は test_ で始める
-def test_境目():
+def test_boundaries():
     ...
 
 
 # TODO 2: 0〜100 以外（例：-1 や 101）で ValueError が起きることを確かめるテストを書こう
-# ヒント：
-#   with pytest.raises(ValueError):
-#       grade(-1)
-def test_範囲外():
+# ヒント：上の「仕組みを知ろう」の pytest.raises の形
+def test_out_of_range():
     ...
 ```
 

@@ -31,26 +31,30 @@ def fresh_db(path=":memory:"):
     return conn
 
 
-def test_1_条件で残す():
+def test_1():
+    """条件で残す"""
     m = load("mini_select")
     rows = m.load_table(fresh_db(), "products")
     assert [r["name"] for r in m.where(rows, "category", "果物")] == ["りんご", "バナナ", "みかん"]
 
 
-def test_2_並べ替える():
+def test_2():
+    """並べ替える"""
     m = load("mini_select")
     rows = m.load_table(fresh_db(), "products")
     assert [r["price"] for r in m.order_by(rows, "price")] == [80, 100, 120, 150, 200]
     assert [r["price"] for r in m.order_by(rows, "price", desc=True)][0] == 200
 
 
-def test_3_列を取り出す():
+def test_3():
+    """列を取り出す"""
     m = load("mini_select")
     rows = m.load_table(fresh_db(), "products")
     assert m.select(rows[:2], ["name", "price"]) == [("りんご", 150), ("バナナ", 100)]
 
 
-def test_4_SQLとPythonが同じ結果():
+def test_4():
+    """SQLとPythonが同じ結果"""
     m = load("mini_select")
     conn = fresh_db()
     py = m.select(m.order_by(m.where(m.load_table(conn, "products"), "category", "飲み物"), "price"), ["name", "price"])

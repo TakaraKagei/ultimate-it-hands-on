@@ -23,18 +23,21 @@ def load():
     return module
 
 
-def test_1_エラー率():
+def test_1():
+    """エラー率"""
     m = load()
     assert m.error_rate(SMALL) == 50.0, f"4件中2件が500以上なので50.0のはずですが、{m.error_rate(SMALL)} でした（404はサーバーのエラーではありません）"
     assert m.error_rate(m.load(LOG)) == 13.2, "access.log のエラー率は13.2のはずです"
 
 
-def test_2_平均応答時間():
+def test_2():
+    """平均応答時間"""
     m = load()
     assert m.average_ms(SMALL) == 25, f"(10+40+20+31)/4 = 25.25 なので25のはずですが、{m.average_ms(SMALL)} でした"
 
 
-def test_3_最初のエラー():
+def test_3():
+    """最初のエラー"""
     m = load()
     assert m.first_error_time(SMALL) == "t2", "最初の500以上は t2 のはずです"
     assert m.first_error_time(SMALL[:1]) is None, "エラーがないときは None を返そう"

@@ -28,7 +28,8 @@ ROWS = [
 ]
 
 
-def test_1_読み込む():
+def test_1():
+    """読み込む"""
     m = load("load_db")
     conn = sqlite3.connect(":memory:")
     assert m.load(ROWS, conn) == 3
@@ -37,7 +38,8 @@ def test_1_読み込む():
     assert conn.execute("SELECT COUNT(*) FROM sales").fetchone()[0] == 3
 
 
-def test_2_店ごとに集計する():
+def test_2():
+    """店ごとに集計する"""
     m = load("load_db")
     conn = sqlite3.connect(":memory:")
     m.load(ROWS, conn)

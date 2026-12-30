@@ -23,14 +23,16 @@ def load(name):
 ROWS = [{"id": 1, "city": "東京"}, {"id": 2, "city": "大阪"}, {"id": 3, "city": "東京"}]
 
 
-def test_1_インデックスを作る():
+def test_1():
+    """インデックスを作る"""
     m = load("index_tx")
     index = m.build_index(ROWS, "city")
     assert [r["id"] for r in index["東京"]] == [1, 3]
     assert [r["id"] for r in index["大阪"]] == [2]
 
 
-def test_2_インデックスで探す():
+def test_2():
+    """インデックスで探す"""
     m = load("index_tx")
     index = m.build_index(ROWS, "city")
     found, checks = m.search(index, "東京")
@@ -38,14 +40,16 @@ def test_2_インデックスで探す():
     assert m.search(index, "福岡") == ([], 1), "ないときは空のリスト"
 
 
-def test_3_振り込みが成功する():
+def test_3():
+    """振り込みが成功する"""
     m = load("index_tx")
     conn = m.setup_accounts()
     m.transfer(conn, "山田", "佐藤", 300)
     assert m.balances(conn) == {"佐藤": 800, "山田": 700}
 
 
-def test_4_失敗したら全部取り消す():
+def test_4():
+    """失敗したら全部取り消す"""
     m = load("index_tx")
     conn = m.setup_accounts()
     try:

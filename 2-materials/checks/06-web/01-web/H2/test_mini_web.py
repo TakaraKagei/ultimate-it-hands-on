@@ -20,25 +20,29 @@ def load(name):
         sys.path.remove(str(TARGET))
 
 
-def test_1_URLを分解する():
+def test_1():
+    """URLを分解する"""
     m = load("mini_web")
     assert m.parse_url("https://example.com:8443/search?q=it&page=2#top") == {
         "scheme": "https", "host": "example.com", "port": 8443, "path": "/search", "query": {"q": "it", "page": "2"}}
 
 
-def test_2_ポートを省略したURL():
+def test_2():
+    """ポートを省略したURL"""
     m = load("mini_web")
     assert m.parse_url("https://example.com/")["port"] == 443, "https の決まったポートは 443"
     assert m.parse_url("http://example.com")["port"] == 80, "http の決まったポートは 80"
     assert m.parse_url("http://example.com")["path"] == "/"
 
 
-def test_3_日本語のクエリ():
+def test_3():
+    """日本語のクエリ"""
     m = load("mini_web")
     assert m.parse_query("name=%E5%A4%AA%E9%83%8E") == {"name": "太郎"}, "unquote で %E5… を日本語に戻そう"
 
 
-def test_4_静的なページと動的なページ():
+def test_4():
+    """静的なページと動的なページ"""
     m = load("mini_web")
     assert m.make_response("/hello?name=%E8%8A%B1%E5%AD%90") == (200, "<h1>こんにちは、花子さん</h1>")
     assert m.make_response("/hello") == (200, "<h1>こんにちは、ゲストさん</h1>")

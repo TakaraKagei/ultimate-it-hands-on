@@ -123,7 +123,8 @@ def call(mod, name, fake, *args, **kw):
     return getattr(mod, name)(fake, *args, **kw) if True else None
 
 
-def test_1_バケットの中身をMD5で一覧にする():
+def test_1():
+    """バケットの中身をMD5で一覧にする"""
     for name in providers():
         m = load_with_fakes(name)
         objects = {"a.txt": b"hello", "b.txt": b"x", "c/d.txt": b"y"}
@@ -133,7 +134,8 @@ def test_1_バケットの中身をMD5で一覧にする():
         assert set(inv) == set(objects), f"{name}：一覧のキーが違います：{sorted(inv)}（ページが複数あっても、すべて集めます）"
 
 
-def test_2_applyなしでは何も変えない():
+def test_2():
+    """applyなしでは何も変えない"""
     for name in providers():
         m = load_with_fakes(name)
         folder = make_folder({"a.txt": "hello", "new.txt": "new"})
@@ -143,7 +145,8 @@ def test_2_applyなしでは何も変えない():
         assert fake.calls == [], f"{name}：apply なしなのに、バケットを変えています：{fake.calls}"
 
 
-def test_3_applyでバケットが手元と同じになる():
+def test_3():
+    """applyでバケットが手元と同じになる"""
     for name in providers():
         m = load_with_fakes(name)
         folder = make_folder({"a.txt": "hello", "b.txt": "changed", "sub/c.txt": "new"})

@@ -22,21 +22,24 @@ def last_error_line(stderr: str) -> str:
     return lines[-1] if lines else ""
 
 
-def test_1_エラーなく動く():
+def test_1():
+    """エラーなく動く"""
     result = run_source(TASK.read_text(encoding="utf-8"))
     assert result.returncode == 0, (
         "task.py を実行するとエラーになります → " + last_error_line(result.stderr)
     )
 
 
-def test_2_税込み合計が正しい():
+def test_2():
+    """税込み合計が正しい"""
     result = run_source(TASK.read_text(encoding="utf-8"))
     assert "税込み合計: 396 円" in result.stdout, (
         f"「税込み合計: 396 円」と表示されるはずですが、表示は「{result.stdout.strip()}」でした"
     )
 
 
-def test_3_値段を変えても正しく計算できる():
+def test_3():
+    """値段を変えても正しく計算できる"""
     source = TASK.read_text(encoding="utf-8")
     assert "price = 120" in source, "「price = 120」の行は変えずに残してください"
     result = run_source(source.replace("price = 120", "price = 250", 1))

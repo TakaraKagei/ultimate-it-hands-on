@@ -9,8 +9,10 @@ def resolve(cwd, path):
     """
     if path.startswith("/"):
         parts = []                       # 絶対パスなら、cwd は使わない
+    elif cwd == "/":
+        parts = []                       # cwd が一番上なら、空から始める
     else:
-        parts = cwd.strip("/").split("/") if cwd != "/" else []
+        parts = cwd.strip("/").split("/")
     for name in path.split("/"):
         if name in ("", "."):
             continue                     # 「//」や「.」（今の場所）は何もしない
@@ -27,12 +29,13 @@ def resolve(cwd, path):
 def find_files(folder, ext):
     """folder の中（下の階層もすべて）から、拡張子が ext のファイルのパスを、名前順のリストで返す。"""
     found = []
-    for entry in sorted(os.scandir(folder), key=lambda e: e.name):
-        if entry.is_dir():
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if os.path.isdir(path):
             # TODO 2: フォルダなら、その中も同じように探して、結果を found に足す（自分自身を呼ぶ）
-            found += find_files(entry.path, ext)
-        elif entry.name.endswith(ext):
-            found.append(entry.path)
+            found += find_files(path, ext)
+        elif name.endswith(ext):
+            found.append(path)
     return found
 
 

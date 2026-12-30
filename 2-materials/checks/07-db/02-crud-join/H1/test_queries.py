@@ -31,20 +31,23 @@ def run(sql):
         raise AssertionError(f"SQLがエラーになります → {error}")
 
 
-def test_1_100円以上の商品を高い順に():
+def test_1():
+    """100円以上の商品を高い順に"""
     _, rows = run(load().Q1)
     expected = [("牛乳", 200), ("りんご", 150), ("お茶", 120), ("バナナ", 100)]
     assert rows == expected, f"結果が違います。\n     期待：{expected}\n     実際：{rows}\n     100円ちょうど（バナナ）も含むか、並び順（DESC）を確認しよう"
 
 
-def test_2_JOINで注文の一覧():
+def test_2():
+    """JOINで注文の一覧"""
     _, rows = run(load().Q2)
     expected = [("山田", "りんご", 3), ("山田", "牛乳", 1), ("佐藤", "バナナ", 5),
                 ("鈴木", "みかん", 10), ("鈴木", "りんご", 2), ("佐藤", "お茶", 2)]
     assert rows == expected, f"結果が違います。\n     期待：{expected}\n     実際：{rows}"
 
 
-def test_3_みかんだけ値段を変える():
+def test_3():
+    """みかんだけ値段を変える"""
     conn, _ = run(load().Q3)
     prices = dict(conn.execute("SELECT name, price FROM products"))
     assert prices["みかん"] == 90, f"みかんの値段が90円になっていません（{prices['みかん']}円）"

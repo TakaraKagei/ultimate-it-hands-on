@@ -4,7 +4,7 @@ title: 第1部 確認問題
 level: 初級
 area: ネットワーク
 required: true
-time_min: 45
+time_min: 55
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -73,6 +73,65 @@ flowchart TD
   T -->|"④ GET を送る<br>（HTTP）"| S["ステータスコード"]
 ```
 
+### この演習で新しく使う書き方を小さく試そう
+
+ほとんどは、これまでのH2で使った書き方です。新しく使うものだけ、先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`urllib.parse`モジュールの`urlsplit(URL)`は、URLを部品に分けます。`from モジュール名 import 名前`と書くと、`モジュール名.`を付けずに、その名前だけで使えます。
+
+```pycon
+>>> from urllib.parse import urlsplit
+>>> parts = urlsplit("http://example.com:8080/news")
+>>> parts.hostname
+'example.com'
+>>> parts.port
+8080
+>>> parts.path
+'/news'
+>>> parts = urlsplit("http://example.com")
+>>> parts.port is None
+True
+>>> parts.path
+''
+```
+
+URLにポートが書いていなければ`parts.port`は`None`、パスが書いていなければ`parts.path`は空の文字列`""`になります。
+
+`time`モジュールの`time.perf_counter()`は、時間を測るための「ストップウォッチの今の値」（秒）を返します。始まりと終わりの値の差が、かかった時間です。`round(数, 1)`は、小数第1位までに丸めます。
+
+```pycon
+>>> import time
+>>> start = time.perf_counter()
+>>> time.sleep(0.2)
+>>> elapsed_ms = (time.perf_counter() - start) * 1000
+>>> round(elapsed_ms, 1)
+210.3
+```
+
+結果は、毎回少しずつ違います。
+
+辞書は、`{キー: 値, キー: 値}`の形で、最初から中身を書いて作れます。
+
+f文字列の中で辞書の値を取り出すときは、キーを`'`で囲みます（外側の`"`とぶつからないように）。
+
+```pycon
+>>> result = {"host": "example.com", "status": 200}
+>>> result["status"]
+200
+>>> f"ステータスコード={result['status']}"
+'ステータスコード=200'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `03-net/05-review/inspect_url.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -101,8 +160,12 @@ def inspect(url):
     # ① URL を分解する（完成済み）
     parts = urlsplit(url)
     host = parts.hostname
-    port = parts.port or 80
-    path = parts.path or "/"
+    port = parts.port
+    if port is None:          # ポートが書いていなければ、HTTP の 80
+        port = 80
+    path = parts.path
+    if path == "":            # パスが書いていなければ、"/"
+        path = "/"
 
     # TODO 1: ② DNS で、host の IPアドレスを調べよう（socket.gethostbyname）
     ip = ...
@@ -123,7 +186,9 @@ def inspect(url):
 
 
 if __name__ == "__main__":
-    url = sys.argv[1] if len(sys.argv) > 1 else "http://example.com/"
+    url = "http://example.com/"
+    if len(sys.argv) > 1:
+        url = sys.argv[1]
     result = inspect(url)
     print(f"① URLを分解      ホスト={result['host']} ポート={result['port']}")
     print(f"② DNSで名前解決  IPアドレス={result['ip']}")
@@ -135,7 +200,7 @@ if __name__ == "__main__":
 
 - TODO 1：DNSで、ホスト名をIPアドレスにする
 - TODO 2：TCPでつながる
-- TODO 3：HTTPで頼み、ステータスコードを取り出す
+- TODO 3：HTTPで頼み、ステータスコードを取り出す（03章04の`parse_response`と同じ考え方。返事を`\r\n`で分けた最初の1行を、空白で分けた2つ目）
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

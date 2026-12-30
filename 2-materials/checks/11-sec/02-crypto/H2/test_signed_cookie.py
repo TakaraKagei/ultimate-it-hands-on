@@ -19,19 +19,22 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_署名は決まった値():
+def test_1():
+    """署名は決まった値"""
     m = load("signed_cookie")
     assert len(m.sign("yamada")) == 64, "SHA-256 の16進数は64文字"
     assert m.sign("yamada") == m.sign("yamada"), "同じ値なら同じ署名"
     assert m.sign("yamada") != m.sign("admin")
 
 
-def test_2_正しいCookieは読める():
+def test_2():
+    """正しいCookieは読める"""
     m = load("signed_cookie")
     assert m.read_cookie(m.make_cookie("yamada")) == "yamada"
 
 
-def test_3_書き換えを見破る():
+def test_3():
+    """書き換えを見破る"""
     m = load("signed_cookie")
     cookie = m.make_cookie("yamada")
     assert m.read_cookie(cookie.replace("yamada", "admin", 1)) is None, "ユーザー名を書き換えたら None"

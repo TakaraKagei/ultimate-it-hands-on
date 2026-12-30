@@ -37,27 +37,31 @@ def call_with_timeout(f, *args):
     return result["value"]
 
 
-def test_1_ファイルを読み込める():
+def test_1():
+    """ファイルを読み込める"""
     try:
         load()
     except SyntaxError as e:
         raise AssertionError(f"task.py に書き方の誤りがあります（{e.lineno}行目）。____ が残っていないか確認しよう")
 
 
-def test_2_見つかる():
+def test_2():
+    """見つかる"""
     f = load().binary_search
     for target in [1, 500, 1000, 737]:
         pos, _ = call_with_timeout(f, NUMBERS, target)
         assert pos == target - 1, f"{target} の位置は {target - 1} のはずですが、{pos} が返りました"
 
 
-def test_3_見つからない():
+def test_3():
+    """見つからない"""
     f = load().binary_search
     pos, _ = call_with_timeout(f, NUMBERS, 2000)
     assert pos == -1, "リストにない数を探したときは -1 を返すはずです"
 
 
-def test_4_少ない回数で見つかる():
+def test_4():
+    """少ない回数で見つかる"""
     f = load().binary_search
     worst = max(call_with_timeout(f, NUMBERS, t)[1] for t in NUMBERS)
     assert worst <= 10, f"1000個から探すとき、二分探索なら10回以内で終わるはずですが、最大 {worst} 回かかりました"

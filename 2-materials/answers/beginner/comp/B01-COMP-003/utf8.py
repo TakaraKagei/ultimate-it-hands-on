@@ -23,18 +23,26 @@ def utf8_length(ch):
 
 def count_bytes(text):
     """文字列 text 全体を UTF-8 で表したときのバイト数を返す。"""
-    # TODO 2: 1文字ずつ utf8_length を足していこう
-    return sum(utf8_length(ch) for ch in text)
+    total = 0
+    for ch in text:
+        # TODO 2: 1文字ずつ utf8_length を足していこう
+        total += utf8_length(ch)
+    return total
 
 
 def to_hex(ch):
     """文字を UTF-8 のバイトにして、16進数で表示する（完成済み）。"""
-    return " ".join(f"{b:02X}" for b in ch.encode("utf-8"))
+    parts = []
+    for b in ch.encode("utf-8"):
+        parts.append(f"{b:02X}")
+    return " ".join(parts)
 
 
 if __name__ == "__main__":
     for ch in ["A", "é", "あ", "漢", "😀"]:
-        print(f"{ch}  番号 U+{ord(ch):04X}  自分の計算 {utf8_length(ch)}バイト"
-              f"  Pythonの答え {len(ch.encode('utf-8'))}バイト  中身 {to_hex(ch)}")
+        mine = utf8_length(ch)
+        answer = len(ch.encode("utf-8"))
+        print(f"{ch}  番号 U+{ord(ch):04X}  自分の計算 {mine}バイト  Pythonの答え {answer}バイト  中身 {to_hex(ch)}")
     text = "Hello、世界"
-    print(f"\n「{text}」は {len(text)}文字、{count_bytes(text)}バイト")
+    print()
+    print(f"「{text}」は {len(text)}文字、{count_bytes(text)}バイト")

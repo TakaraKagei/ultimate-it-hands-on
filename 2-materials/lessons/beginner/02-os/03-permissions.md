@@ -4,7 +4,7 @@ title: 権限とユーザー
 level: 初級
 area: OS・Linux
 required: true
-time_min: 45
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -129,6 +129,107 @@ ls -l scripts
 
 **確認：** 権限が`-rwxr-xr-x`に変わり、`こんにちは、あなたの名前 さん！`と表示されれば成功です。
 
+## H2で使う書き方を小さく試そう
+
+H2では、権限の数字をビットとして調べたり、記号の文字列を3文字ずつ切り出したりします。使う書き方を、先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### ビットのAND（&）
+
+`a & b`は、2つの数を2進数で並べて、**両方が1のビットだけを1にした数**を返します（ビットのAND）。`5`は2進数で`101`、`4`は`100`なので、`5 & 4`は`100`（＝4）になります。`5 & 2`は、重なるビットがないので0です。
+
+```pycon
+>>> bin(5)
+'0b101'
+>>> 5 & 4
+4
+>>> 5 & 2
+0
+>>> 5 & 1
+1
+```
+
+数の`0`は、`if`の条件では「成り立たない」として扱われます。0以外の数は「成り立つ」です。そのため`if d & 4:`は、「`d`に4のビットが入っていれば」という意味になります。
+
+```pycon
+>>> d = 5
+>>> if d & 4:
+...     print("r が入っている")
+...
+r が入っている
+>>> if d & 2:
+...     print("w が入っている")
+...
+```
+
+### 番号を一定の間隔で作る
+
+`range(始まり, 終わり, 間隔)`は、始まりから終わりの**手前まで**、間隔ごとの数を作ります。`for`と組み合わせて使います。中身を見るときは`list(...)`でリストにします。
+
+```pycon
+>>> list(range(0, 9, 3))
+[0, 3, 6]
+>>> for i in range(0, 9, 3):
+...     print(i)
+...
+0
+3
+6
+```
+
+### 文字列の一部を切り出す（スライス）
+
+文字列も、リストと同じように番号で1文字を取り出せます。`文字列[a:b]`と書くと、a番目から**b番目の手前まで**を切り出せます。これを**スライス**といいます。
+
+```pycon
+>>> s = "rw-r--r--"
+>>> s[0]
+'r'
+>>> s[1]
+'w'
+>>> s[0:3]
+'rw-'
+>>> s[3:6]
+'r--'
+>>> i = 6
+>>> s[i:i + 3]
+'r--'
+```
+
+### 8進数で表す
+
+権限の数字`755`は、8進数（0〜7の8種類で数を表す書き方）です。Pythonでは`0o`で始めると8進数として書けます。
+
+f文字列の中で`{数:03o}`と書くと、3けたの8進数で表示します（`o`は8進数、`03`は3けたにそろえて前を0で埋める）。
+
+```pycon
+>>> 0o755
+493
+>>> f"{493:03o}"
+'755'
+>>> f"{0o644:03o}"
+'644'
+```
+
+### ファイルの権限を調べる
+
+`os.stat(パス)`は、ファイルの情報（大きさ・更新した時刻・権限など）を返します。その`.st_mode`には、ファイルの種類と権限が1つの数として入っています。`stat`モジュールの`stat.S_IMODE(数)`で、そこから権限の部分だけを取り出せます。
+
+```pycon
+>>> import os
+>>> import stat
+>>> mode = stat.S_IMODE(os.stat("02-os/sandbox/school/README.md").st_mode)
+>>> f"{mode:03o}"
+'644'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 権限の数字を自分で変換しよう　`B01-OS-003-H2`
 
 `chmod 755`の`755`は、ただの番号ではありません。1けたが3つのビット（`r`＝4、`w`＝2、`x`＝1）の足し算になっています。OSは、この数をビットとして調べて、読める・書ける・実行できるを決めています。
@@ -147,6 +248,10 @@ flowchart TD
 
 **作るファイル：** `02-os/03-permissions/perm.py`（作業フォルダ`1-workspace`の中）
 
+2つのSTEPに分けて進めます。まず数字を記号にし、次に記号を数字に戻します。
+
+### STEP 1：数字を記号にする（digit_to_symbol、to_symbolic）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -155,9 +260,9 @@ mkdir -p 02-os/03-permissions
 touch 02-os/03-permissions/perm.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、すぐ上の`r`の書き方をまねて、自分で書きます。
 
-```python title="02-os/03-permissions/perm.py"
+```python title="02-os/03-permissions/perm.py（STEP 1）"
 """権限の数字（755など）と記号（rwxr-xr-xなど）を変換するプログラム。
 
 権限の数字の1けたは、3つのビット（4=r, 2=w, 1=x）の足し算です。
@@ -169,14 +274,55 @@ import stat
 
 def digit_to_symbol(d):
     """数字1けた（0〜7）を、3文字の記号にする。例：5 → "r-x" """
-    # TODO 1: d に 4 のビットが入っていれば "r"、なければ "-"。2 なら "w"、1 なら "x"。
-    #         ビットが入っているかは、d & 4 が 0 でないかで調べる
-    return ...
+    result = ""
+    if d & 4:
+        result += "r"
+    else:
+        result += "-"
+    # TODO 1: 同じように、2 のビットが入っていれば "w"、1 のビットが入っていれば "x" を足そう
+    ...
+    return result
 
 
 def to_symbolic(octal):
     """"755" のような3けたの文字列を、"rwxr-xr-x" にする。"""
-    return "".join(digit_to_symbol(int(ch)) for ch in octal)
+    result = ""
+    for ch in octal:
+        result += digit_to_symbol(int(ch))
+    return result
+
+
+if __name__ == "__main__":
+    for octal in ["755", "644", "600", "777"]:
+        print(octal, "→", to_symbolic(octal))
+```
+
+文字列にも`+=`が使えます。`result += "r"`は、`result`の後ろに`"r"`をつなげます。`to_symbolic`は、`"755"`を1文字ずつ取り出し、`int(ch)`で数にしてから`digit_to_symbol`で記号にして、つなげています。
+
+TODO 1のヒント：`if d & 4:`から`result += "-"`までの4行を、`2`と`"w"`、`1`と`"x"`に変えて、2回書きます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 02-os/03-permissions/perm.py
+```
+
+```text
+755 → rwxr-xr-x
+644 → rw-r--r--
+600 → rw-------
+777 → rwxrwxrwx
+```
+
+4行とも同じになれば、STEP 1は完成です。
+
+### STEP 2：記号を数字に戻す（to_octal）
+
+`to_symbolic`の下に`to_octal`と`mode_of`を書き足し、`if __name__ == "__main__":`の中を書きかえます。ファイルの後半は次のとおりです。
+
+```python title="02-os/03-permissions/perm.py（STEP 2・後半）"
+def to_symbolic(octal):
+    # （STEP 1で書いたまま）
 
 
 def to_octal(symbolic):
@@ -184,15 +330,17 @@ def to_octal(symbolic):
     result = ""
     for i in range(0, 9, 3):
         part = symbolic[i:i + 3]          # 3文字ずつ（持ち主・グループ・その他）
-        # TODO 2: r なら4、w なら2、x なら1 を足して、1けたの数にしよう
-        d = ...
+        d = 0
+        # TODO 2: part[0] が "r" なら4、part[1] が "w" なら2、part[2] が "x" なら1 を、d に足そう
+        ...
         result += str(d)
     return result
 
 
 def mode_of(path):
     """実際のファイルの権限を "644" のような文字列で返す（完成済み）。"""
-    return format(stat.S_IMODE(os.stat(path).st_mode), "03o")
+    mode = stat.S_IMODE(os.stat(path).st_mode)
+    return f"{mode:03o}"
 
 
 if __name__ == "__main__":
@@ -203,10 +351,9 @@ if __name__ == "__main__":
     print(f"{path} の権限：{mode_of(path)}（{to_symbolic(mode_of(path))}）")
 ```
 
-骨組みの`...`の部分を、自分で書きます。
+`to_octal`は、`i`を0・3・6と変えながら、記号を3文字ずつ切り出します。`mode_of`は、上で試した`os.stat`と`stat.S_IMODE`で、本物のファイルの権限を調べます。
 
-- TODO 1：`digit_to_symbol`　`d & 4`（ビットのAND）で、`r`が入っているかを調べる
-- TODO 2：`to_octal`　`r`・`w`・`x`を4・2・1にして足す
+TODO 2のヒント：`if part[0] == "r":`の中で`d += 4`。同じ形の`if`を3つ並べます（`else`はいりません）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

@@ -11,7 +11,7 @@ def test_A():
 
 
 # TODO 1: 境目の点数（80, 79, 70, 60, 59）で、正しい評価が返るか確かめるテストを書こう
-def test_境目():
+def test_boundaries():
     assert grade(80) == "A"
     assert grade(79) == "B"
     assert grade(70) == "B"
@@ -20,7 +20,7 @@ def test_境目():
 
 
 # TODO 2: 0〜100 以外（例：-1 や 101）で ValueError が起きることを確かめるテストを書こう
-def test_範囲外():
+def test_out_of_range():
     with pytest.raises(ValueError):
         grade(-1)
     with pytest.raises(ValueError):

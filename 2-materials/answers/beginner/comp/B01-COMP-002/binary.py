@@ -37,4 +37,7 @@ if __name__ == "__main__":
     print()
     for a, b in [(100, 50), (200, 100)]:
         result, overflow = add_8bit(a, b)
-        print(f"8ビットで {a} + {b} = {result}" + ("（あふれた！）" if overflow else ""))
+        if overflow:
+            print(f"8ビットで {a} + {b} = {result}（あふれた！）")
+        else:
+            print(f"8ビットで {a} + {b} = {result}")

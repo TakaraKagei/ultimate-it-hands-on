@@ -23,7 +23,8 @@ import sys as _sys
 import tempfile
 
 
-def test_1_チェックを順に実行する():
+def test_1():
+    """チェックを順に実行する"""
     m = load("pipeline")
     ok = [_sys.executable, "-c", "pass"]
     ng = [_sys.executable, "-c", "import sys; sys.exit(1)"]
@@ -31,7 +32,8 @@ def test_1_チェックを順に実行する():
     assert m.run_checks([ok, ng, ok]) is False, "失敗したところで止めて False"
 
 
-def test_2_次の版の名前():
+def test_2():
+    """次の版の名前"""
     m = load("pipeline")
     folder = Path(tempfile.mkdtemp())
     assert m.next_version(folder) == "v1"
@@ -40,7 +42,8 @@ def test_2_次の版の名前():
     assert m.next_version(folder) == "v3"
 
 
-def test_3_リリースする():
+def test_3():
+    """リリースする"""
     m = load("pipeline")
     app = Path(tempfile.mkdtemp())
     (app / "calc.py").write_text("x = 1\n")

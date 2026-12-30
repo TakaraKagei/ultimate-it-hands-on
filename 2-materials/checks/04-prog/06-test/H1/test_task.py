@@ -28,7 +28,8 @@ def run_tests_with(grade_source: str) -> subprocess.CompletedProcess:
         )
 
 
-def test_1_正しいgradeでテストが合格する():
+def test_1():
+    """正しいgradeでテストが合格する"""
     result = run_tests_with(GRADE)
     assert result.returncode == 0, "正しい grade.py なのに、あなたのテストが不合格になります。____ が残っていないか、期待する値が正しいか確認しよう"
 
@@ -37,19 +38,22 @@ def require_correct_tests_pass():
     assert run_tests_with(GRADE).returncode == 0, "まず「正しいgradeでテストが合格する」を合格させよう"
 
 
-def test_2_境目の間違いを見つけられる():
+def test_2():
+    """境目の間違いを見つけられる"""
     require_correct_tests_pass()
     broken = GRADE.replace("score >= 80", "score > 80")
     assert run_tests_with(broken).returncode != 0, "80点をBと判定する間違った grade でも、テストが合格してしまいます。境目（80点ちょうど）を確かめよう"
 
 
-def test_3_もう1つの境目の間違いを見つけられる():
+def test_3():
+    """もう1つの境目の間違いを見つけられる"""
     require_correct_tests_pass()
     broken = GRADE.replace("score >= 60", "score >= 59")
     assert run_tests_with(broken).returncode != 0, "59点をCと判定する間違った grade でも、テストが合格してしまいます。59点も確かめよう"
 
 
-def test_4_範囲チェックの間違いを見つけられる():
+def test_4():
+    """範囲チェックの間違いを見つけられる"""
     require_correct_tests_pass()
     broken = GRADE.replace("score < 0 or score > 100", "score > 100")
     assert run_tests_with(broken).returncode != 0, "マイナスの点数を受け付けてしまう grade でも、テストが合格してしまいます。-1 で ValueError を確かめよう"

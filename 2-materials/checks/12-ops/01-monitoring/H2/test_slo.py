@@ -19,18 +19,21 @@ def load(name):
     finally:
         sys.path.remove(str(TARGET))
 
-def test_1_1行を読む():
+def test_1():
+    """1行を読む"""
     m = load("slo")
     assert m.parse("2026-12-21T10:00:08 GET /api/items 200 51ms") == (200, 51)
     assert m.parse("2026-12-21T10:31:02 GET /api/items 500 3012ms") == (500, 3012)
 
 
-def test_2_可用性():
+def test_2():
+    """可用性"""
     m = load("slo")
     assert m.availability([200, 200, 404, 500]) == 0.75, "404 は利用者側の間違いなので、可用性には数えない"
 
 
-def test_3_パーセンタイル():
+def test_3():
+    """パーセンタイル"""
     m = load("slo")
     values = list(range(1, 101))
     assert m.percentile(values, 95) == 95

@@ -93,8 +93,10 @@
 | <span class="term-star">★</span>ループ（for / while） | 同じ処理をくり返すこと | [条件分岐とループ](../beginner/04-prog/02-if-loop.md) |
 | <span class="term-star">★</span>インデント（Indent） | 行の先頭の字下げ。Pythonではまとまりを表す | [条件分岐とループ](../beginner/04-prog/02-if-loop.md) |
 | ☆True / False | 条件が正しい / 正しくないことを表す値 | [条件分岐とループ](../beginner/04-prog/02-if-loop.md) |
+| ☆and / or / not | 条件を「かつ」「または」「ではない」で組み合わせる書き方 | [条件分岐とループ](../beginner/04-prog/02-if-loop.md) |
 | <span class="term-star">★</span>型（Type） | 値の種類。整数・文字列・リストなど | [リストと辞書](../beginner/04-prog/03-list-dict.md) |
-| <span class="term-star">★</span>リスト（List） | 複数の値を順番に並べたもの | [リストと辞書](../beginner/04-prog/03-list-dict.md) |
+| <span class="term-star">★</span>リスト（List） | 複数の値を順番に並べたもの。1つ1つの値を要素という | [リストと辞書](../beginner/04-prog/03-list-dict.md) |
+| ☆要素（Element） | リストなどに入っている1つ1つの値 | [リストと辞書](../beginner/04-prog/03-list-dict.md) |
 | <span class="term-star">★</span>辞書（Dictionary） | キーと値を組にしたもの | [リストと辞書](../beginner/04-prog/03-list-dict.md) |
 | ☆データ構造 | データを扱いやすく並べる形。リストや辞書もその1つ | [リストと辞書](../beginner/04-prog/03-list-dict.md) |
 | <span class="term-star">★</span>関数（Function） | 処理に名前を付けて、何度でも使えるようにしたもの | [関数とエラー、仮想環境](../beginner/04-prog/04-function.md) |
@@ -102,6 +104,7 @@
 | <span class="term-star">★</span>ライブラリ（Library） | 他の人が作った、便利な関数などのまとまり | [関数とエラー、仮想環境](../beginner/04-prog/04-function.md) |
 | <span class="term-star">★</span>仮想環境（venv） | プロジェクトごとの専用のPython置き場 | [関数とエラー、仮想環境](../beginner/04-prog/04-function.md) |
 | ☆パッケージ（Package） | インストールできる形にまとめたライブラリ | [関数とエラー、仮想環境](../beginner/04-prog/04-function.md) |
+| ☆lambda（ラムダ） | `lambda 引数: 式`で作る、名前のない小さな関数 | [関数とエラー、仮想環境](../beginner/04-prog/04-function.md) |
 | <span class="term-star">★</span>アルゴリズム（Algorithm） | 問題を解くための手順 | [アルゴリズムと計算量](../beginner/04-prog/05-algorithm.md) |
 | <span class="term-star">★</span>計算量 | データが増えたとき、手間がどのくらい増えるか | [アルゴリズムと計算量](../beginner/04-prog/05-algorithm.md) |
 | ☆探索 | たくさんのデータの中から目的のものを探すこと | [アルゴリズムと計算量](../beginner/04-prog/05-algorithm.md) |
@@ -114,6 +117,12 @@
 | ☆リリース（Release） | 作ったものを公開して使ってもらうこと | [テストと開発の流れ](../beginner/04-prog/06-test.md) |
 | ☆設計（design） | 作るものの形（関数の名前・受け取るもの・返すもの・すること）を、書く前に決めたもの | [設計からプログラムを書こう](../beginner/04-prog/07-from-design.md) |
 | ☆docstring | 関数やファイルの最初に書く、何をするかの説明の文字列（`"""…"""`） | [設計からプログラムを書こう](../beginner/04-prog/07-from-design.md) |
+| <span class="term-star">★</span>クラス（Class） | データと、それを扱う関数をまとめた「型」 | [クラスとデコレーター](../beginner/04-prog/08-class.md) |
+| <span class="term-star">★</span>インスタンス（Instance） | クラスから作った1つ1つの実物 | [クラスとデコレーター](../beginner/04-prog/08-class.md) |
+| <span class="term-star">★</span>メソッド（Method） | クラスの中に書いた関数。`インスタンス.メソッド()`で呼ぶ | [クラスとデコレーター](../beginner/04-prog/08-class.md) |
+| ☆属性（Attribute） | インスタンスが持つデータ。`self.items`のように書く | [クラスとデコレーター](../beginner/04-prog/08-class.md) |
+| ☆継承（Inheritance） | 親のクラスの動きを引き継いで、新しいクラスを作ること | [クラスとデコレーター](../beginner/04-prog/08-class.md) |
+| <span class="term-star">★</span>デコレーター（Decorator） | 関数を受け取って関数を返す関数。`@`で`def`の上に書く | [クラスとデコレーター](../beginner/04-prog/08-class.md) |
 
 ## 05 Git・GitHub
 

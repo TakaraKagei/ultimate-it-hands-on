@@ -23,21 +23,24 @@ import http.server
 import threading
 
 
-def test_1_続けて失敗したら知らせる():
+def test_1():
+    """続けて失敗したら知らせる"""
     m = load("monitor")
     a = m.Alerter(threshold=3)
     events = [a.record(ok) for ok in [True, False, False, False, False, True, True]]
     assert events == [None, None, None, "ALERT", None, "RECOVERED", None]
 
 
-def test_2_途中で成功したら数え直す():
+def test_2():
+    """途中で成功したら数え直す"""
     m = load("monitor")
     a = m.Alerter(threshold=3)
     events = [a.record(ok) for ok in [False, False, True, False, False]]
     assert events == [None] * 5, "続けて3回ではないので、知らせない"
 
 
-def test_3_本物のサーバーを確かめる():
+def test_3():
+    """本物のサーバーを確かめる"""
     m = load("monitor")
 
     class Handler(http.server.BaseHTTPRequestHandler):

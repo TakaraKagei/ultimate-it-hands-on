@@ -29,7 +29,8 @@ def start_server(m):
     return server_socket.getsockname()[1]
 
 
-def test_1_サーバーが返事をする():
+def test_1():
+    """サーバーが返事をする"""
     m = load("echo")
     port = start_server(m)
     with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
@@ -37,7 +38,8 @@ def test_1_サーバーが返事をする():
         assert s.recv(1024) == b"echo: hello", "届いたデータに echo: を付けて返そう"
 
 
-def test_2_クライアントで送る():
+def test_2():
+    """クライアントで送る"""
     m = load("echo")
     port = start_server(m)
     assert m.send("こんにちは", "127.0.0.1", port) == "echo: こんにちは"

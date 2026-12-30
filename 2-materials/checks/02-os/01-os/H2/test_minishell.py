@@ -23,19 +23,22 @@ import shlex as _shlex
 import tempfile
 
 
-def test_1_コマンドを実行して終了コードを返す():
+def test_1():
+    """コマンドを実行して終了コードを返す"""
     m = load("minishell")
     py = _shlex.quote(sys.executable)
     assert m.execute(f"{py} -c 'import sys; sys.exit(3)'") == 3, "プログラムの終了コード（3）を返そう"
     assert m.execute("") == 0, "空の行は何もせず 0"
 
 
-def test_2_見つからないコマンド():
+def test_2():
+    """見つからないコマンド"""
     m = load("minishell")
     assert m.execute("no-such-command-xyz") == 127, "見つからないコマンドは 127"
 
 
-def test_3_cdはシェル自身が移動する():
+def test_3():
+    """cdはシェル自身が移動する"""
     m = load("minishell")
     before = os.getcwd()
     target = os.path.realpath(tempfile.gettempdir())

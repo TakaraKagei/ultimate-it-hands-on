@@ -4,7 +4,7 @@ title: HTTPとHTTPS
 level: 初級
 area: ネットワーク
 required: true
-time_min: 55
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -153,6 +153,110 @@ curl -v https://example.com -o /dev/null
 
 **確認：** `port 443`への接続、`TLSv1.3`での暗号化、`GET`のリクエスト、`200`のレスポンスが見つかれば成功です。
 
+## H2で使う書き方を小さく試そう
+
+H2では、HTTPのリクエストを文字列で組み立て、届いたレスポンスを切り分けます。使う書き方を、先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### 改行を表す文字
+
+文字列の中の`\n`は「改行」、`\r`は「行の始めに戻る」という、目に見えない1文字です。`\`と次の1文字で、1つの特別な文字を表します。HTTPでは、行の終わりを`\r\n`の2文字で表す決まりです。
+
+`\`そのものを文字として書きたいときは、`\\`と2つ重ねます。
+
+```pycon
+>>> print("1行目\n2行目")
+1行目
+2行目
+>>> len("\r\n")
+2
+>>> print("\\r\\n")
+\r\n
+```
+
+### 置きかえる
+
+`文字列.replace(古い, 新しい)`は、文字列の中の「古い」を、すべて「新しい」に置きかえた文字列を返します。
+
+```pycon
+>>> "a-b-c".replace("-", "+")
+'a+b+c'
+>>> print("GET / HTTP/1.1\r\nHost: example.com\r\n".replace("\r\n", "\\r\\n\n"))
+GET / HTTP/1.1\r\n
+Host: example.com\r\n
+```
+
+目に見えない`\r\n`を、`\r\n`という4文字と改行に置きかえて、見えるようにしました。
+
+### 最初の区切りで3つに分ける
+
+`partition(区切り)`は、最初に見つかった区切りの前・区切り・後ろの3つに分けて、タプルで返します。バイト列にも使えます。
+
+3つのうち、使わないものには`_`という名前を付けるのが習慣です（「捨てる」という印）。
+
+```pycon
+>>> raw = b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html>hello</html>"
+>>> raw.partition(b"\r\n\r\n")
+(b'HTTP/1.1 200 OK\r\nContent-Type: text/html', b'\r\n\r\n', b'<html>hello</html>')
+>>> head, _, body = raw.partition(b"\r\n\r\n")
+>>> head
+b'HTTP/1.1 200 OK\r\nContent-Type: text/html'
+>>> body
+b'<html>hello</html>'
+```
+
+### 決まった回数だけ分ける
+
+`split(区切り, 1)`のように2つ目に数を書くと、前から**その回数だけ**分けます。ヘッダーの値に`:`が入っていても（時刻など）、最初の`:`だけで名前と値に分けられます。
+
+```pycon
+>>> "Date: Mon, 21 Dec 2026 09:00:01".split(":")
+['Date', ' Mon, 21 Dec 2026 09', '00', '01']
+>>> "Date: Mon, 21 Dec 2026 09:00:01".split(":", 1)
+['Date', ' Mon, 21 Dec 2026 09:00:01']
+>>> name, value = "Content-Type: text/html".split(":", 1)
+>>> name
+'Content-Type'
+>>> value
+' text/html'
+>>> value.strip()
+'text/html'
+```
+
+1行目のステータスコードは、空白で分けた2つ目です。
+
+```pycon
+>>> "HTTP/1.1 200 OK".split()
+['HTTP/1.1', '200', 'OK']
+>>> "HTTP/1.1 200 OK".split()[1]
+'200'
+>>> int("HTTP/1.1 200 OK".split()[1])
+200
+```
+
+`iso-8859-1`は、1バイトをそのまま1文字にする文字コードです。HTTPの見出しはこれで文字列にする決まりなので、H2では`head.decode("iso-8859-1")`と書きます。
+
+### 空になるまで受け取る
+
+ソケットの`recv`は、相手が接続を閉じると、空のバイト列`b""`を返します。空のバイト列は、空のリストと同じように`if`では「成り立たない」と扱われます。そこで「受け取る → 空なら`break` → 空でなければリストに足す」をくり返します。最後に`b"".join(リスト)`で、受け取った固まりを1つのバイト列につなげます。
+
+```pycon
+>>> not b""
+True
+>>> not b"abc"
+False
+>>> chunks = [b"HTTP/1.1 ", b"200 OK"]
+>>> b"".join(chunks)
+b'HTTP/1.1 200 OK'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## ソケットだけでHTTPを話そう　`B01-NET-004-H2`
 
 curlやブラウザは、裏でどんな文字を送っているのでしょうか。HTTPの正体は、決まった形で書かれた「文字の列」です。ソケットだけで、HTTPのリクエストを作って送り、レスポンスを自分で読み解きます。
@@ -169,6 +273,10 @@ flowchart TD
 
 **作るファイル：** `03-net/04-http/raw_http.py`（作業フォルダ`1-workspace`の中）
 
+3つのSTEPに分けて進めます。STEP 1と2は、インターネットなしで確かめられます。
+
+### STEP 1：リクエストを組み立てる（build_request）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -177,9 +285,9 @@ mkdir -p 03-net/04-http
 touch 03-net/04-http/raw_http.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、自分で考えて書きます。
 
-```python title="03-net/04-http/raw_http.py"
+```python title="03-net/04-http/raw_http.py（STEP 1）"
 """curl やブラウザを使わずに、ソケットだけで HTTP のやり取りをするプログラム。
 
 HTTP の正体は、決まった形で書かれた「文字の列」です。
@@ -199,17 +307,75 @@ def build_request(host, path):
     return ...
 
 
+if __name__ == "__main__":
+    print(build_request("example.com", "/").replace("\r\n", "\\r\\n\n"))
+```
+
+TODO 1のヒント：
+
+f文字列1つで書けます。`f"GET {path} HTTP/1.1\r\n"`の後ろに、`Host: {host}\r\n`と`Connection: close\r\n`と、空の行の`\r\n`を続けます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 03-net/04-http/raw_http.py
+```
+
+```text
+GET / HTTP/1.1\r\n
+Host: example.com\r\n
+Connection: close\r\n
+\r\n
+```
+
+4行目が`\r\n`だけ（空の行）になれば、STEP 1は完成です。
+
+### STEP 2：レスポンスを切り分ける（parse_response）
+
+`build_request`の下に`parse_response`を書き足し、`if __name__ == "__main__":`の中を書きかえます。今は、自分で用意したレスポンス（`sample`）で試します。ファイルの後半は次のとおりです。
+
+```python title="03-net/04-http/raw_http.py（STEP 2・後半）"
+def build_request(host, path):
+    # （STEP 1で書いたまま）
+
+
 def parse_response(raw):
     """レスポンスのバイト列を、(ステータスコード, ヘッダーの辞書, 本文) に分ける。"""
     head, _, body = raw.partition(b"\r\n\r\n")       # 空の行で、見出しと本文に分かれる
     lines = head.decode("iso-8859-1").split("\r\n")
     # TODO 2: 1行目「HTTP/1.1 200 OK」の2つ目（200）を、整数のステータスコードにしよう
-    status = ...
-    headers = {}
-    for line in lines[1:]:
-        # TODO 3: 「Content-Type: text/html」を「:」で2つに分け、名前と値の前後の空白を取って headers に入れよう
-        ...
-    return status, headers, body
+    ...
+
+
+if __name__ == "__main__":
+    sample = b"HTTP/1.1 404 Not Found\r\nContent-Type: text/html\r\nContent-Length: 9\r\n\r\nnot found"
+    print(parse_response(sample))
+```
+
+`lines[1:]`は「1番目から最後まで」なので、2行目から後ろのヘッダーの行を1つずつ取り出します。
+
+TODO 2・3のヒント：
+
+- TODO 2：上で試した`int("HTTP/1.1 200 OK".split()[1])`の、文字列のところを`lines[0]`にする
+- TODO 3：`name, value = line.split(":", 1)`で分けて、`headers[name.strip()] = value.strip()`で辞書に入れる
+
+```bash
+python 03-net/04-http/raw_http.py
+```
+
+```text
+(404, {'Content-Type': 'text/html', 'Content-Length': '9'}, b'not found')
+```
+
+ステータスコード・ヘッダーの辞書・本文の3つに分かれれば、STEP 2は完成です。
+
+### STEP 3：本物のサーバーとやり取りする（fetch）
+
+`parse_response`の下に`fetch`を書き足し、`if __name__ == "__main__":`の中を書きかえます。`fetch`は完成済みです。ファイルの後半は次のとおりです。
+
+```python title="03-net/04-http/raw_http.py（STEP 3・後半）"
+def parse_response(raw):
+    # （STEP 2で書いたまま）
 
 
 def fetch(host, path="/", port=80):
@@ -217,14 +383,21 @@ def fetch(host, path="/", port=80):
     with socket.create_connection((host, port), timeout=10) as s:
         s.sendall(build_request(host, path).encode("ascii"))
         chunks = []
-        while chunk := s.recv(4096):            # サーバーが接続を閉じるまで読む
+        while True:
+            chunk = s.recv(4096)
+            if not chunk:                        # 空なら、サーバーが接続を閉じた
+                break
             chunks.append(chunk)
     return parse_response(b"".join(chunks))
 
 
 if __name__ == "__main__":
-    host = sys.argv[1] if len(sys.argv) > 1 else "example.com"
-    path = sys.argv[2] if len(sys.argv) > 2 else "/"
+    host = "example.com"
+    path = "/"
+    if len(sys.argv) > 1:
+        host = sys.argv[1]
+    if len(sys.argv) > 2:
+        path = sys.argv[2]
     print("送ったリクエスト：")
     print(build_request(host, path).replace("\r\n", "\\r\\n\n"))
     status, headers, body = fetch(host, path)
@@ -232,14 +405,12 @@ if __name__ == "__main__":
     for name in ["Content-Type", "Content-Length", "Transfer-Encoding"]:
         if name in headers:
             print(f"{name}: {headers[name]}")
-    print(f"本文の最初の100バイト：{body[:100]!r}")
+    print("本文の最初の100バイト：", body[:100])
 ```
 
-骨組みの`...`の部分を、自分で書きます。
+`fetch`は、03章03の`send`と同じ流れです。違うのは、レスポンスが1回の`recv`に収まらないことがあるので、上で試した「空になるまで受け取る」をしているところです。`timeout=10`は「10秒たっても返事がなければあきらめる」という指定です。
 
-- TODO 1：`build_request`　リクエストの文字列を作る（行の終わりは`\r\n`、最後に空の行）
-- TODO 2：`parse_response`　1行目からステータスコードを取り出す
-- TODO 3：`parse_response`　ヘッダーを「名前: 値」に分ける
+下の`if __name__ == "__main__":`では、`python raw_http.py ホスト名 パス`のように引数を書けば、その相手に頼みます。書かなければ`example.com`の`/`です。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -258,7 +429,7 @@ Connection: close\r\n
 ステータスコード：200
 Content-Type: text/html; charset=utf-8
 Transfer-Encoding: chunked
-本文の最初の100バイト：b'241\r\n<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=vi'
+本文の最初の100バイト： b'241\r\n<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=vi'
 ```
 
 表示されるヘッダーや本文は、サーバーの設定によって変わることがあります。本文の最初の`241`は、本文を小分けにして送る方法（`Transfer-Encoding: chunked`）で使う、次の固まりの大きさ（16進数）です。HTTPは、このような細かい決まりまで、すべて文字で書かれています。

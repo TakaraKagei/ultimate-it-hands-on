@@ -4,7 +4,7 @@ title: ファイルとパスを操作しよう
 level: 初級
 area: OS・Linux
 required: true
-time_min: 55
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -153,6 +153,149 @@ cat: members.txt: No such file or directory
     2. なぜエラーになったのでしょうか。`pwd`と`ls`を使って調べてください。
     3. `school`にいるまま、正しく表示するにはどう書けばよいでしょうか。
 
+## H2で使う書き方を小さく試そう
+
+H2では、パスの文字列を`/`で分けて計算したり、フォルダの中を下の階層まで探したりします。使う書き方を、先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### 文字列の始まりと終わりを調べる
+
+`文字列.startswith(文字列)`は「その文字列で始まるか」、`文字列.endswith(文字列)`は「その文字列で終わるか」を、`True`か`False`で返します。
+
+```pycon
+>>> "/etc/hosts".startswith("/")
+True
+>>> "docs/a.txt".startswith("/")
+False
+>>> "members.txt".endswith(".txt")
+True
+>>> "app.log".endswith(".txt")
+False
+```
+
+### 区切りの文字で分ける・つなぐ
+
+`split()`のかっこの中に文字を書くと、空白ではなく、その文字で分けます。`strip()`のかっこの中に文字を書くと、前後からその文字を取り除きます。`join`は、02章01の`split`の逆で、リストを区切りの文字でつなぎます。
+
+```pycon
+>>> "/home/taro/docs".strip("/")
+'home/taro/docs'
+>>> "home/taro/docs".split("/")
+['home', 'taro', 'docs']
+>>> "../music/./a.mp3".split("/")
+['..', 'music', '.', 'a.mp3']
+>>> "/" + "/".join(["home", "taro", "music"])
+'/home/taro/music'
+```
+
+### リストの最後を取り除く
+
+`リスト.pop()`は、リストの最後の要素を取り除きます（取り除いた要素を返します）。`リスト.append(値)`の逆です。リストどうしは`+=`でつなげられます。
+
+```pycon
+>>> parts = ["home", "taro", "docs"]
+>>> parts.pop()
+'docs'
+>>> parts
+['home', 'taro']
+>>> parts.append("music")
+>>> parts
+['home', 'taro', 'music']
+>>> parts += ["a.mp3", "b.mp3"]
+>>> parts
+['home', 'taro', 'music', 'a.mp3', 'b.mp3']
+```
+
+空のリストは`if`の条件で「成り立たない」と扱われるので、`if parts:`は「`parts`が空でなければ」という意味です。空のリストで`pop()`するとエラーになるので、先に確かめます。
+
+```pycon
+>>> parts = []
+>>> if parts:
+...     parts.pop()
+...
+>>> parts
+[]
+```
+
+### in と !=
+
+`値 in 並び`は、「並びの中に、その値があるか」を`True`か`False`で返します。`!=`は「等しくない」です。
+
+```pycon
+>>> "." in ("", ".")
+True
+>>> "music" in ("", ".")
+False
+>>> "/" != "/"
+False
+>>> "/home" != "/"
+True
+```
+
+`("", ".")`は、空の文字列と`"."`の2つが入ったタプルです。
+
+### continue：このくり返しを飛ばす
+
+`for`の中で`continue`が実行されると、その回の残りを飛ばして、次の要素に進みます。`break`は、くり返し全体を抜けるのでした。
+
+```pycon
+>>> for name in ["music", ".", "a.mp3"]:
+...     if name == ".":
+...         continue
+...     print(name)
+...
+music
+a.mp3
+```
+
+### フォルダの中を見る
+
+`os.listdir(フォルダ)`は、フォルダの中のファイルとフォルダの名前を、リストで返します。並び順は決まっていないので、`sorted(リスト)`で名前順に並べかえます。
+
+`os.path.join(フォルダ, 名前)`は、`/`でつないでパスを作ります。`os.path.isdir(パス)`は、そのパスがフォルダなら`True`を返します。
+
+```pycon
+>>> import os
+>>> sorted(["b", "c", "a"])
+['a', 'b', 'c']
+>>> sorted(os.listdir("02-os/sandbox"))
+['logs', 'school', 'scripts']
+>>> os.path.join("02-os/sandbox", "school")
+'02-os/sandbox/school'
+>>> os.path.isdir("02-os/sandbox/school")
+True
+>>> os.path.isdir("02-os/sandbox/school/README.md")
+False
+```
+
+### 関数の中から、自分自身を呼ぶ（再帰）
+
+関数の中から、その関数自身を呼ぶこともできます。これを**再帰**といいます。フォルダの中にフォルダがあり、その中にまたフォルダがある、という形をたどるのに向いています。
+
+次の`countdown`は、`n`を表示してから、`n - 1`で自分自身を呼びます。`n`が0になったら、呼ばずに終わります。
+
+```pycon
+>>> def countdown(n):
+...     if n == 0:
+...         return
+...     print(n)
+...     countdown(n - 1)
+...
+>>> countdown(3)
+3
+2
+1
+```
+
+`return`の後ろに何も書かないと、値を返さずに関数を終わります。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## パスの解決を自分で書こう　`B01-OS-002-H2`
 
 `cd ../music`と打ったとき、OSは「今いる場所」と「`..`」から、行き先の絶対パスを計算しています。この計算と、フォルダの中を下の階層まで探す`find`のような動きを、自分で書きます。
@@ -184,6 +327,10 @@ flowchart TD
 
 **作るファイル：** `02-os/02-files/paths.py`（作業フォルダ`1-workspace`の中）
 
+関数を1つ書くたびに動かして確かめます。2つのSTEPに分けて進めます。
+
+### STEP 1：パスを解決する（resolve）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -192,9 +339,9 @@ mkdir -p 02-os/02-files
 touch 02-os/02-files/paths.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、上の図と説明を読んで自分で考えて書きます。
 
-```python title="02-os/02-files/paths.py"
+```python title="02-os/02-files/paths.py（STEP 1）"
 """パスの解決と、ファイル探しを自分で書くプログラム。"""
 import os
 
@@ -206,8 +353,10 @@ def resolve(cwd, path):
     """
     if path.startswith("/"):
         parts = []                       # 絶対パスなら、cwd は使わない
+    elif cwd == "/":
+        parts = []                       # cwd が一番上なら、空から始める
     else:
-        parts = cwd.strip("/").split("/") if cwd != "/" else []
+        parts = cwd.strip("/").split("/")
     for name in path.split("/"):
         if name in ("", "."):
             continue                     # 「//」や「.」（今の場所）は何もしない
@@ -217,15 +366,53 @@ def resolve(cwd, path):
     return "/" + "/".join(parts)
 
 
+if __name__ == "__main__":
+    print(resolve("/home/taro/docs", "report.txt"))
+    print(resolve("/home/taro/docs", "../music/./a.mp3"))
+    print(resolve("/home/taro/docs", "/etc/hosts"))
+    print(resolve("/", "../.."))
+```
+
+TODO 1のヒント：
+
+- `if name == "..":`と`else:`で分ける
+- `..`のときは、上で試した`if parts:`の中で`parts.pop()`する
+- それ以外のときは、`parts.append(name)`
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 02-os/02-files/paths.py
+```
+
+```text
+/home/taro/docs/report.txt
+/home/taro/music/a.mp3
+/etc/hosts
+/
+```
+
+4行とも同じになれば、STEP 1は完成です。
+
+### STEP 2：下の階層までファイルを探す（find_files）
+
+`resolve`の下に`find_files`を書き足し、`if __name__ == "__main__":`の中に、ファイルを探す行を書き足します。ファイルの後半は次のとおりです。
+
+```python title="02-os/02-files/paths.py（STEP 2・後半）"
+def resolve(cwd, path):
+    # （STEP 1で書いたまま）
+
+
 def find_files(folder, ext):
     """folder の中（下の階層もすべて）から、拡張子が ext のファイルのパスを、名前順のリストで返す。"""
     found = []
-    for entry in sorted(os.scandir(folder), key=lambda e: e.name):
-        if entry.is_dir():
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if os.path.isdir(path):
             # TODO 2: フォルダなら、その中も同じように探して、結果を found に足す（自分自身を呼ぶ）
             ...
-        elif entry.name.endswith(ext):
-            found.append(entry.path)
+        elif name.endswith(ext):
+            found.append(path)
     return found
 
 
@@ -239,10 +426,7 @@ if __name__ == "__main__":
         print(p)
 ```
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：`resolve`　`..`なら1つ上へ、ふつうの名前なら1つ下へ
-- TODO 2：`find_files`　フォルダなら、その中も同じ関数で探す（関数が自分自身を呼ぶ**再帰**）
+TODO 2のヒント：`find_files(path, ext)`は、そのフォルダの中で見つかったパスのリストを返します。それを`found`に`+=`でつなげます。1行で書けます。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

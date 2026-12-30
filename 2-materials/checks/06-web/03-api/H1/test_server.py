@@ -56,12 +56,14 @@ def request(path):
         server.server_close()
 
 
-def test_1_helloを返す():
+def test_1():
+    """helloを返す"""
     status, _, body = request("/api/hello")
     assert status == 200 and json.loads(body) == {"message": "こんにちは"}, "/api/hello の返事が変わっています。この部分は変えないでください"
 
 
-def test_2_果物の一覧を返す():
+def test_2():
+    """果物の一覧を返す"""
     status, headers, body = request("/api/items")
     assert status == 200, f"/api/items のステータスコードは200のはずですが、{status} でした"
     assert "application/json" in headers.get("Content-Type", ""), "JSONとして返していません。send_json を使おう"
@@ -70,7 +72,8 @@ def test_2_果物の一覧を返す():
     assert data[0]["name"] == "りんご", "ITEMS の中身をそのまま返そう"
 
 
-def test_3_ないページは404():
+def test_3():
+    """ないページは404"""
     status, _, body = request("/api/nothing")
     assert status == 404, f"存在しないパスのステータスコードは404のはずですが、{status} でした"
     assert json.loads(body) == {"error": "見つかりません"}, '本文は {"error": "見つかりません"} にしよう'

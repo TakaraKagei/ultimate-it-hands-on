@@ -4,7 +4,7 @@ title: 関数とエラー、仮想環境
 level: 初級
 area: プログラミング・CS
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -93,6 +93,76 @@ flowchart TD
   OK --> N
 ```
 
+対話モードで、エラーを起こして受け止めてみましょう（`python`で開き、終わったら`exit()`）。
+
+```pycon
+>>> def ticket_price(age):
+...     if age < 0:
+...         raise ValueError("年齢はマイナスにできません")
+...     return 500 if age < 12 else 1000
+...
+>>> ticket_price(8)
+500
+>>> ticket_price(-1)
+Traceback (most recent call last):
+  ...
+ValueError: 年齢はマイナスにできません
+>>> try:
+...     ticket_price(-1)
+... except ValueError as error:
+...     print("エラー:", error)
+...
+エラー: 年齢はマイナスにできません
+```
+
+`raise`で起こしたエラーは、受け止めなければ`Traceback`を表示してプログラムを止めます。`except ValueError as error:`と書くと、受け止めたエラーを`error`という名前で受け取れます。
+
+エラーにはいくつも種類があり、よく使うものは次のとおりです。
+
+| エラーの名前 | 起きるとき |
+|---|---|
+| `ValueError` | 値がおかしい（型は合っているが、中身がだめ） |
+| `TypeError` | 型が違う（数のはずが文字列、など） |
+| `KeyError` | 辞書にそのキーがない |
+| `FileNotFoundError` | ファイルが見つからない |
+
+`isinstance(値, 型)`は、値がその型かどうかを`True`か`False`で返します。受け取った値の型を確かめ、違っていたらエラーを起こすときなどに使います。
+
+```pycon
+>>> isinstance(100, int)
+True
+>>> isinstance("100", int)
+False
+>>> isinstance("100", str)
+True
+```
+
+### 関数を値として渡す（lambda）
+
+関数も、値と同じように、ほかの関数に渡せます。`sorted(リスト, key=関数)`と書くと、`sorted`は、要素ごとにその関数を呼んだ結果の順に並べます。
+
+```pycon
+>>> words = ["banana", "fig", "apple"]
+>>> sorted(words)
+['apple', 'banana', 'fig']
+>>> sorted(words, key=len)
+['fig', 'apple', 'banana']
+```
+
+`key=len`は、「`len(要素)`、つまり文字数の順に並べる」です。
+
+並べる基準が短い式のときは、`def`で関数を作る代わりに、`lambda 引数: 式`で、その場で名前のない小さな関数を作れます。`lambda x: x[1]`は、`def f(x): return x[1]`と同じ意味です。
+
+```pycon
+>>> counts = [("apple", 3), ("fig", 5), ("banana", 1)]
+>>> sorted(counts, key=lambda pair: pair[1])
+[('banana', 1), ('apple', 3), ('fig', 5)]
+>>> sorted(counts, key=lambda pair: pair[1], reverse=True)
+[('fig', 5), ('apple', 3), ('banana', 1)]
+```
+
+`reverse=True`を付けると、大きい順（逆の順）になります。
+
 ### 仮想環境とパッケージ
 
 ほかの人が作った便利な関数のまとまりを**ライブラリ**や**パッケージ**と呼び、`pip`でインストールします。
@@ -124,6 +194,7 @@ flowchart TD
 | <span class="term-star">★</span>ライブラリ（Library） | 他の人が作った、便利な関数などのまとまり |
 | <span class="term-star">★</span>仮想環境（venv） | プロジェクトごとの専用のPython置き場 |
 | ☆パッケージ（Package） | インストールできる形にまとめたライブラリ |
+| ☆lambda（ラムダ） | `lambda 引数: 式`で作る、名前のない小さな関数 |
 
 ## コードを読もう
 

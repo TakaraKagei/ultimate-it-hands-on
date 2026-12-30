@@ -43,8 +43,11 @@ def run_tests(check_dir: Path, target: Path, workspace: Path) -> int:
         spec = importlib.util.spec_from_file_location(test_file.stem, test_file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        for name in sorted(n for n in dir(module) if n.startswith("test_")):
-            label = name.removeprefix("test_").replace("_", " ", 1).replace("_", "")
+        names = [n for n in dir(module) if n.startswith("test_")]
+        # test_1, test_2, … の番号の順に実行する。表示名は、関数の最初の説明文字列（docstring）
+        for name in sorted(names, key=lambda n: int(n.split("_")[1]) if n.split("_")[1].isdigit() else 0):
+            doc = (getattr(module, name).__doc__ or "").strip()
+            label = f"{name.removeprefix('test_')} {doc}".strip()
             try:
                 getattr(module, name)()
             except AssertionError as error:

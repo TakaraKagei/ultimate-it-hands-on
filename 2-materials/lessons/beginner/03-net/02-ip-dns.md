@@ -4,7 +4,7 @@ title: IPアドレスとDNS
 level: 初級
 area: ネットワーク
 required: true
-time_min: 55
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -144,6 +144,102 @@ PING example.com (104.20.23.154): 56 data bytes
 
     `ping`には`example.com`という名前しか渡していないのに、なぜIPアドレスが表示されたのでしょうか。`time=17.230 ms`は何を表していると思いますか。
 
+## H2で使う書き方を小さく試そう
+
+H2では、IPアドレスを1つの数として計算します。そのために、ビットを左右にずらす書き方を使います。先に対話モードで試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+### ビットをずらす（<< と >>）
+
+`a << n`は、`a`を2進数で見て、ビットを`n`けた**左**にずらします（右に0が`n`個つく）。`a >> n`は`n`けた**右**にずらします（右の`n`けたは捨てられる）。8けた左にずらすことは、256倍することと同じです。
+
+f文字列で`{数:b}`と書くと2進数で表示します。`{数:032b}`なら、32けたにそろえて前を0で埋めます。
+
+```pycon
+>>> f"{5:b}"
+'101'
+>>> f"{5 << 8:b}"
+'10100000000'
+>>> 5 << 8
+1280
+>>> 5 * 256
+1280
+>>> 1280 >> 8
+5
+>>> f"{5:08b}"
+'00000101'
+```
+
+### 必要な8ビットだけを取り出す
+
+02章03で試した`&`（ビットのAND）を使うと、必要なビットだけを残せます。`255`は2進数で`11111111`（1が8個）なので、`数 & 255`は「下の8ビットだけを残す」になります。`>>`でずらしてから`& 255`すると、好きな場所の8ビットを取り出せます。
+
+```pycon
+>>> value = 0xC0A8010A
+>>> value
+3232235786
+>>> (value >> 24) & 255
+192
+>>> (value >> 16) & 255
+168
+>>> (value >> 8) & 255
+1
+>>> value & 255
+10
+```
+
+`0xC0A8010A`は、`192.168.1.10`を1つの数にしたものです。8ビットずつ取り出すと、`192`・`168`・`1`・`10`に戻りました。
+
+### マスクを作る
+
+`0xFFFFFFFF`は、1が32個並んだ数です。これを左にずらすと、右側に0が入ります。そのままだと32ビットより長くなるので、`& 0xFFFFFFFF`で32ビットに切りそろえます。
+
+```pycon
+>>> mask = (0xFFFFFFFF << (32 - 24)) & 0xFFFFFFFF
+>>> f"{mask:032b}"
+'11111111111111111111111100000000'
+```
+
+上から24ビットが1、残りの8ビットが0になりました。これが`/24`のサブネットマスクです。
+
+### 比べた結果をそのまま返す
+
+`==`で比べた答えは、`True`か`False`です。関数では、`if`を使わずに、比べた答えをそのまま`return`できます。
+
+```pycon
+>>> def is_same(a, b):
+...     return a == b
+...
+>>> is_same("192.168.1.0", "192.168.1.0")
+True
+>>> is_same("192.168.1.0", "192.168.2.0")
+False
+```
+
+### 答え合わせに使うモジュール
+
+| 書き方 | 意味 |
+|---|---|
+| `ipaddress.ip_network("192.168.1.10/24", strict=False)` | IPアドレスとプレフィックスから、ネットワークを作る。`strict=False`は「ネットワークのアドレスちょうどでなくてもよい」という指定 |
+| `ネットワーク.network_address` | そのネットワークのアドレス（`192.168.1.0`など） |
+| `socket.gethostbyname("名前")` | 名前からIPアドレスを調べる（DNSの名前解決） |
+
+```pycon
+>>> import ipaddress
+>>> ipaddress.ip_network("192.168.1.10/24", strict=False).network_address
+IPv4Address('192.168.1.0')
+>>> import socket
+>>> socket.gethostbyname("localhost")
+'127.0.0.1'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## IPアドレスを計算しよう　`B01-NET-002-H2`
 
 `192.168.1.10`の正体は、32ビットの1つの数です。そのうち上の何ビットかが「ネットワーク（町名）」、残りが「そのネットワークの中の機器（番地）」を表します。どこまでがネットワークかを示す印を**サブネットマスク**と呼び、`/24`（上から24ビットがネットワーク。`255.255.255.0`と同じ）のように書きます。「同じネットワークにいるか」は、IPアドレスとサブネットマスクのAND（ビットごとの「かつ」）で計算しています。ルーターが「この相手には直接送れる？それともルーターに渡す？」を決めるときも、同じ計算をしています。
@@ -166,6 +262,10 @@ flowchart TD
 
 **作るファイル：** `03-net/02-ip-dns/ipcalc.py`（作業フォルダ`1-workspace`の中）
 
+2つのSTEPに分けて進めます。まずIPアドレスと数を行き来できるようにし、次にネットワークを計算します。
+
+### STEP 1：IPアドレスを1つの数にする（ip_to_int）
+
 まず、フォルダと空のファイルを作ります。
 
 ```bash
@@ -174,9 +274,9 @@ mkdir -p 03-net/02-ip-dns
 touch 03-net/02-ip-dns/ipcalc.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
+VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分（TODO 1）は、上の図を見ながら自分で書きます。
 
-```python title="03-net/02-ip-dns/ipcalc.py"
+```python title="03-net/02-ip-dns/ipcalc.py（STEP 1）"
 """IPアドレスを計算するプログラム（ipaddress モジュールは答え合わせにだけ使う）。
 
 IPアドレス（IPv4）の正体は、32ビットの1つの数です。
@@ -197,7 +297,42 @@ def ip_to_int(ip):
 
 def int_to_ip(value):
     """32ビットの整数を "192.168.1.10" の形に戻す（完成済み）。"""
-    return ".".join(str((value >> shift) & 255) for shift in (24, 16, 8, 0))
+    parts = []
+    for shift in [24, 16, 8, 0]:
+        parts.append(str((value >> shift) & 255))   # 8ビットずつ取り出す
+    return ".".join(parts)
+
+
+if __name__ == "__main__":
+    ip = "192.168.1.10"
+    print(f"{ip} は 32ビットの数 {ip_to_int(ip)}（2進数 {ip_to_int(ip):032b}）")
+    print(f"元に戻すと {int_to_ip(ip_to_int(ip))}")
+```
+
+`int_to_ip`は完成済みです。上で試した「`>>`でずらしてから`& 255`」で、8ビットずつ取り出して`.`でつないでいます。
+
+TODO 1のヒント：01章02の`from_binary`（2倍して足す）と同じ形です。2の代わりに256を掛け、`int(part)`を足します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 03-net/02-ip-dns/ipcalc.py
+```
+
+```text
+192.168.1.10 は 32ビットの数 3232235786（2進数 11000000101010000000000100001010）
+元に戻すと 192.168.1.10
+```
+
+元のIPアドレスに戻れば、STEP 1は完成です。
+
+### STEP 2：ネットワークを計算する（network_of、same_network）
+
+`int_to_ip`の下に`network_of`と`same_network`を書き足し、`if __name__ == "__main__":`の中を書きかえます。ファイルの後半は次のとおりです。
+
+```python title="03-net/02-ip-dns/ipcalc.py（STEP 2・後半）"
+def int_to_ip(value):
+    # （STEP 1で書いたまま）
 
 
 def network_of(ip, prefix):
@@ -216,17 +351,20 @@ def same_network(a, b, prefix):
 if __name__ == "__main__":
     ip = "192.168.1.10"
     print(f"{ip} は 32ビットの数 {ip_to_int(ip)}（2進数 {ip_to_int(ip):032b}）")
-    print(f"/24 のネットワーク：{network_of(ip, 24)}（答え合わせ：{ipaddress.ip_network(ip + '/24', strict=False).network_address}）")
+    answer = ipaddress.ip_network(ip + "/24", strict=False).network_address   # 答え合わせ用
+    print(f"/24 のネットワーク：{network_of(ip, 24)}（答え合わせ：{answer}）")
     print(f"192.168.1.10 と 192.168.1.200 は同じネットワーク（/24）？ {same_network(ip, '192.168.1.200', 24)}")
     print(f"192.168.1.10 と 192.168.2.10 は同じネットワーク（/24）？ {same_network(ip, '192.168.2.10', 24)}")
-    print(f"\nlocalhost の IPアドレス：{socket.gethostbyname('localhost')}")
+    print()
+    print(f"localhost の IPアドレス：{socket.gethostbyname('localhost')}")
 ```
 
-骨組みの`...`の部分を、自分で書きます。
+f文字列の中で文字列を書くときは、外側の`"`とぶつからないように`'`で囲みます（`'192.168.1.200'`）。
 
-- TODO 1：`ip_to_int`　4つの区切りを、1つの32ビットの数にする
-- TODO 2：`network_of`　IPアドレスとマスクのANDで、ネットワークの部分を取り出す
-- TODO 3：`same_network`　2つのネットワークのアドレスを比べる
+TODO 2・3のヒント：
+
+- TODO 2：`ip_to_int(ip) & mask`で、ネットワークの部分だけの数になる。それを`int_to_ip`で文字列に戻して返す
+- TODO 3：`network_of(a, prefix)`と`network_of(b, prefix)`を`==`で比べた答えを、そのまま返す
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
