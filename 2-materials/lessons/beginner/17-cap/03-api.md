@@ -148,7 +148,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `Handler.do_GET()` | GET のリクエストに答える。FILES にあるパス → 画面のファイル、`/api/notes` → メモの一覧と合計時間、それ以外 → 404。 |
     | `Handler.do_POST()` | `POST /api/notes` で届いた JSON を確かめ、メモを追加する。それ以外のパス → 404。 |
 
-    クラスの中の、次の部分は、このまま打ち込みます。
+    クラス全体は、次の形になります。`...  # 自分で書く`のところ（`do_GET`と`do_POST`の中身）を、自分で考えて書きます。それ以外は、このまま打ち込みます。どのメソッドも、`class Handler`の中（4文字下げ）に並べます。
 
     ```python
     class Handler(BaseHTTPRequestHandler):
@@ -166,6 +166,14 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
             """data をJSONにして返す。"""
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self.send_body(status, body, "application/json; charset=utf-8")
+
+        def do_GET(self):
+            """GET のリクエストに答える。"""
+            ...  # 自分で書く
+
+        def do_POST(self):
+            """POST /api/notes で届いた JSON を確かめ、メモを追加する。"""
+            ...  # 自分で書く
     ```
 
 6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。

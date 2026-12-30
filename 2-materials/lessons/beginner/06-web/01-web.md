@@ -4,7 +4,7 @@ title: Webの仕組み
 level: 初級
 area: Web・アプリケーション
 required: true
-time_min: 90
+time_min: 110
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -30,6 +30,7 @@ sources:
 
 | ファイル・フォルダ | 使い方 |
 |---|---|
+| `06-web/01-web/hello_server.py` | 打ち込む（`B01-WEB-001-H2`の準備） |
 | `06-web/01-web/mini_web.py` | 自分で作る（`B01-WEB-001-H2`） |
 | `06-web/01-web/public/index.html` | 自分で作る（`B01-WEB-001-H2`） |
 | `06-web/01-web/architecture.drawio` | 自分で描く（`B01-WEB-001-D1`） |
@@ -173,6 +174,130 @@ https://example.com:443/beginner/index.html?lang=ja
 
 URLは「どの方法で・どのサーバーの・どの番号の窓口に・何を頼むか」を1行にまとめたものです。URLを自分で分解し、静的なページと動的なページの両方を返す、小さなWebサーバーを作ります。
 
+### まず、いちばん小さなWebサーバーを動かそう
+
+URLを分解する前に、Webサーバーが「パスを受け取って、ステータスコードと本文を返す」ところを、小さなプログラムで確かめます。
+
+03章04で見たとおり、ブラウザは`GET /index.html HTTP/1.1`のように、パスを付けてリクエストを送ります。サーバーは、1行目にステータスコード（`200 OK`、`404 Not Found`など）、次にヘッダー、空の行のあとに本文を付けて返します。
+
+Pythonには、Webサーバーを作るための`http.server`モジュールがあります。使い方は、次のとおりです。
+
+1. `BaseHTTPRequestHandler`というクラスを継承して、自分のクラス（ここでは`Handler`）を作る（継承は04章08で試しました）
+2. その中に`do_GET`というメソッドを書く。GETのリクエストが届くたびに、`HTTPServer`がこのメソッドを呼ぶ
+3. `do_GET`の中で、届いたパスを見て、レスポンスを送る
+
+`do_GET`の中では、親クラスが用意した次のものを使います。`self`は、届いたリクエスト1つ分のインスタンスです。
+
+| 書き方 | すること |
+|---|---|
+| `self.path` | 届いたパス（`/menu`など。クエリがあれば`?`から後ろも入る） |
+| `self.send_response(ステータスコード)` | 1行目（`HTTP/1.0 404 Not Found`など）を送る |
+| `self.send_header(名前, 値)` | ヘッダーを1行送る |
+| `self.end_headers()` | ヘッダーの終わり（空の行）を送る |
+| `self.wfile.write(バイト列)` | 本文を送る。文字列は`encode`でバイト列にしてから渡す |
+| `HTTPServer((IPアドレス, ポート), クラス)` | 待ち受けるサーバーを作る |
+| `サーバー.serve_forever()` | リクエストを待ち続ける（`Ctrl+C`で止まる） |
+
+**作るファイル：** `06-web/01-web/hello_server.py`（作業フォルダ`1-workspace`の中）
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+mkdir -p 06-web/01-web
+touch 06-web/01-web/hello_server.py
+```
+
+次の内容を、1行ずつ意味を考えながら打ち込みます。パスが`/`なら200、それ以外なら404を返すサーバーです。
+
+```python title="06-web/01-web/hello_server.py"
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        print("届いたパス：", self.path)
+        if self.path == "/":
+            status = 200
+            body = "<h1>トップページです</h1>"
+        else:
+            status = 404
+            body = "<h1>ページが見つかりません</h1>"
+        data = body.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+if __name__ == "__main__":
+    print("http://127.0.0.1:8009/ で待っています（Ctrl+C で止まります）")
+    HTTPServer(("127.0.0.1", 8009), Handler).serve_forever()
+```
+
+`Content-Length`は本文のバイト数です。日本語は1文字が3バイトなので、文字数ではなく`encode`したあとの`len(data)`を使います（01章03）。
+
+サーバーを起動します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 06-web/01-web/hello_server.py
+```
+
+ターミナルをもう1つ開き、`curl -i`でリクエストを送ります。`-i`は、ヘッダーも表示する指定です（03章04）。
+
+```bash
+curl -i http://127.0.0.1:8009/
+```
+
+```text
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.14.6
+Date: Wed, 30 Dec 2026 16:18:25 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 33
+
+<h1>トップページです</h1>
+```
+
+```bash
+curl -i http://127.0.0.1:8009/menu
+```
+
+```text
+HTTP/1.0 404 Not Found
+Server: BaseHTTP/0.6 Python/3.14.6
+Date: Wed, 30 Dec 2026 16:18:25 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 42
+
+<h1>ページが見つかりません</h1>
+```
+
+`send_response`・`send_header`で送ったものが、1行目とヘッダーになっていることを確かめましょう。`Server`と`Date`のヘッダーは、親クラスが自動で付けます。本文の最後に改行がないので、次のプロンプトが本文のすぐ後ろに続いて表示されることがあります。
+
+!!! question "予想してから試そう"
+
+    `curl -i "http://127.0.0.1:8009/?name=taro"`のステータスコードは、200と404のどちらでしょうか。予想してから実行します。
+
+実行したら、サーバーのターミナルを見ます。
+
+```text
+http://127.0.0.1:8009/ で待っています（Ctrl+C で止まります）
+届いたパス： /
+127.0.0.1 - - [31/Dec/2026 01:18:25] "GET / HTTP/1.1" 200 -
+届いたパス： /menu
+127.0.0.1 - - [31/Dec/2026 01:18:25] "GET /menu HTTP/1.1" 404 -
+届いたパス： /?name=taro
+127.0.0.1 - - [31/Dec/2026 01:18:25] "GET /?name=taro HTTP/1.1" 404 -
+```
+
+答えは404です。`self.path`には、クエリ（`?name=taro`）も付いたまま届くので、`"/"`と同じになりません。パスとクエリを分けてから判断する必要があります。それが、このあと作る`parse_url`と`make_response`の役割です。`127.0.0.1 - -`で始まる行は、親クラスが自動で表示する記録です。
+
+確かめたら、サーバーのターミナルで`Ctrl+C`を押して止めます。
+
+### URLを分解するWebサーバーを作ろう
+
 `parse_url`は、URLを次のように部品に分けます。
 
 ```mermaid
@@ -196,16 +321,88 @@ flowchart TD
   F -->|"いいえ"| N["404"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+`parse_url`と`make_response`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+URLを前から順に切り分けていきます。`文字列.split(区切り, 1)`は、最初の1か所だけで分けます。`partition`は03章04で試しました。
+
+```pycon
+>>> url = "https://example.com:8443/search?q=it#top"
+>>> url.split("#")[0]
+'https://example.com:8443/search?q=it'
+>>> url = url.split("#")[0]
+>>> scheme, rest = url.split("://", 1)
+>>> scheme
+'https'
+>>> rest
+'example.com:8443/search?q=it'
+>>> host_port, slash, path_query = rest.partition("/")
+>>> host_port
+'example.com:8443'
+>>> path_query
+'search?q=it'
+>>> "/" + path_query
+'/search?q=it'
+>>> ("/" + path_query).partition("?")
+('/search', '?', 'q=it')
+```
+
+`partition("/")`は、区切りの`/`を取り除いてしまいます。パスは`/`で始まる決まりなので、`"/" + path_query`で頭に付け直しています。
+
+日本語などは、URLの中では`%E5%A4%AA…`のような形（URLエンコード）で届きます。`urllib.parse`モジュールの`unquote`で、元の文字に戻せます。
+
+```pycon
+>>> from urllib.parse import unquote
+>>> unquote("%E5%A4%AA%E9%83%8E")
+'太郎'
+>>> "name=%E5%A4%AA%E9%83%8E".partition("=")
+('name', '=', '%E5%A4%AA%E9%83%8E')
+```
+
+`文字列.lstrip(文字)`は、文字列の左側（先頭）から、その文字を取り除きます。`/index.html`のようなパスから、`public`フォルダの中のファイル名を作るのに使います。
+
+```pycon
+>>> "/index.html".lstrip("/")
+'index.html'
+>>> from pathlib import Path
+>>> Path("public") / "/index.html".lstrip("/")
+PosixPath('public/index.html')
+```
+
+辞書の`get(キー, なかったときの値)`は、02章04で試しました。名前がクエリにないときは「ゲスト」とする、という場面で使えます。
+
+```pycon
+>>> query = {}
+>>> query.get("name", "ゲスト")
+'ゲスト'
+>>> query = {"name": "太郎"}
+>>> query.get("name", "ゲスト")
+'太郎'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+設計の`PUBLIC = Path(__file__).parent / "public"`の`__file__`は、実行しているPythonファイル自身のパスが入る変数です。ファイルを実行したときだけ使えます。`パス.parent`はその1つ上のフォルダなので、`PUBLIC`は「`mini_web.py`と同じフォルダの中の`public`」になります。どのフォルダから実行しても、同じ場所を指せます。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `06-web/01-web/mini_web.py`
 - `06-web/01-web/public/index.html`
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（`06-web/01-web`は、上で作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 06-web/01-web 06-web/01-web/public
+mkdir -p 06-web/01-web/public
 touch 06-web/01-web/mini_web.py 06-web/01-web/public/index.html
 ```
 
@@ -238,9 +435,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、自分で�
     | `parse_query(text)` | `"q=it&page=2"` を `{"q": "it", "page": "2"}` にする。 |
     | `make_response(path_and_query)` | リクエストのパス（例：`"/hello?name=太郎"`）から、(ステータスコード, 本文) を作る。 |
 
-5. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
+5. クラス`Handler`を作ります。`hello_server.py`の`Handler`と同じ形です。違うのは、`status`と`body`を、`if`で決める代わりに`make_response(self.path)`で作るところです。
 
-    クラスの中の、次の部分は、このまま打ち込みます。
+    次のとおり打ち込みます。
 
     ```python
     class Handler(BaseHTTPRequestHandler):
@@ -276,6 +473,23 @@ VS Codeのエクスプローラーで作ったファイルを開き、自分で�
 - `make_response`：パスが `/hello` なら動的なページ。名前（`query` の `"name"`、なければ「ゲスト」）を入れて、`(200, "<h1>こんにちは、〇〇さん</h1>")` を返す
 - `make_response`：それ以外は静的なページ。`PUBLIC / パス.lstrip("/")` のファイルがあれば、その中身を200で返す。なければ 404 と「ページが見つかりません」を返す
 <!-- /design -->
+
+一度に全部を書かず、次の順番で、1つ書くごとに`check.py`で確かめながら進めます。`check.py`は、関数ごとに✅か❌を表示します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-WEB-001-H2
+```
+
+| STEP | 書くもの | ✅になるもの |
+|---|---|---|
+| 1 | 設計の1〜3（docstring・読み込み・決まった値）と`parse_query` | 3 日本語のクエリ |
+| 2 | `parse_url` | 1 URLを分解する、2 ポートを省略したURL |
+| 3 | `public/index.html`（下に載せた内容）と`make_response` | 4 静的なページと動的なページ |
+| 4 | 設計の5〜6（`Handler`と、動かして確かめる部分） | 下の手順で、ブラウザで確かめる |
+
+STEP 1では、まだ書いていない関数の項目が❌になります。それで正しい状態です。
 
 ```html title="06-web/01-web/public/index.html"
 <!DOCTYPE html>

@@ -47,14 +47,21 @@ class Alerter:
 
 
 if __name__ == "__main__":
-    url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8011/"
+    url = "http://localhost:8011/"
+    if len(sys.argv) > 1:              # 確かめる URL を指定されたら、そこにする
+        url = sys.argv[1]
     alerter = Alerter()
     print(f"{url} を2秒ごとに確かめます。Ctrl+C で終わります。")
     try:
         while True:
             ok, ms = check(url)
             event = alerter.record(ok)
-            print(f"{time.strftime('%H:%M:%S')} {'OK ' if ok else 'NG '} {ms}ms {event or ''}")
+            mark = "NG "
+            if ok:
+                mark = "OK "
+            if event is None:
+                event = ""
+            print(f"{time.strftime('%H:%M:%S')} {mark} {ms}ms {event}")
             time.sleep(2)
     except KeyboardInterrupt:
         print("\n終わります")

@@ -4,7 +4,7 @@ title: 第3部 確認問題
 level: 初級
 area: DevOps・CI/CD・IaC
 required: true
-time_min: 55
+time_min: 65
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -54,6 +54,45 @@ flowchart LR
   C["current.txt<br>v2"] --> V2["releases/v2<br>今の版"]
   C -.->|"問題が起きたら<br>v1 に書き換えるだけ"| V1["releases/v1<br>前の版"]
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`release`で使う、フォルダをまるごとコピーする書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`shutil`モジュールの`shutil.copytree(元のフォルダ, コピー先)`は、フォルダを中身ごとコピーします（`cp -r`と同じ）。`ignore=shutil.ignore_patterns("名前")`を付けると、その名前のファイルやフォルダはコピーしません。ここでは、Pythonが自動で作る`__pycache__`フォルダを除いています。`パス.is_dir()`は、フォルダなら`True`を返します。
+
+```pycon
+>>> import shutil
+>>> from pathlib import Path
+>>> Path("try-app/__pycache__").mkdir(parents=True, exist_ok=True)
+>>> Path("try-app/calc.py").write_text("print(1)", encoding="utf-8")
+8
+>>> sorted(p.name for p in Path("try-app").iterdir())
+['__pycache__', 'calc.py']
+>>> shutil.copytree(Path("try-app"), Path("try-releases") / "v1", ignore=shutil.ignore_patterns("__pycache__"))
+PosixPath('try-releases/v1')
+>>> sorted(p.name for p in Path("try-releases/v1").iterdir())
+['calc.py']
+>>> Path("try-releases/v1").is_dir()
+True
+>>> numbers = [int(p.name[1:]) for p in Path("try-releases").iterdir() if p.is_dir() and p.name.startswith("v")]
+>>> numbers
+[1]
+```
+
+まず、練習用のフォルダ`try-app`を作り、中に`calc.py`と`__pycache__`を用意してから、コピーしています。`copytree`は、コピー先のパスを返します。`try-releases`のように、途中のフォルダがなくても作ってくれます。
+
+試し終わったら、`exit()`で対話モードを終わり、`rm -r try-app try-releases`で練習用のフォルダを消しておきます。
+
+`print(..., flush=True)`は、表示をためずに、すぐ画面に出す指定です。このあと`subprocess.run`で動かすコマンドの表示と、順番が入れかわらないようにしています。`sys.exit(1)`は、終了コード1でプログラムを終わります（終了コードは02章01）。0以外は「失敗」の印なので、GitHub Actionsなどは、ここで失敗したと分かります。
+
+### 書いてみよう
 
 **作るファイル：** `10-devops/04-review/pipeline.py`（作業フォルダ`1-workspace`の中）
 
@@ -116,7 +155,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 - `run_checks`：コマンドを1つずつ取り出し、実行する前に `print(f"▶ {' '.join(command)}", flush=True)` で何を実行するかを表示する
 - `run_checks`：`subprocess.run(command)` で実行し、終了コード（`returncode`）が 0 でなければ False を返す
 - `next_version`：まず `releases.mkdir(parents=True, exist_ok=True)` でフォルダを用意する。中にある `v1`・`v2` のようなフォルダの名前から、先頭の `v` を除いて整数にする（`int(p.name[1:])`）
-- `next_version`：今ある番号の最大＋1（何もなければ1）を使って、`"v3"` のような名前を返す。ヒント：`max(numbers, default=0)` は、リストが空なら0になる
+- `next_version`：今ある番号の最大＋1（何もなければ1）を使って、`"v3"` のような名前を返す。ヒント：リストが空かどうかは `if not numbers:` で調べられる。空でなければ `max(numbers)` が最大の番号
 - `release`：`shutil.copytree` で `app` を `releases / version` にコピーし、`releases / "current.txt"` に `version` を書き込む
 <!-- /design -->
 

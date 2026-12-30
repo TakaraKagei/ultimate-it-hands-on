@@ -40,14 +40,19 @@ if __name__ == "__main__":
     desired = json.loads((folder / "desired.json").read_text(encoding="utf-8"))
     # 今の状態：一度 apply したら state.json（Terraform の terraform.tfstate にあたる）、まだなら current.json
     state_file = folder / "state.json"
-    current_file = state_file if state_file.exists() else folder / "current.json"
+    current_file = folder / "current.json"
+    if state_file.exists():
+        current_file = state_file
     current = json.loads(current_file.read_text(encoding="utf-8"))
     actions = plan(desired, current)
     print(f"今の状態：{current_file.name}")
     print("計画（plan）：")
     for sign, name in actions:
         print(f"  {sign} {name}")
-    print(f"作る {sum(s == '+' for s, _ in actions)}、変える {sum(s == '~' for s, _ in actions)}、消す {sum(s == '-' for s, _ in actions)}")
+    counts = {"+": 0, "~": 0, "-": 0}
+    for sign, name in actions:
+        counts[sign] += 1
+    print(f"作る {counts['+']}、変える {counts['~']}、消す {counts['-']}")
     if "--apply" in sys.argv:
         new_state = apply(desired, current, actions)
         state_file.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")

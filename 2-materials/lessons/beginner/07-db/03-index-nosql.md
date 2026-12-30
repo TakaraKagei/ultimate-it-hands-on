@@ -4,7 +4,7 @@ title: インデックス・トランザクション・NoSQL
 level: 初級
 area: データベース
 required: true
-time_min: 60
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -169,6 +169,74 @@ flowchart TD
   E --> RB["ROLLBACK<br>2つの UPDATE を両方取り消す"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+下準備の関数と`transfer`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`sqlite3.connect(":memory:")`は、ファイルを作らず、メモリの中だけにデータベースを作ります。プログラムが終わると消えるので、試すのに便利です。
+
+SQLの中の`?`は、あとから値を入れる場所です。`conn.execute(SQL, (値, 値))`のように、値をタプルで渡します。値が1つのときも`(値,)`とタプルにします（`,`がないとタプルになりません）。`conn.executemany(SQL, リスト)`は、リストの要素1つずつで、同じSQLを何回も実行します。`conn.commit()`は、ここまでの変更を確定します。
+
+```pycon
+>>> import sqlite3
+>>> conn = sqlite3.connect(":memory:")
+>>> conn.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+<sqlite3.Cursor object at 0x109dbadc0>
+>>> conn.executemany("INSERT INTO accounts VALUES (?, ?)", [("山田", 1000), ("佐藤", 500)])
+<sqlite3.Cursor object at 0x109dbae40>
+>>> conn.commit()
+>>> conn.execute("SELECT balance FROM accounts WHERE name = ?", ("山田",)).fetchone()
+(1000,)
+>>> row = conn.execute("SELECT balance FROM accounts WHERE name = ?", ("山田",)).fetchone()
+>>> row[0]
+1000
+```
+
+`<sqlite3.Cursor object at 0x…>`は、`execute`が返したカーソルの表示です。対話モードでは表示されますが、気にしなくてかまいません。`カーソル.fetchone()`は、結果の最初の1行だけをタプルで返します。
+
+`with conn:`と書くと、その中の変更が1つのトランザクションになります。中でエラーが起きなければ確定（コミット）、エラーが起きれば全部取り消し（ロールバック）です。
+
+```pycon
+>>> try:
+...     with conn:
+...         conn.execute("UPDATE accounts SET balance = balance - 300 WHERE name = ?", ("山田",))
+...         raise ValueError("ここで失敗した")
+... except ValueError as error:
+...     print(error)
+...
+<sqlite3.Cursor object at 0x109dbabc0>
+ここで失敗した
+>>> conn.execute("SELECT name, balance FROM accounts").fetchall()
+[('山田', 1000), ('佐藤', 500)]
+```
+
+`try`の中のカーソルの表示のあとに、`except`の`print`が表示されています。`with`の中で300円を引きましたが、そのあとのエラーで取り消されたので、山田さんは1000円のままです。
+
+`random.choice(リスト)`は、リストから1つをでたらめに選びます。`random.seed(0)`で、毎回同じ選び方になります（03章01）。数の中の`_`は読みやすくするための区切りで、`100_000`は`100000`と同じです。
+
+f文字列で`{数:,}`と書くと、3けたごとに`,`を入れて表示します。
+
+```pycon
+>>> import random
+>>> random.seed(0)
+>>> random.choice(["東京", "大阪", "福岡"])
+'大阪'
+>>> 100_000
+100000
+>>> f"{100000:,}回"
+'100,000回'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `07-db/03-index-nosql/index_tx.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -197,7 +265,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     ```python
     def scan(rows, city):
         """インデックスなし：全部の行を1つずつ調べる。(見つかった行, 調べた回数) を返す。"""
-        found, checks = [], 0
+        found = []
+        checks = 0
         for row in rows:
             checks += 1
             if row["city"] == city:
@@ -233,7 +302,10 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     ```python
     def balances(conn):
-        return dict(conn.execute("SELECT name, balance FROM accounts ORDER BY name"))
+        result = {}
+        for name, balance in conn.execute("SELECT name, balance FROM accounts ORDER BY name").fetchall():
+            result[name] = balance
+        return result
     ```
 
 8. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。

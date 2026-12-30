@@ -4,7 +4,7 @@ title: GitHubとプルリクエスト
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2, ブラウザ]
 checked: 2026-12-21
@@ -254,6 +254,40 @@ flowchart TD
   M -->|"はい"| G["merged を1増やす"]
   M -->|"いいえ"| X["closed を1増やす"]
 ```
+
+### 設計で使う書き方を小さく試そう
+
+APIは、結果を**JSON**という文字の形で返します。JSONは、Pythonの辞書やリストとよく似た書き方で、データを文字にしたものです。`json`モジュールの`json.loads(文字列)`で、JSONの文字列をPythonの辞書やリストにできます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+```pycon
+>>> import json
+>>> text = '{"full_name": "taro/app", "fork": true, "parent": {"full_name": "uitho/app"}, "merged_at": null}'
+>>> data = json.loads(text)
+>>> data["full_name"]
+'taro/app'
+>>> data["fork"]
+True
+>>> data["parent"]["full_name"]
+'uitho/app'
+>>> data["merged_at"] is None
+True
+```
+
+JSONの`true`・`false`・`null`は、Pythonでは`True`・`False`・`None`になります。辞書の中に辞書があるときは、`data["parent"]["full_name"]`のように`[ ]`を続けて書きます。
+
+外側を`'`、中を`"`で囲んでいるのは、JSONの文字列が`"`を使う決まりだからです。
+
+下準備の`call_api`では、`subprocess.run`に`check=True`も付けています。コマンドが失敗した（終了コードが0でない）ときに、エラーを起こして知らせる指定です。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `05-git/03-pull-request/gh_api.py`（作業フォルダ`1-workspace`の中）
 

@@ -4,7 +4,7 @@ title: IT周辺領域を見渡そう
 level: 初級
 area: IT周辺領域・職種マップ
 required: true
-time_min: 55
+time_min: 65
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -143,6 +143,51 @@ flowchart TD
   D --> E["大阪：外れ<br>東京を捨てる<br>→ 名古屋、大阪"]
   E --> F["東京：外れ<br>名古屋を捨てる<br>→ 大阪、東京"]
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`collections`モジュールの、2つの入れ物を対話モードで試しておきます（`Counter`は14章03で使いました）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`deque`（デック）は、両端から速く出し入れできるリストです。`append`で右端（後ろ）に足し、`popleft()`で左端（前）から取り出します。ふつうのリストの`pop(0)`と同じ動きですが、要素が多くても速く動きます。
+
+```pycon
+>>> from collections import deque, OrderedDict
+>>> q = deque()
+>>> q.append("1番目")
+>>> q.append("2番目")
+>>> q.popleft()
+'1番目'
+>>> q
+deque(['2番目'])
+>>> len(q)
+1
+```
+
+`OrderedDict`は、入れた順番を覚えていて、順番を動かせる辞書です。`move_to_end(キー)`はそのキーをいちばん後ろに動かし、`popitem(last=False)`はいちばん前の1組を取り出して消します。
+
+```pycon
+>>> d = OrderedDict()
+>>> d["東京"] = 1
+>>> d["大阪"] = 2
+>>> d["名古屋"] = 3
+>>> d.move_to_end("東京")
+>>> list(d)
+['大阪', '名古屋', '東京']
+>>> d.popitem(last=False)
+('大阪', 2)
+>>> list(d)
+['名古屋', '東京']
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `16-map/01-landscape/queue_cache.py`（作業フォルダ`1-workspace`の中）
 

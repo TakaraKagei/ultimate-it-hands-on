@@ -113,9 +113,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `handle(conn, path)` | パスに合わせて SQL を実行し、(ステータスコード, JSON にするデータ) を返す。 |
 
-6. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
-
-    クラスの中の、次の部分は、このまま打ち込みます。
+6. クラス`Handler`を作ります。クラス全体を、このまま打ち込みます（自分で書くところはありません）。
 
     ```python
     class Handler(BaseHTTPRequestHandler):
@@ -135,6 +133,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
             self.wfile.write(body)
     ```
 
+    `db_path = DB`のように、クラスの中でメソッドの外に書いた変数は、クラスの属性になります。どのインスタンスからも`self.db_path`で読めます（テストでは、別のデータベースへ差しかえられるようにしています）。`try:`のあとの`finally:`の中は、エラーが起きたかどうかに関係なく、最後に必ず実行されます。ここでは、データベースとのつながりを`conn.close()`で必ず閉じています。
+
 7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
     ```python
@@ -148,7 +148,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 - `CATEGORY_SQL`：カテゴリごとの売上（値段×個数の合計）を、売上の大きい順に取り出す SQL を書く。ヒント：`orders` と `products` を JOIN し、`GROUP BY products.category`、`SUM(products.price * orders.quantity)`
 - `CUSTOMER_SQL`：1人の客（`id` は ? で受け取る）の、名前と、注文の合計金額を取り出す SQL を書く
 - `handle`：パスが `/stats/category` なら、`CATEGORY_SQL` の結果を `fetchall()` で取り出す。`{"category": カテゴリ, "sales": 売上}` の辞書のリストにして、200で返す
-- `handle`：パスが `/stats/customer/` で始まれば、最後の「/」の後ろを客の `id` にする（`path.rsplit("/", 1)[1]`）。どちらでもなければ 404
+- `handle`：パスが `/stats/customer/` で始まれば、その後ろを客の `id` にする（`path.removeprefix("/stats/customer/")`。05章02で試しました）。どちらでもなければ 404
 - `handle`：`CUSTOMER_SQL` を `customer_id` で実行し（`fetchone()` で名前と合計の組を受け取る）、名前が None（その客がいない）なら 404 を返す。いれば `(200, {"name": 名前, "total": 合計})` を返す
 <!-- /design -->
 

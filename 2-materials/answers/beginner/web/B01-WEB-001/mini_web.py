@@ -28,7 +28,11 @@ def parse_url(url):
         host, port = host_port.split(":")
         port = int(port)
     else:
-        host, port = host_port, (443 if scheme == "https" else 80)
+        host = host_port
+        if scheme == "https":
+            port = 443
+        else:
+            port = 80
     return {"scheme": scheme, "host": host, "port": port, "path": path, "query": parse_query(query_text)}
 
 

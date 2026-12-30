@@ -14,11 +14,16 @@ def license_of(name):
     if meta.get("License-Expression"):
         return meta.get("License-Expression")
     # Classifier に "License :: OSI Approved :: MIT License" のように書かれていることもある
-    for classifier in meta.get_all("Classifier") or []:
+    classifiers = meta.get_all("Classifier")       # なければ None
+    if classifiers is None:
+        classifiers = []
+    for classifier in classifiers:
         if classifier.startswith("License ::"):
             # TODO 2: いちばん最後の「 :: 」の後ろ（例：MIT License）を返そう
             return classifier.split(" :: ")[-1]
-    return meta.get("License") or "不明"
+    if meta.get("License"):
+        return meta.get("License")
+    return "不明"
 
 
 def read_requirements(path):

@@ -111,6 +111,8 @@ def test_average():
     assert average([60, 80, 100]) == 80
 ```
 
+`from calc import add, average`は、同じフォルダにある`calc.py`から、`add`と`average`の2つの関数を読み込む行です。自分で作ったファイルも、`.py`を除いた名前で`import`できます。テストの書き方（`test_`で始まる関数と`assert`）は、04章06で学びました。
+
 まず、手元でテストが合格することを確かめます。
 
 ```bash

@@ -2,6 +2,8 @@
 
 ログの1行： 2026-12-21T10:00:08 GET /api/items 200 51ms
 """
+import math
+
 LOG = "12-ops/02-incident/logs/access.log"   # 12章 OPS-002 でも使うログ
 
 
@@ -15,7 +17,10 @@ def parse(line):
 def availability(statuses):
     """5xx（サーバーのエラー）ではないリクエストの割合（0〜1）を返す。"""
     # TODO 2: 500 未満のステータスの数 ÷ 全体の数 を返そう
-    good = sum(1 for s in statuses if s < 500)
+    good = 0
+    for s in statuses:
+        if s < 500:
+            good += 1
     return good / len(statuses)
 
 
@@ -23,7 +28,7 @@ def percentile(values, p):
     """小さい順に並べて、p パーセントの位置にある値を返す（p95 なら、95% はこれ以下）。"""
     ordered = sorted(values)
     # TODO 3: 位置は「全体の数 × p ÷ 100 を切り上げた番号」（1から数える）。リストの番号は0からなので、1を引く
-    index = -(-len(ordered) * p // 100) - 1
+    index = math.ceil(len(ordered) * p / 100) - 1
     return ordered[max(index, 0)]
 
 

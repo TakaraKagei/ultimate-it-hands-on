@@ -4,7 +4,7 @@ title: ブランチとマージ
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 65
+time_min: 70
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -208,6 +208,53 @@ flowchart TD
   C3 -->|"parent なし"| E["log はここで終わる"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+01の`git_objects.py`で試した`Path`と`zlib`も使います。新しく使うものだけ、先に対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`パス.read_text()`は、ファイルの中身を文字列で読みます（`read_bytes()`はバイト列でした）。
+
+```pycon
+>>> from pathlib import Path
+>>> (Path("02-os") / "sandbox" / "school" / "README.md").read_text()
+'# 学校のファイル置き場\nclass-a と class-b の名簿があります。\n'
+```
+
+`文字列.removeprefix(前の部分)`は、文字列がその前の部分で始まっていれば、それを取り除いた文字列を返します。`文字列.splitlines()`は、文字列を1行ずつのリストに分けます。
+
+```pycon
+>>> "ref: refs/heads/main".removeprefix("ref: refs/heads/")
+'main'
+>>> "tree 1234\nparent abcd\nauthor taro".splitlines()
+['tree 1234', 'parent abcd', 'author taro']
+```
+
+`partition`の結果はタプルなので、`[2]`で3つ目（区切りの後ろ）だけを取り出せます。
+
+```pycon
+>>> b"commit 180\0tree 1234".partition(b"\0")[2]
+b'tree 1234'
+```
+
+f文字列で`{値:<10}`と書くと、10文字分の幅で左にそろえて表示します（`>`は右、`<`は左）。
+
+```pycon
+>>> f"[{'main':<10}]"
+'[main      ]'
+>>> f"[{'add-banana':<10}]"
+'[add-banana]'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `05-git/02-branch/git_peek.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -254,16 +301,19 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
         return result
     ```
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
+5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。上で試した書き方だけでできています。
 
     ```python
     if __name__ == "__main__":
-        repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
+        repo = Path("~/git-practice").expanduser()
+        if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
+            repo = Path(sys.argv[1]).expanduser()
         branch = current_branch(repo)
         print(f"今いるブランチ：{branch}")
-        for name in sorted(p.name for p in (repo / ".git" / "refs" / "heads").iterdir()):
-            print(f"  {name:<10} → {branch_commit(repo, name)[:7]}")
-        print(f"\n{branch} の履歴：")
+        for p in sorted((repo / ".git" / "refs" / "heads").iterdir()):
+            print(f"  {p.name:<10} → {branch_commit(repo, p.name)[:7]}")
+        print()
+        print(f"{branch} の履歴：")
         for sha, message in log(repo, branch):
             print(f"  {sha[:7]} {message}")
     ```

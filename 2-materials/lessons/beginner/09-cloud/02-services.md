@@ -4,7 +4,7 @@ title: クラウドの主なサービス
 level: 初級
 area: クラウド
 required: true
-time_min: 60
+time_min: 70
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -140,6 +140,61 @@ flowchart LR
   LB -->|"2回目・4回目"| C["サーバーC"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+`Path`でファイルを書いたり読んだりする書き方と、順番にくり返す数の作り方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+| 書き方 | すること |
+|---|---|
+| `パス.mkdir(parents=True, exist_ok=True)` | フォルダを作る。`parents=True`は途中のフォルダもまとめて作る、`exist_ok=True`はもうあってもエラーにしない（`mkdir -p`と同じ） |
+| `パス.write_text(文字列, encoding="utf-8")` | ファイルに文字列を書く。ファイルがあれば上書きする |
+| `パス.read_text(encoding="utf-8")` | ファイルの中身を文字列で読む |
+| `パス.exists()` | そのファイルやフォルダがあれば`True` |
+
+```pycon
+>>> from pathlib import Path
+>>> folder = Path("try-bucket/a/b")
+>>> folder.mkdir(parents=True, exist_ok=True)
+>>> folder.mkdir(parents=True, exist_ok=True)
+>>> (folder / "memo.txt").write_text("メモ", encoding="utf-8")
+2
+>>> (folder / "memo.txt").read_text(encoding="utf-8")
+'メモ'
+>>> (folder / "memo.txt").exists()
+True
+>>> (folder / "nothing.txt").exists()
+False
+>>> "photos/2026/cat.txt".replace("/", "__")
+'photos__2026__cat.txt'
+```
+
+`write_text`が返す`2`は、書いた文字数です。2回目の`mkdir`も、`exist_ok=True`なのでエラーになりません。
+
+ラウンドロビンでは、「0、1、2、0、1、2、…」とくり返す番号を使います。`(番号 + 1) % 台数`と書くと、最後まで行ったら0に戻ります（`%`は割った余り：01章02）。使わない変数には、`_`という名前を付ける習慣があります。
+
+```pycon
+>>> position = 0
+>>> for _ in range(5):
+...     print(position)
+...     position = (position + 1) % 3
+...
+0
+1
+2
+0
+1
+```
+
+試し終わったら、`exit()`で対話モードを終わります。試しに作った`try-bucket`フォルダは、`rm -r try-bucket`で消しておきます。
+
+### 書いてみよう
+
 **作るファイル：** `09-cloud/02-services/services.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -167,19 +222,21 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     `__init__`の最後に、`self.folder.mkdir(parents=True, exist_ok=True)`でフォルダを作っておきます（フォルダがないと、ファイルを書き込めません）。
 
-    次のメソッドを、**中身を自分で考えて**書きます。
-
-    | メソッド | すること |
-    |---|---|
-    | `ObjectStorage.put(key, data)` | キーに、データ（文字列）を保存する。同じキーなら上書きする。 |
-    | `ObjectStorage.list(prefix='')` | `prefix` で始まるキーを、名前順のリストで返す。 |
-
-    クラスの中の、次の部分は、このまま打ち込みます。
+    クラス全体は、次の形になります。`...  # 自分で書く`のところの中身を、自分で考えて書きます。それ以外は、このまま打ち込みます。メソッドはどれも、`class ObjectStorage:`の中（4文字下げ）に並べます。
 
     ```python
     class ObjectStorage:
+        """フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。"""
+
+        def __init__(self, folder):
+            ...  # 自分で書く（上の表の属性を用意して、フォルダを作る）
+
         def _path(self, key):
             return self.folder / key.replace("/", "__")     # キーをファイル名にする（「/」を置き換える）
+
+        def put(self, key, data):
+            """キーに、データ（文字列）を保存する。同じキーなら上書きする。"""
+            ...  # 自分で書く
 
         def get(self, key):
             """キーのデータを返す。なければ KeyError を起こす。"""
@@ -187,7 +244,13 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
             if not path.exists():
                 raise KeyError(key)
             return path.read_text(encoding="utf-8")
+
+        def list(self, prefix=""):
+            """prefix で始まるキーを、名前順のリストで返す。"""
+            ...  # 自分で書く
     ```
+
+    名前が`_`で始まるメソッド（`_path`）は、「クラスの中だけで使う、下働きのメソッド」という目印です。Pythonの決まりではなく、読む人への合図です。
 
 4. クラス`LoadBalancer`を作ります（1行目は`class LoadBalancer:`）。リクエストを、動いているサーバーへ順番に振り分ける（ラウンドロビン）。
 
@@ -199,18 +262,21 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `self.down` | `set()` | 止まっているサーバー（ヘルスチェックに失敗したもの） |
     | `self.position` | `0` | 次に使うサーバーの番号 |
 
-    次のメソッドを、**中身を自分で考えて**書きます。
-
-    | メソッド | すること |
-    |---|---|
-    | `LoadBalancer.next_server()` | 次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。 |
-
-    クラスの中の、次の部分は、このまま打ち込みます。
+    クラス全体は、次の形になります。`...  # 自分で書く`のところの中身を、自分で考えて書きます。
 
     ```python
     class LoadBalancer:
+        """リクエストを、動いているサーバーへ順番に振り分ける（ラウンドロビン）。"""
+
+        def __init__(self, servers):
+            ...  # 自分で書く（上の表の属性を用意する）
+
         def mark_down(self, server):
             self.down.add(server)
+
+        def next_server(self):
+            """次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。"""
+            ...  # 自分で書く
     ```
 
 5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。

@@ -4,7 +4,7 @@ title: CSVを整えて集計しよう
 level: 初級
 area: データエンジニアリング
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -111,6 +111,54 @@ flowchart TD
   C -->|"はい<br>例：2回目のお茶"| X3["除く"]
   C -->|"いいえ"| K["残す<br>category の空白を取り<br>quantity と price を int に"]
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`clean.py`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+まず、上の「PythonでCSVを読む」を、本物のデータで試します。`open`の`newline=""`は、CSVの改行を`csv`モジュールに任せるための指定です（CSVを開くときは、いつも付けます）。
+
+```pycon
+>>> import csv
+>>> with open("13-data/02-csv/data/sales.csv", encoding="utf-8", newline="") as f:
+...     rows = list(csv.DictReader(f))
+...
+>>> len(rows)
+12
+>>> rows[0]
+{'date': '2026-12-01', 'store': '東京店', 'product': 'りんご', 'category': '果物', 'quantity': '3', 'price': '150'}
+>>> rows[0]["quantity"]
+'3'
+```
+
+`"3"`のように、数字も文字列で読まれています。
+
+CSVに書き出すときは、`csv.writer(ファイル)`で**ライター**を作り、`ライター.writerow(リスト)`で1行ずつ書きます。`open`の2つ目の`"w"`は「書き込み用に開く」（ファイルがあれば中身を消して書く）という指定です。
+
+```pycon
+>>> with open("try.csv", "w", encoding="utf-8", newline="") as f:
+...     writer = csv.writer(f)
+...     writer.writerow(["category", "sales"])
+...     writer.writerow(["果物", 450])
+...
+16
+8
+>>> with open("try.csv", encoding="utf-8") as f:
+...     print(f.read())
+...
+category,sales
+果物,450
+```
+
+`writerow`が返す数（`16`など）は、書いた文字数です。試し終わったら、`exit()`で対話モードを終わり、`rm try.csv`で練習用のファイルを消しておきます。
+
+### 書いてみよう
 
 **作るファイル：** `13-data/02-csv/clean.py`（作業フォルダ`1-workspace`の中）
 
@@ -256,13 +304,14 @@ flowchart TD
   L --> Q["sales_by_store<br>SQL で店ごとに集計"]
 ```
 
+`load_db.py`では、H1で作った`clean.py`の関数を、`from clean import clean_rows, read_rows`で読み込んで使います。同じフォルダにある自分のファイルは、`.py`を除いた名前で読み込めます（09章04・10章02と同じです）。データベースに入れる書き方（`executemany`と`?`）は、07章03で試しました。
+
 **作るファイル：** `13-data/02-csv/load_db.py`（作業フォルダ`1-workspace`の中）
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（フォルダ`13-data/02-csv`は、このページの上のほうで作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 13-data/02-csv
 touch 13-data/02-csv/load_db.py
 ```
 

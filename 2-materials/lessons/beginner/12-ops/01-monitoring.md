@@ -4,7 +4,7 @@ title: 運用と監視
 level: 初級
 area: 運用・監視・SRE
 required: true
-time_min: 90
+time_min: 100
 cost: 無料
 env: [ブラウザ, macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -178,10 +178,14 @@ source ../.venv/bin/activate
 python
 ```
 
-```python
-minutes = 30 * 24 * 60
-minutes * (1 - 0.999)
-minutes * (1 - 0.9999)
+```pycon
+>>> minutes = 30 * 24 * 60
+>>> minutes
+43200
+>>> minutes * (1 - 0.999)
+43.20000000000004
+>>> minutes * (1 - 0.9999)
+4.319999999999524
 ```
 
 **確認：** 30日の分数（43,200分）のうち、99.9%なら約43分、99.99%なら約4分止まってよいことが分かれば成功です。小数の誤差で、`43.20000000000004`のように表示されることがあります。
@@ -227,6 +231,56 @@ flowchart TD
   S --> P["20 × 95 ÷ 100 ＝ 19<br>切り上げて 19番目"]
   P --> I["リストの番号は 0 から<br>values[18] を返す"]
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`slo.py`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`文字列.removesuffix(後ろの部分)`は、文字列がその部分で終わっていれば、それを取り除いた文字列を返します（`removeprefix`の後ろ版：05章02）。`math.ceil(数)`は、小数点以下を切り上げた整数を返します。
+
+```pycon
+>>> "51ms".removesuffix("ms")
+'51'
+>>> int("51ms".removesuffix("ms"))
+51
+>>> import math
+>>> math.ceil(20 * 95 / 100)
+19
+>>> math.ceil(144 * 95 / 100)
+137
+```
+
+`with open(...) as f:`で開いたファイル`f`を`for`で回すと、1行ずつ文字列で取り出せます（行の最後の改行も付いています）。
+
+```pycon
+>>> with open("12-ops/02-incident/logs/access.log", encoding="utf-8") as f:
+...     for line in f:
+...         print(repr(line))
+...         break
+...
+'2026-12-21T10:00:08 GET /api/items 200 51ms\n'
+```
+
+`repr(値)`は、値を「Pythonで書くときの形」にした文字列を返します。改行が`\n`と表示されるので、行の最後に改行があると分かります。1行だけ見たら、`break`でくり返しを抜けています。
+
+f文字列の書式指定で、`{数:.1f}`は小数点以下1けたまで、`{数:.2%}`は100倍して小数点以下2けたのパーセントで表示します。
+
+```pycon
+>>> f"{43.20000000000004:.1f}分"
+'43.2分'
+>>> f"{0.8681:.2%}"
+'86.81%'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `12-ops/01-monitoring/slo.py`（作業フォルダ`1-workspace`の中）
 

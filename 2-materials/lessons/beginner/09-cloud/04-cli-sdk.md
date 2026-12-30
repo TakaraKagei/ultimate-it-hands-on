@@ -4,7 +4,7 @@ title: 発展：CLIとSDKでクラウドのストレージを操作しよう
 level: 発展
 area: クラウド
 required: false
-time_min: 120
+time_min: 135
 cost: 無料クレジット・無料枠の範囲なら無料（超えると有料）
 env: [macOS, Linux, WSL2, ブラウザ]
 checked: 2026-12-21
@@ -310,6 +310,50 @@ flowchart LR
   D["old.html<br>バケットにだけある"] --> X["delete"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+`local_inventory`で使う書き方を、対話モードで試しておきます。練習用のサイトのフォルダを使います。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`hashlib.md5(バイト列).hexdigest()`は、05章01の`sha1`と同じ使い方で、MD5というハッシュを32文字の16進数で返します。
+
+`フォルダのパス.rglob("*")`は、フォルダの中にあるものを、下のフォルダの中まで全部たどって、1つずつ取り出します（`iterdir`は、すぐ下だけでした）。`パス.relative_to(フォルダ)`は、そのフォルダから見た相対パスを返します。`パス.as_posix()`は、パスを「`/`」区切りの文字列にします。
+
+```pycon
+>>> import hashlib
+>>> hashlib.md5(b"hello").hexdigest()
+'5d41402abc4b2a76b9719d911017c592'
+>>> from pathlib import Path
+>>> folder = Path("09-cloud/04-cli-sdk/site")
+>>> for path in sorted(folder.rglob("*")):
+...     print(path, path.is_file())
+...
+09-cloud/04-cli-sdk/site/about.html True
+09-cloud/04-cli-sdk/site/css False
+09-cloud/04-cli-sdk/site/css/style.css True
+09-cloud/04-cli-sdk/site/index.html True
+>>> path = folder / "css" / "style.css"
+>>> path.relative_to(folder)
+PosixPath('css/style.css')
+>>> path.relative_to(folder).as_posix()
+'css/style.css'
+>>> "0" * 5
+'00000'
+```
+
+`css`はフォルダなので、`is_file()`が`False`です。`"0" * 5`のように、文字列に数を掛けると、その回数だけくり返した文字列になります。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+設計の`Path(__file__).resolve().parent`の`resolve()`は、パスを、`/`から始まる完全なパス（絶対パス）に直します。`__file__`と`parent`は06章01で使いました。
+
+### 書いてみよう
+
 **作るファイル：** `09-cloud/04-cli-sdk/sync_plan.py`（作業フォルダ`1-workspace`の中）
 
 フォルダは、練習用のサイト（`site/`）と一緒に用意されています。空のファイルを作ります。
@@ -429,6 +473,34 @@ flowchart TD
     source .venv/bin/activate
     pip install -r requirements-gcp.txt
     ```
+
+### 設計で使う書き方を小さく試そう
+
+`aws_sync.py`と`gcp_sync.py`の最初では、H2で作った`sync_plan.py`の関数を読み込みます。
+
+```python
+from sync_plan import local_inventory, make_plan, summary
+```
+
+`import`は、標準のモジュールだけでなく、自分で作ったファイルにも使えます。実行するファイルと同じフォルダにある`sync_plan.py`は、`.py`を除いた`sync_plan`という名前で読み込めます。`import boto3`と`from google.cloud import storage`は、上でインストールしたSDKを読み込む行です。
+
+動かして確かめる部分では、`sys.exit(文字列)`を使います。文字列を表示して、プログラムを終わります（`sys.argv`は03章03で使いました）。
+
+Google Cloudを選んだ人は、`base64`モジュールも使います。Cloud Storageは、MD5を**Base64**（バイト列を、英数字と`+`・`/`・`=`の文字だけで表す書き方）の文字列で返します。`base64.b64decode(文字列)`でバイト列に戻し、`バイト列.hex()`で16進数の文字列にすると、`hashlib`で計算したMD5と比べられます。対話モード（`python`）で試してみます。
+
+```pycon
+>>> import base64
+>>> import hashlib
+>>> hashlib.md5(b"hello").hexdigest()
+'5d41402abc4b2a76b9719d911017c592'
+>>> raw = base64.b64decode("XUFAKrxLKna5cZ2REBfFkg==")
+>>> raw
+b']A@*\xbcK*v\xb9q\x9d\x91\x10\x17\xc5\x92'
+>>> raw.hex()
+'5d41402abc4b2a76b9719d911017c592'
+```
+
+`XUFAKrxLKna5cZ2REBfFkg==`は、`hello`のMD5をBase64で表したものです。`hex()`で直すと、`hexdigest()`と同じ文字列になります。試し終わったら、`exit()`で対話モードを終わります。
 
 ### AWSを選んだ人：`aws_sync.py`
 

@@ -4,7 +4,7 @@ title: ITと法律・ルール
 level: 初級
 area: セキュリティ
 required: true
-time_min: 50
+time_min: 60
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -141,6 +141,46 @@ flowchart TD
   C -->|"いいえ"| X["License の項目<br>それもなければ 不明"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+インストールしたパッケージの情報（メタデータ）を読む書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`importlib.metadata`モジュールの`importlib.metadata.version(名前)`は、パッケージのバージョンを返します。`importlib.metadata.metadata(名前)`は、メタデータを返します。辞書と同じように`get(項目名)`で1つの値を取り出せます（なければ`None`）。同じ項目が何行もあるもの（`Classifier`など）は、`get_all(項目名)`でリストにして取り出します。
+
+```pycon
+>>> import importlib.metadata
+>>> importlib.metadata.version("pyyaml")
+'6.0.5'
+>>> meta = importlib.metadata.metadata("pyyaml")
+>>> meta.get("License-Expression") is None
+True
+>>> meta.get("Name")
+'PyYAML'
+>>> [c for c in meta.get_all("Classifier") if c.startswith("License")]
+['License :: OSI Approved :: MIT License']
+```
+
+`pyyaml`は古い書き方のパッケージなので、`License-Expression`がなく、`Classifier`にライセンスが書いてあります。`" :: "`で分けたリストの最後（`[-1]`、後ろから1つ目）が、ライセンスの名前です。
+
+```pycon
+>>> "License :: OSI Approved :: MIT License".split(" :: ")
+['License', 'OSI Approved', 'MIT License']
+>>> "License :: OSI Approved :: MIT License".split(" :: ")[-1]
+'MIT License'
+```
+
+f文字列の`{}`の中には、`{'パッケージ':<14}`のように、文字列をそのまま書くこともできます。見出しの行を、データの行と同じ幅でそろえたいときに使います。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `11-sec/04-law/licenses.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -183,7 +223,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 **書き方のヒント**（迷ったときに読みます）
 
 - `license_of`：`meta = importlib.metadata.metadata(name)` で、パッケージの情報を読む。`meta.get("License-Expression")` があればそれを返す
-- `license_of`：なければ、`meta.get_all("Classifier") or []` の1つずつを見る。`"License ::"` で始まるもの（例：`License :: OSI Approved :: MIT License`）があれば、いちばん最後の「 :: 」の後ろ（例：`MIT License`）を返す
+- `license_of`：なければ、`meta.get_all("Classifier")` の1つずつを見る。`Classifier`が1行もないと`None`が返るので、そのときは空のリスト`[]`にしてから`for`で回す。`"License ::"` で始まるもの（例：`License :: OSI Approved :: MIT License`）があれば、いちばん最後の「 :: 」の後ろ（例：`MIT License`）を返す
 - `license_of`：どちらもなければ、`meta.get("License")` を返す。それもなければ `"不明"`
 - `read_requirements`：`"pytest==9.2.0"` から `"pytest"` だけを取り出して `names` に足す（`"=="` で分ける）
 <!-- /design -->

@@ -4,7 +4,7 @@ title: LLMの仕組みを体験しよう
 level: 初級
 area: AI・機械学習
 required: true
-time_min: 40
+time_min: 50
 cost: 無料（Claudeの有料プランを使用）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -119,6 +119,63 @@ flowchart TD
   R -->|"いいえ"| M
   R -->|"はい"| E
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`next_char.py`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`collections`モジュールの`Counter`は、数を数えるための辞書です。まだないキーを取り出すと`0`として扱われるので、`c[キー] += 1`とそのまま足せます。`カウンター.most_common(n)`は、多い順に`n`個を`(キー, 回数)`のタプルのリストで返します。
+
+```pycon
+>>> from collections import Counter
+>>> c = Counter()
+>>> c["ー"] += 1
+>>> c["ー"] += 1
+>>> c["ル"] += 1
+>>> c
+Counter({'ー': 2, 'ル': 1})
+>>> c["ン"]
+0
+>>> c.most_common(1)
+[('ー', 2)]
+>>> c.most_common(1)[0][0]
+'ー'
+```
+
+`most_common(1)[0][0]`は、「1番目のタプルの、1つ目（キー）」です。
+
+文字列と、1文字ずらした文字列（`text[1:]`）を`zip`で組にすると、「今の文字と次の文字」の組を順に取り出せます。`辞書.setdefault(キー, 最初の値)`（04章03）は、キーがなければ最初の値を入れてから、その値を返します。ここでは「`あ`のカウンターがなければ空の`Counter()`を入れて、その中の`い`を1増やす」になります。
+
+```pycon
+>>> text = "あいあう"
+>>> list(zip(text, text[1:]))
+[('あ', 'い'), ('い', 'あ'), ('あ', 'う')]
+>>> counts = {}
+>>> counts.setdefault("あ", Counter())["い"] += 1
+>>> counts
+{'あ': Counter({'い': 1})}
+```
+
+完成済みの`generate_random`では、`random.Random(seed)`と`rng.choices(...)`を使います。`random.Random(数)`は、自分専用のくじ引きの道具（乱数の生成器）を作ります。同じ数から作れば、毎回同じ順で選びます。`道具.choices(リスト, weights=重みのリスト)`は、重み（回数）が大きいものほど選ばれやすいくじ引きで、1つを選んだリストを返します。
+
+```pycon
+>>> import random
+>>> rng = random.Random(1)
+>>> rng.choices(["ー", "ル"], weights=[8, 1])
+['ー']
+>>> rng.choices(["ー", "ル"], weights=[8, 1])[0]
+'ー'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `14-aiml/03-llm/next_char.py`（作業フォルダ`1-workspace`の中）
 

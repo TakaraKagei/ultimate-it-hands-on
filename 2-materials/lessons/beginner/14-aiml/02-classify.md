@@ -4,7 +4,7 @@ title: scikit-learnで分類しよう
 level: 初級
 area: AI・機械学習
 required: true
-time_min: 45
+time_min: 55
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -76,6 +76,57 @@ pip install -r ../requirements-ml.txt
 | `accuracy_score(正解, 予測)` | 正解率を計算する |
 
 `X`は特徴量（入力）、`y`は正解（ラベル）を表す名前として、よく使われます。`random_state=0`は、ランダムな分け方を毎回同じにするための指定です（結果を再現できるように）。
+
+### 小さく試そう
+
+scikit-learnの部品は、`from sklearn.○○ import 名前`の形で読み込みます。この章で使うのは、次の部品です。
+
+| 読み込む行 | 部品 | すること |
+|---|---|---|
+| `from sklearn.datasets import load_iris` | `load_iris()` | 練習用のアヤメのデータを読み込む |
+| `from sklearn.model_selection import train_test_split` | `train_test_split` | データを学習用とテスト用に分ける |
+| `from sklearn.tree import DecisionTreeClassifier` | `DecisionTreeClassifier` | 決定木のモデル（クラス） |
+| `from sklearn.metrics import accuracy_score, confusion_matrix` | `accuracy_score`・`confusion_matrix` | 正解率と、混同行列（どれをどれと間違えたかの表）を計算する |
+
+対話モードで、データを読み込んで、分けて、学習して、推論するところまでを試します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+```pycon
+>>> from sklearn.datasets import load_iris
+>>> iris = load_iris()
+>>> len(iris.data)
+150
+>>> iris.data[0]
+array([5.1, 3.5, 1.4, 0.2])
+>>> iris.target[0]
+np.int64(0)
+>>> iris.target_names
+array(['setosa', 'versicolor', 'virginica'], dtype='<U10')
+```
+
+`iris.data`は特徴量（1件が4つの数）、`iris.target`は正解の品種の番号（0・1・2）、`iris.target_names`は番号に対応する品種の名前です。`np.int64(0)`は、numpyというライブラリの整数で、ふつうの`0`と同じように使えます。
+
+```pycon
+>>> from sklearn.model_selection import train_test_split
+>>> X_train, X_test, y_train, y_test = train_test_split(iris.data, iris.target, test_size=0.3, random_state=0)
+>>> len(X_train), len(X_test)
+(105, 45)
+>>> from sklearn.tree import DecisionTreeClassifier
+>>> model = DecisionTreeClassifier(random_state=0)
+>>> model.fit(X_train, y_train)
+DecisionTreeClassifier(random_state=0)
+>>> model.predict([[5.0, 3.5, 1.4, 0.2]])
+array([0])
+```
+
+`train_test_split`は、4つの値を返すので、4つの変数に分けて入れています。`DecisionTreeClassifier(...)`でモデルのインスタンスを作り、`fit`で学習させ、`predict`で推論します（`fit`の戻り値の表示は、気にしなくてかまいません）。`array([...])`は、numpyの「配列」で、リストのように`[0]`で取り出せます。
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## コードを読もう
 
@@ -241,6 +292,8 @@ from sklearn.neighbors import KNeighborsClassifier   # ファイルの上のほ�
 
 model = KNeighborsClassifier(n_neighbors=1)          # train 関数の中を書き換える
 ```
+
+`sklearn.neighbors`の`KNeighborsClassifier`は、最近傍法（近いものの答えをまねる方法）のモデルです。`n_neighbors`は、近い順にいくつを見て多数決するかの数です。
 
 実行して、テスト用の正解率を確かめます。続けて、`n_neighbors=5`（近い5つの多数決）でも試します。
 

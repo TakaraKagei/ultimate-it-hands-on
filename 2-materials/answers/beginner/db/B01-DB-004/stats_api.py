@@ -38,7 +38,7 @@ def handle(conn, path):
         rows = conn.execute(CATEGORY_SQL).fetchall()
         return 200, [{"category": c, "sales": s} for c, s in rows]
     if path.startswith("/stats/customer/"):
-        customer_id = path.rsplit("/", 1)[1]
+        customer_id = path.removeprefix("/stats/customer/")
         # TODO 3: CUSTOMER_SQL を customer_id で実行し、名前が None（その客がいない）なら 404 を返そう。
         #         いれば (200, {"name": 名前, "total": 合計}) を返す
         name, total = conn.execute(CUSTOMER_SQL, (customer_id,)).fetchone()

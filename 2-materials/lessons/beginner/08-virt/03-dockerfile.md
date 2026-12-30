@@ -136,11 +136,10 @@ PORT = 8000
 
 **作るファイル：** `08-virt/03-dockerfile/Dockerfile`（作業フォルダ`1-workspace`の中）
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（フォルダ`08-virt/03-dockerfile`は、このページの上のほうで作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/Dockerfile
 ```
 
@@ -244,11 +243,10 @@ flowchart LR
 
 **作るファイル：** `08-virt/03-dockerfile/layers.py`（作業フォルダ`1-workspace`の中）
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（フォルダ`08-virt/03-dockerfile`は、このページの上のほうで作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 08-virt/03-dockerfile
 touch 08-virt/03-dockerfile/layers.py
 ```
 

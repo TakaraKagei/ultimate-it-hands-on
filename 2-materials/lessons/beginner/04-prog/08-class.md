@@ -290,7 +290,16 @@ True
 ...
 >>> table["hi"]()
 'こんにちは'
+>>> name = "bye"
+>>> if name not in table:
+...     raise KeyError(f"{name} というコマンドはありません")
+...
+Traceback (most recent call last):
+  ...
+KeyError: 'bye というコマンドはありません'
 ```
+
+表にない名前のときは、`raise KeyError(...)`で、辞書にないキーを取り出したときと同じ種類のエラーを起こしています（`raise`は04章04で試しました）。H1の`run`メソッドでも、同じ書き方をします。
 
 `@command("hi")`では、まず`command("hi")`が呼ばれて`register`が返り、その`register`に`hello`が渡されます。H1では、この`command`を、クラスのメソッドとして書きます。
 

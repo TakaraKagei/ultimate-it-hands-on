@@ -6,7 +6,8 @@ import sqlite3
 # ---------- インデックス ----------
 def scan(rows, city):
     """インデックスなし：全部の行を1つずつ調べる。(見つかった行, 調べた回数) を返す。"""
-    found, checks = [], 0
+    found = []
+    checks = 0
     for row in rows:
         checks += 1
         if row["city"] == city:
@@ -45,13 +46,17 @@ def transfer(conn, sender, receiver, amount):
     with conn:
         conn.execute("UPDATE accounts SET balance = balance - ? WHERE name = ?", (amount, sender))
         conn.execute("UPDATE accounts SET balance = balance + ? WHERE name = ?", (amount, receiver))
-        (balance,) = conn.execute("SELECT balance FROM accounts WHERE name = ?", (sender,)).fetchone()
+        row = conn.execute("SELECT balance FROM accounts WHERE name = ?", (sender,)).fetchone()
+        balance = row[0]
         if balance < 0:
             raise ValueError(f"{sender}さんの残高が足りません")
 
 
 def balances(conn):
-    return dict(conn.execute("SELECT name, balance FROM accounts ORDER BY name"))
+    result = {}
+    for name, balance in conn.execute("SELECT name, balance FROM accounts ORDER BY name").fetchall():
+        result[name] = balance
+    return result
 
 
 if __name__ == "__main__":

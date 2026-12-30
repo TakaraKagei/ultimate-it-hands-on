@@ -23,10 +23,10 @@ def load(name):
 def test_1():
     """パスの形に合わせる"""
     m = load("router")
-    assert m.Router.match("/notes/{id}", "/notes/3") == {"id": "3"}
-    assert m.Router.match("/notes/{id}", "/users/3") is None
-    assert m.Router.match("/notes", "/notes") == {}
-    assert m.Router.match("/a/{x}/b/{y}", "/a/1/b/2") == {"x": "1", "y": "2"}
+    assert m.match("/notes/{id}", "/notes/3") == {"id": "3"}
+    assert m.match("/notes/{id}", "/users/3") is None
+    assert m.match("/notes", "/notes") == {}
+    assert m.match("/a/{x}/b/{y}", "/a/1/b/2") == {"x": "1", "y": "2"}
 
 
 def test_2():

@@ -4,7 +4,7 @@ title: データベースとSQLの基本
 level: 初級
 area: データベース
 required: true
-time_min: 60
+time_min: 70
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -151,7 +151,8 @@ print(f"✅ {DB_FILE} を作りました（最初の状態）")
 
 | 行 | 意味 |
 |---|---|
-| `sqlite3.connect(DB_FILE)` | データベースのファイルにつなぐ。ファイルがなければ新しく作る |
+| `f.read()` | 開いたファイルの中身を、全部まとめて1つの文字列で読む |
+| `with sqlite3.connect(DB_FILE) as conn:` | データベースのファイルにつなぎ、`conn`（つながり）を作る。ファイルがなければ新しく作る。`with`の中が終わると、変更が保存される |
 | `conn.executescript(sql)` | 複数のSQLを、上から順に実行する |
 
 打ち込んだら、実行します。
@@ -227,13 +228,50 @@ flowchart TD
   O -->|"select"| S["④ SELECT<br>(お茶, 120)<br>(牛乳, 200)"]
 ```
 
-**作るファイル：** `07-db/01-sql/mini_select.py`（作業フォルダ`1-workspace`の中）
+### 設計で使う書き方を小さく試そう
 
-まず、フォルダと空のファイルを作ります。
+PythonからSQLを実行して、結果を受け取る方法を、対話モードで試します。STEP 1で`shop.db`を作ってあることが前提です。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 07-db/01-sql
+source ../.venv/bin/activate
+python
+```
+
+`conn.execute(SQL)`はSQLを実行し、結果を指す**カーソル**を返します。`カーソル.fetchall()`は、結果の行を全部、タプルのリストで返します。1行が1つのタプルです。
+
+```pycon
+>>> import sqlite3
+>>> conn = sqlite3.connect("07-db/data/shop.db")
+>>> cursor = conn.execute("SELECT name, price FROM products WHERE category = '飲み物'")
+>>> cursor.fetchall()
+[('牛乳', 200), ('お茶', 120)]
+```
+
+`カーソル.description`には、列の情報が入っています。1列ごとのタプルの最初（`[0]`）が、列の名前です。列の名前と1行の値を`zip`で組にして`dict`に渡すと、「列の名前 → 値」の辞書になります（04章03）。
+
+```pycon
+>>> cursor = conn.execute("SELECT * FROM products")
+>>> columns = [c[0] for c in cursor.description]
+>>> columns
+['id', 'name', 'price', 'category']
+>>> row = cursor.fetchall()[0]
+>>> row
+(1, 'りんご', 150, '果物')
+>>> dict(zip(columns, row))
+{'id': 1, 'name': 'りんご', 'price': 150, 'category': '果物'}
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
+**作るファイル：** `07-db/01-sql/mini_select.py`（作業フォルダ`1-workspace`の中）
+
+空のファイルを作ります（`07-db/01-sql`は、H1で作りました）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
 touch 07-db/01-sql/mini_select.py
 ```
 

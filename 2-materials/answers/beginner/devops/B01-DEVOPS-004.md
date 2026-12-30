@@ -133,7 +133,9 @@ def run_checks(commands):
 def next_version(releases):
     releases.mkdir(parents=True, exist_ok=True)
     numbers = [int(p.name[1:]) for p in releases.iterdir() if p.is_dir() and p.name.startswith("v")]
-    return f"v{max(numbers, default=0) + 1}"
+    if not numbers:                          # まだ1つもリリースしていなければ v1
+        return "v1"
+    return f"v{max(numbers) + 1}"
 
 
 def release(app, releases):

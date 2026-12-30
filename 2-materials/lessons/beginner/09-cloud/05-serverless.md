@@ -4,7 +4,7 @@ title: 発展：サーバーレスでAPIを公開しよう
 level: 発展
 area: クラウド
 required: false
-time_min: 120
+time_min: 130
 cost: 無料クレジット・無料枠の範囲なら無料（超えると有料）
 env: [macOS, Linux, WSL2, ブラウザ]
 checked: 2026-12-21
@@ -150,6 +150,55 @@ flowchart TD
   P -->|"それ以外"| E404["404"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+下準備の`parse_number`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`float(文字列)`は、文字列を小数（`float`）にします。数として読めない文字列なら`ValueError`、`None`を渡すと`TypeError`というエラーになります。
+
+```pycon
+>>> float("3.5")
+3.5
+>>> float("2")
+2.0
+>>> float("abc")
+Traceback (most recent call last):
+  ...
+ValueError: could not convert string to float: 'abc'
+>>> float(None)
+Traceback (most recent call last):
+  ...
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+```
+
+`except (TypeError, ValueError):`のように、エラーの種類をタプルで並べると、どちらのエラーも受け止められます。
+
+`float("inf")`は「無限大」という特別な小数です。`math`モジュールの`math.isfinite(数)`は、無限大などではない、ふつうの数なら`True`を返します。`小数.is_integer()`は、小数点以下が0なら`True`を返します。
+
+```pycon
+>>> import math
+>>> math.isfinite(3.5)
+True
+>>> math.isfinite(float("inf"))
+False
+>>> (2.0).is_integer()
+True
+>>> (3.5).is_integer()
+False
+>>> int(2.0)
+2
+```
+
+`2.0.is_integer()`と書くと、`2.`までが数と読まれて分かりにくいので、かっこで囲んでいます。試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `09-cloud/05-serverless/api_core.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -190,7 +239,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
             return None
         if not math.isfinite(value):        # inf や nan は JSON にできないので、数として扱わない
             return None
-        return int(value) if value.is_integer() else value
+        if value.is_integer():             # 2.0 のように小数点以下が0なら、int にする
+            return int(value)
+        return value
     ```
 
 5. 次の関数を、**中身を自分で考えて**書きます。
@@ -288,7 +339,7 @@ touch 09-cloud/05-serverless/lambda_function.py
 **`09-cloud/05-serverless/lambda_function.py`の設計**
 
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""AWS Lambda の入口。関数URLから届いたイベントを、api_core の handle に渡す。"""`
-2. 使うモジュールを読み込みます：`from api_core import handle, to_json`
+2. 使うモジュールを読み込みます：`from api_core import handle, to_json`。H1で作った`api_core.py`の関数を読み込む行です。自分で作ったファイルも、同じフォルダにあれば、`.py`を除いた名前で読み込めます（09章04の`from sync_plan import ...`と同じです）。
 3. 次の関数を、**中身を自分で考えて**書きます。
 
     | 関数 | すること |
@@ -330,6 +381,8 @@ GET /add -> 200
 ### Google Cloudを選んだ人：`main.py`
 
 Cloud Run functionsでは、**functions-framework**というライブラリが、届いたリクエストを関数に渡します。渡すのは、Flask（PythonのWebフレームワーク）のリクエストです。返した組（本文・ステータスコード・ヘッダー）が、そのままHTTPのレスポンスになります。
+
+プログラムでは、`import functions_framework`でこのライブラリを読み込み、入口の関数の1行上に`@functions_framework.http`と書きます。04章08で試したデコレーターです。「この関数を、HTTPのリクエストが届いたときに呼ぶ関数として登録する」という意味になります。06章03の`@router.route(...)`と同じ考え方です。`from api_core import handle, to_json`は、H1で作った`api_core.py`の関数を読み込む行です。09章04の`from sync_plan import ...`と同じです。
 
 **作るファイル：** `09-cloud/05-serverless/main.py`と`09-cloud/05-serverless/requirements.txt`（作業フォルダ`1-workspace`の中）
 

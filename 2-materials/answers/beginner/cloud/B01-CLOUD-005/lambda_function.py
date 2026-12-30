@@ -8,7 +8,9 @@ def lambda_handler(event, context):
     #         クエリは event.get("queryStringParameters") で、クエリがないときは None なので {} にする
     method = event["requestContext"]["http"]["method"]
     path = event["rawPath"]
-    params = event.get("queryStringParameters") or {}
+    params = event.get("queryStringParameters")
+    if params is None:
+        params = {}
     status, body = handle(method, path, params)
     print(f"{method} {path} -> {status}")       # print したものは、ログ（CloudWatch Logs）に残る
     # TODO 2: "statusCode"（status）・"headers"・"body" の3つを持つ辞書を返す

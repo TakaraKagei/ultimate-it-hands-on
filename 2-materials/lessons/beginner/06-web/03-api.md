@@ -4,7 +4,7 @@ title: APIとJSON
 level: 初級
 area: Web・アプリケーション
 required: true
-time_min: 85
+time_min: 105
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -104,7 +104,7 @@ URLで「何を」、メソッドで「どうする」を表すAPIの設計の�
 
 ## コードを読もう
 
-`06-web/03-api/server.py`の中心部分です。
+`06-web/03-api/server.py`の中心部分です。06章01の`hello_server.py`と同じく、`BaseHTTPRequestHandler`を継承したクラスの`do_GET`で、パスを見て返すものを選びます。
 
 ```python
 class Handler(BaseHTTPRequestHandler):
@@ -113,7 +113,9 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        ...
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         if self.path == "/api/hello":
@@ -124,12 +126,30 @@ class Handler(BaseHTTPRequestHandler):
             ...  # 404 を返す（このあと自分で書く）
 ```
 
+`...`は「まだ書いていない」という印です。`send_json`は、06章01の`do_GET`の後半（レスポンスを送る部分）を、メソッドにまとめたものです。同じクラスの中のメソッドは、`self.send_json(...)`のように`self.`を付けて呼びます。
+
 | 部分 | 意味 |
 |---|---|
 | `do_GET` | GETリクエストが来たときに呼ばれる関数 |
 | `self.path` | リクエストされたパス（`/api/hello`など） |
-| `json.dumps` | Pythonのデータを、JSONの文字列にする |
+| `json.dumps` | Pythonのデータを、JSONの文字列にする（下で試します） |
 | `Content-Type` | 中身の種類を知らせるヘッダー（03章） |
+
+対話モード（`python`）で、`json.dumps`を試してみます。
+
+`json`モジュールの`json.dumps(データ)`は、Pythonの辞書やリストを、JSONの文字列にします（05章03の`json.loads`の逆です）。`ensure_ascii=False`を付けると、日本語を`\u3053`のような形にせず、そのまま書きます。
+
+```pycon
+>>> import json
+>>> json.dumps({"message": "こんにちは"})
+'{"message": "\\u3053\\u3093\\u306b\\u3061\\u306f"}'
+>>> json.dumps({"message": "こんにちは"}, ensure_ascii=False)
+'{"message": "こんにちは"}'
+>>> json.dumps([{"id": 1, "name": "りんご"}], ensure_ascii=False)
+'[{"id": 1, "name": "りんご"}]'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 !!! question "読んで説明しよう　`B01-WEB-003-Q1`"
 
@@ -184,15 +204,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     ]
     ```
 
-4. クラス`Handler`を作ります（1行目は`class Handler(BaseHTTPRequestHandler):`）。
-
-    次のメソッドを、**中身を自分で考えて**書きます。
-
-    | メソッド | すること |
-    |---|---|
-    | `Handler.do_GET()` | GET のリクエストに答える。`/api/hello` → `{"message": "こんにちは"}`、`/api/items` → ITEMS、それ以外 → 404。 |
-
-    クラスの中の、次の部分は、このまま打ち込みます。
+4. クラス`Handler`と、動かして確かめる部分を書きます。ファイルの後半は、次の形になります。`...  # 自分で書く`のところ（`do_GET`の中身）を、自分で考えて書きます。それ以外は、このまま打ち込みます。`do_GET`は`send_json`と同じ深さ（4文字下げ）で、`class Handler`の中に書きます。
 
     ```python
     class Handler(BaseHTTPRequestHandler):
@@ -204,11 +216,12 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-    ```
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
+        def do_GET(self):
+            """GET のリクエストに答える。/api/hello → {"message": "こんにちは"}、/api/items → ITEMS、それ以外 → 404。"""
+            ...  # 自分で書く
 
-    ```python
+
     if __name__ == "__main__":
         server = HTTPServer(("127.0.0.1", PORT), Handler)
         print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
@@ -217,6 +230,8 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
         except KeyboardInterrupt:
             print("\n止めました")
     ```
+
+    `Ctrl`＋`C`を押すと、Pythonは`KeyboardInterrupt`というエラーを起こして、プログラムを止めます。`try`と`except KeyboardInterrupt:`で受け止めると、エラーの長い表示を出さずに、「止めました」と表示して終われます（`try`と`except`は02章01で試しました）。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -328,88 +343,173 @@ flowchart TD
   E -->|"いいえ"| Y["(404, Not Found)"]
 ```
 
-**作るファイル：** `06-web/03-api/router.py`（作業フォルダ`1-workspace`の中）
+### 設計で使う書き方を小さく試そう
 
-まず、フォルダと空のファイルを作ります。
+`match`と`dispatch`で使う書き方を、対話モードで試しておきます。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 06-web/03-api
+source ../.venv/bin/activate
+python
+```
+
+パスの形とパスを、`strip("/")`と`split("/")`で部品のリストにします（02章02で試しました）。`zip`で2つのリストを1つずつ組にすると、同じ位置の部品どうしを比べられます（04章03）。
+
+```pycon
+>>> p_parts = "/notes/{id}".strip("/").split("/")
+>>> a_parts = "/notes/3".strip("/").split("/")
+>>> p_parts
+['notes', '{id}']
+>>> a_parts
+['notes', '3']
+>>> for p, a in zip(p_parts, a_parts):
+...     print(p, a)
+...
+notes notes
+{id} 3
+```
+
+`{id}`のような部品から名前だけを取り出すには、スライスで最初と最後の1文字を除きます。`[1:-1]`は「2文字目から、最後の1文字の手前まで」です（`-1`は後ろから1つ目）。
+
+```pycon
+>>> p = "{id}"
+>>> p.startswith("{") and p.endswith("}")
+True
+>>> p[1:-1]
+'id'
+>>> "notes".startswith("{")
+False
+```
+
+関数を呼ぶときに`関数(**辞書)`と書くと、辞書のキーを引数の名前、値を引数の値として渡せます。`get_note(**{"note_id": "2"})`は、`get_note(note_id="2")`と同じです。空の辞書なら、引数なしで呼ぶのと同じです。
+
+```pycon
+>>> def greet(name, time):
+...     return f"{time}の{name}さん、こんにちは"
+...
+>>> params = {"name": "太郎", "time": "朝"}
+>>> greet(**params)
+'朝の太郎さん、こんにちは'
+>>> def hello():
+...     return "やあ"
+...
+>>> hello(**{})
+'やあ'
+```
+
+対応表`routes`は、`(メソッド, パスの形, 関数)`のタプルのリストです。`for`で、3つに分けながら取り出せます（01章02）。関数も値なので、タプルに入れられます（04章08）。
+
+```pycon
+>>> routes = [("GET", "/hello", hello)]
+>>> for r_method, pattern, func in routes:
+...     print(r_method, pattern, func())
+...
+GET /hello やあ
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+`@router.route("GET", "/notes")`は、04章08の`@book.command("hello")`と同じ形のデコレーターです。違うのは、引数が「メソッドとパスの形」の2つになっていることだけです。
+
+### 書いてみよう
+
+**作るファイル：** `06-web/03-api/router.py`（作業フォルダ`1-workspace`の中）
+
+空のファイルを作ります（`06-web/03-api`は、H1で作りました）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
 touch 06-web/03-api/router.py
 ```
 
-VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら、コードを一から自分で書きます（書き方は「[設計からプログラムを書こう](../04-prog/07-from-design.md)」で学びます）。
+VS Codeのエクスプローラーで作ったファイルを開き、次の設計を見ながら書きます。
 
 <!-- design:06-web/03-api/router.py -->
 **`06-web/03-api/router.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Web フレームワークの心臓部「ルーター」を自分で作る。"""`
-2. クラス`Router`を作ります（1行目は`class Router:`）。
+ファイル全体は、次の形になります。`...  # STEP 1で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。`dispatch`は`class Router:`の中（4文字下げ）、`match`はクラスの外（下げない）です。
 
-    `Router()`で作ったときに、`__init__`で次の属性を用意します。
+```python title="06-web/03-api/router.py（ファイル全体の形）"
+"""Web フレームワークの心臓部「ルーター」を自分で作る。"""
 
-    | 属性 | 最初の値 | 意味 |
-    |---|---|---|
-    | `self.routes` | `[]` | (メソッド, パスの形, 関数) のリスト |
 
-    次のメソッドを、**中身を自分で考えて**書きます。
+def match(pattern, path):
+    """パスがパスの形に合えば、{} の部分を取り出した辞書を、合わなければ None を返す。"""
+    ...  # STEP 1で書く
 
-    | メソッド | すること |
-    |---|---|
-    | `@staticmethod Router.match(pattern, path)` | パスがパスの形に合えば、`{}` の部分を取り出した辞書を、合わなければ None を返す。 例：`match("/notes/{id}", "/notes/3")` → `{"id": "3"}` `match("/notes/{id}", "/users/3")` → None |
-    | `Router.dispatch(method, path)` | リクエストに合う関数を呼び、(ステータスコード, 結果) を返す。 |
 
-    クラスの中の、次の部分は、このまま打ち込みます。
+class Router:
+    def __init__(self):
+        self.routes = []                     # (メソッド, パスの形, 関数) のリスト
 
-    ```python
-    class Router:
-        def add(self, method, pattern, func):
-            self.routes.append((method, pattern, func))
+    def add(self, method, pattern, func):
+        self.routes.append((method, pattern, func))
 
-        def route(self, method, pattern):
-            """@router.route("GET", "/notes") のように書くためのデコレーター（完成済み）。"""
-            def register(func):
-                self.add(method, pattern, func)
-                return func
-            return register
-    ```
+    def route(self, method, pattern):
+        """@router.route("GET", "/notes") のように書くためのデコレーター（完成済み）。"""
+        def register(func):
+            self.add(method, pattern, func)
+            return func
+        return register
 
-3. 決まった値を書きます。
+    def dispatch(self, method, path):
+        """リクエストに合う関数を呼び、(ステータスコード, 結果) を返す。"""
+        ...  # STEP 2で書く
 
-    ```python
-    router = Router()
-    NOTES = {"1": "牛乳を買う", "2": "宿題をする"}
-    ```
 
-4. 次の下準備の関数は、このまま打ち込みます。
+router = Router()
+NOTES = {"1": "牛乳を買う", "2": "宿題をする"}
 
-    ```python
-    @router.route("GET", "/notes")
-    def list_notes():
-        return NOTES
 
-    @router.route("GET", "/notes/{note_id}")
-    def get_note(note_id):
-        return NOTES.get(note_id, "（ありません）")
-    ```
+@router.route("GET", "/notes")
+def list_notes():
+    return NOTES
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
 
-    ```python
-    if __name__ == "__main__":
-        for method, path in [("GET", "/notes"), ("GET", "/notes/2"), ("DELETE", "/notes/2"), ("GET", "/users")]:
-            print(f"{method:<6} {path:<10} → {router.dispatch(method, path)}")
-    ```
+@router.route("GET", "/notes/{note_id}")
+def get_note(note_id):
+    return NOTES.get(note_id, "（ありません）")
+
+
+if __name__ == "__main__":
+    for method, path in [("GET", "/notes"), ("GET", "/notes/2"), ("DELETE", "/notes/2"), ("GET", "/users")]:
+        print(f"{method:<6} {path:<10} → {router.dispatch(method, path)}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # STEP 1で書く`の行を消して、そこに中身を書きます。
+
+自分で書く2つの関数は、次のことをします。
+
+| 関数 | すること |
+|---|---|
+| `match(pattern, path)` | パスがパスの形に合えば、`{}` の部分を取り出した辞書を、合わなければ None を返す。 例：`match("/notes/{id}", "/notes/3")` → `{"id": "3"}`、`match("/notes/{id}", "/users/3")` → None |
+| `Router.dispatch(method, path)` | リクエストに合う関数を呼び、(ステータスコード, 結果) を返す。 |
 
 **書き方のヒント**（迷ったときに読みます）
 
-- `Router.match`：`pattern` と `path` を、前後の「/」を取ってから「/」で分ける（`strip("/").split("/")`）。区切りの数が違えば None を返す
-- `Router.match`：空の辞書 `params` を用意し、`zip` で2つのリストの部品を1つずつ組にして（`p` と `a`）比べる
-- `Router.match`：`p` が `"{id}"` のような形なら、`params["id"] = a` とする（`{` と `}` を除いた名前は `p[1:-1]`）。そうでなければ、`p` と `a` が同じときだけ合う（違えば None を返す）
-- `Router.dispatch`：`self.routes` の `(メソッド, パスの形, 関数)` を1つずつ見る。`self.match(パスの形, path)` が None でなければ、「パスは合った」と覚えておく（`path_found = True`）
+- `match`：`pattern` と `path` を、前後の「/」を取ってから「/」で分ける（`strip("/").split("/")`）。区切りの数が違えば None を返す
+- `match`：空の辞書 `params` を用意し、`zip` で2つのリストの部品を1つずつ組にして（`p` と `a`）比べる
+- `match`：`p` が `"{id}"` のような形なら、`params["id"] = a` とする（`{` と `}` を除いた名前は `p[1:-1]`）。そうでなければ、`p` と `a` が同じときだけ合う（違えば None を返す）。全部の部品を見終わったら `params` を返す
+- `Router.dispatch`：最初に `path_found = False` とする。`self.routes` の `(メソッド, パスの形, 関数)` を `for` で1つずつ見る
+- `Router.dispatch`：`match(パスの形, path)` が None なら、次の行へ（`continue`）。None でなければ、「パスは合った」と覚えておく（`path_found = True`）
 - `Router.dispatch`：メソッドも合えば、関数に `params` を渡して呼び（`func(**params)`）、`(200, 結果)` を返す
-- `Router.dispatch`：パスは合ったがメソッドが違えば 405、パスが1つも合わなければ 404 を返す
+- `Router.dispatch`：`for` が終わったら、`path_found` が `True` なら `(405, "Method Not Allowed")` を返す。そうでなければ `(404, "Not Found")` を返す。この部分は、インデントを`for`と同じ深さに戻して書く
 <!-- /design -->
+
+次の順番で、1つ書くごとに`check.py`で確かめながら進めます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python check.py B01-WEB-003-H2
+```
+
+| STEP | 書くもの | ✅になるもの |
+|---|---|---|
+| 1 | 上の形を全部打ち込み、`match`の中身を書く | 1 パスの形に合わせる |
+| 2 | `dispatch`の中身を書く | 2 関数を呼ぶ、3 404と405 |
+
+STEP 1では、`dispatch`がまだ`...`なので、2と3は❌になります。それで正しい状態です。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

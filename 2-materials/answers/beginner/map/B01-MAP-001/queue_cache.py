@@ -18,7 +18,9 @@ class Queue:
     def get(self):
         """いちばん先に入れたものを取り出す。空なら None。"""
         # TODO 2: 空でなければ、左端（前）から取り出して返そう（popleft）
-        return self.items.popleft() if self.items else None
+        if not self.items:
+            return None
+        return self.items.popleft()
 
 
 class LRUCache:

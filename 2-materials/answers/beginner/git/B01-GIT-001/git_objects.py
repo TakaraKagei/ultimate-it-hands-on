@@ -29,16 +29,22 @@ def read_object(repo, sha):
 
 
 if __name__ == "__main__":
-    repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
-    for file in sorted(p for p in repo.iterdir() if p.is_file()):
+    repo = Path("~/git-practice").expanduser()
+    if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
+        repo = Path(sys.argv[1]).expanduser()
+    for file in sorted(repo.iterdir()):
+        if not file.is_file():
+            continue
         mine = blob_hash(file.read_bytes())
-        real = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
-                              capture_output=True, text=True).stdout.strip()
-        print(f"{file.name}")
+        result = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
+                                capture_output=True, text=True)
+        real = result.stdout.strip()
+        print(file.name)
         print(f"  自分の計算    {mine}")
         print(f"  git の計算    {real}")
         try:
             kind, content = read_object(repo, mine)
-            print(f"  .git から読む 種類={kind} 中身={content.decode(errors='replace')!r}")
+            text = content.decode(errors="replace")
+            print(f"  .git から読む 種類={kind} 中身={text!r}")
         except FileNotFoundError:
             print("  .git から読む まだ保存されていません（git add すると保存されます）")

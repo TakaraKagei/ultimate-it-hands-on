@@ -265,11 +265,10 @@ flowchart TD
 
 **作るファイル：** `04-prog/04-function/task.py`（作業フォルダ`1-workspace`の中）
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（フォルダ`04-prog/04-function`は、このページの上のほうで作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 04-prog/04-function
 touch 04-prog/04-function/task.py
 ```
 

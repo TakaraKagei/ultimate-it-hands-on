@@ -4,7 +4,7 @@ title: IaCとTerraformを読もう
 level: 初級
 area: DevOps・CI/CD・IaC
 required: true
-time_min: 55
+time_min: 65
 cost: 無料
 env: [ブラウザ, macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -131,6 +131,54 @@ flowchart LR
   D3 -->|"～ 変える"| N
 ```
 
+### 設計で使う書き方を小さく試そう
+
+`plan`と、動かして確かめる部分で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`set(辞書)`は、辞書のキーの集合を作ります。集合どうしを`|`でつなぐと、どちらかに入っているものを全部集めた集合（和集合）になります。「あるべき姿」と「今の状態」の、どちらかに出てくる名前を全部調べるのに使います。
+
+```pycon
+>>> desired = {"web": "small", "photos": "bucket"}
+>>> current = {"web": "large", "old": "batch"}
+>>> set(desired) | set(current)
+{'old', 'photos', 'web'}
+>>> sorted(set(desired) | set(current))
+['old', 'photos', 'web']
+```
+
+集合の表示の順番は、実行するたびに変わることがあります。`sorted`で並べると、名前の順に決まります。
+
+辞書のキーを`del 辞書[キー]`で消す書き方は、04章03で試しました。`dict(辞書)`は、同じ中身の辞書をもう1つ作ります（コピー）。コピーを変えても、元の辞書は変わりません。
+
+```pycon
+>>> state = dict(current)
+>>> del state["old"]
+>>> state
+{'web': 'large'}
+>>> current
+{'web': 'large', 'old': 'batch'}
+```
+
+`json.dumps`に`indent=2`を付けると、人が読みやすいように、改行と2文字の字下げを入れたJSONにします（`json.dumps`は06章03）。
+
+```pycon
+>>> import json
+>>> print(json.dumps({"web": "small"}, indent=2))
+{
+  "web": "small"
+}
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `10-devops/03-iac/mini_iac.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -170,14 +218,19 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
         desired = json.loads((folder / "desired.json").read_text(encoding="utf-8"))
         # 今の状態：一度 apply したら state.json（Terraform の terraform.tfstate にあたる）、まだなら current.json
         state_file = folder / "state.json"
-        current_file = state_file if state_file.exists() else folder / "current.json"
+        current_file = folder / "current.json"
+        if state_file.exists():
+            current_file = state_file
         current = json.loads(current_file.read_text(encoding="utf-8"))
         actions = plan(desired, current)
         print(f"今の状態：{current_file.name}")
         print("計画（plan）：")
         for sign, name in actions:
             print(f"  {sign} {name}")
-        print(f"作る {sum(s == '+' for s, _ in actions)}、変える {sum(s == '~' for s, _ in actions)}、消す {sum(s == '-' for s, _ in actions)}")
+        counts = {"+": 0, "~": 0, "-": 0}
+        for sign, name in actions:
+            counts[sign] += 1
+        print(f"作る {counts['+']}、変える {counts['~']}、消す {counts['-']}")
         if "--apply" in sys.argv:
             new_state = apply(desired, current, actions)
             state_file.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")

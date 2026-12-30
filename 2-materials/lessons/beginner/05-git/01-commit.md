@@ -4,7 +4,7 @@ title: Gitで変更を記録しよう
 level: 初級
 area: Git・GitHub
 required: true
-time_min: 65
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -194,6 +194,103 @@ flowchart TD
   P -->|"read_object<br>zlib.decompress"| R["種類 blob と 中身"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+設計と「書き方のヒント」には、初めて使うモジュールが出てきます。書き始める前に、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`pathlib`モジュールの`Path`は、ファイルやフォルダの場所（パス）を扱う道具です。`Path("文字列")`でパスを作り、`/`でつなげて、下のフォルダやファイルのパスを作れます（割り算ではありません）。
+
+| 書き方 | 意味 |
+|---|---|
+| `Path("~/git-practice").expanduser()` | `~`をホームフォルダに置きかえたパス |
+| `パス / "名前"` | そのパスの下の「名前」のパス |
+| `パス.iterdir()` | フォルダの中のファイルとフォルダを、1つずつ取り出す |
+| `パス.is_file()` | ファイルなら`True` |
+| `パス.name` | パスの最後の部分（ファイル名） |
+| `パス.read_bytes()` | ファイルの中身を、バイト列で読む |
+
+```pycon
+>>> from pathlib import Path
+>>> p = Path("02-os") / "sandbox" / "school"
+>>> p
+PosixPath('02-os/sandbox/school')
+>>> for item in sorted(p.iterdir()):
+...     print(item.name, item.is_file())
+...
+README.md True
+class-a False
+class-b False
+>>> (p / "README.md").read_bytes().decode("utf-8")
+'# 学校のファイル置き場\nclass-a と class-b の名簿があります。\n'
+>>> sha = "27d2270c7810790e8de30f841b886d578bed90c2"
+>>> Path(".git") / "objects" / sha[:2] / sha[2:]
+PosixPath('.git/objects/27/d2270c7810790e8de30f841b886d578bed90c2')
+```
+
+`PosixPath(...)`は「パス」を表す表示です。`sha[:2]`は最初の2文字、`sha[2:]`は3文字目から最後までです。
+
+`hashlib`モジュールは、ハッシュを計算します。`hashlib.sha1(バイト列).hexdigest()`で、SHA-1のハッシュを16進数40文字の文字列で返します。中身が1文字でも違うと、まったく違うハッシュになります。
+
+```pycon
+>>> import hashlib
+>>> hashlib.sha1(b"hello").hexdigest()
+'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d'
+>>> hashlib.sha1(b"hellp").hexdigest()
+'d4baaad7a68a379b1e133e0fea0603051b0124ca'
+```
+
+文字列の中の`\0`は、「番号0の文字」（何もない印）を表す1文字です。Gitは、見出しと中身の区切りにこの文字を使います。
+
+```pycon
+>>> len("blob 6\0")
+7
+>>> f"blob {len(b'abcdef')}\0".encode()
+b'blob 6\x00'
+```
+
+`zlib`モジュールは、データを圧縮します。`zlib.compress`で圧縮し、`zlib.decompress`で元に戻します。
+
+```pycon
+>>> import zlib
+>>> packed = zlib.compress(b"hello hello hello hello")
+>>> len(packed)
+16
+>>> zlib.decompress(packed)
+b'hello hello hello hello'
+```
+
+`subprocess.run`の引数として`capture_output=True, text=True`を足すと、子プロセスが表示する文字を、画面へ出さないで受け取ります。受け取った文字は、結果の`.stdout`に文字列で入ります。
+
+```pycon
+>>> import subprocess
+>>> result = subprocess.run(["echo", "hi"], capture_output=True, text=True)
+>>> result.stdout
+'hi\n'
+>>> result.stdout.strip()
+'hi'
+```
+
+f文字列で`{値!r}`と書くと、改行などを`\n`の形のまま（Pythonで書くときの形で）表示します。
+
+```pycon
+>>> text = "りんご\nみかん\n"
+>>> print(f"中身={text}")
+中身=りんご
+みかん
+>>> print(f"中身={text!r}")
+中身='りんご\nみかん\n'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `05-git/01-commit/git_objects.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -227,21 +324,27 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `blob_hash(content)` | ファイルの中身（バイト列）から、Git の `blob` の名前（40文字のハッシュ）を計算する。 |
     | `read_object(repo, sha)` | `.git/objects` からオブジェクトを読み、(種類, 中身) を返す。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
+4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。上で試した書き方だけでできています。
 
     ```python
     if __name__ == "__main__":
-        repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
-        for file in sorted(p for p in repo.iterdir() if p.is_file()):
+        repo = Path("~/git-practice").expanduser()
+        if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
+            repo = Path(sys.argv[1]).expanduser()
+        for file in sorted(repo.iterdir()):
+            if not file.is_file():
+                continue
             mine = blob_hash(file.read_bytes())
-            real = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
-                                  capture_output=True, text=True).stdout.strip()
-            print(f"{file.name}")
+            result = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
+                                    capture_output=True, text=True)
+            real = result.stdout.strip()
+            print(file.name)
             print(f"  自分の計算    {mine}")
             print(f"  git の計算    {real}")
             try:
                 kind, content = read_object(repo, mine)
-                print(f"  .git から読む 種類={kind} 中身={content.decode(errors='replace')!r}")
+                text = content.decode(errors="replace")
+                print(f"  .git から読む 種類={kind} 中身={text!r}")
             except FileNotFoundError:
                 print("  .git から読む まだ保存されていません（git add すると保存されます）")
     ```

@@ -16,7 +16,9 @@ def parse_number(text):
         return None
     if not math.isfinite(value):        # inf や nan は JSON にできないので、数として扱わない
         return None
-    return int(value) if value.is_integer() else value
+    if value.is_integer():             # 2.0 のように小数点以下が0なら、int にする
+        return int(value)
+    return value
 
 
 def handle(method, path, params):

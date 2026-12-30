@@ -55,11 +55,14 @@ def log(repo, branch):
 
 
 if __name__ == "__main__":
-    repo = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path("~/git-practice").expanduser()
+    repo = Path("~/git-practice").expanduser()
+    if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
+        repo = Path(sys.argv[1]).expanduser()
     branch = current_branch(repo)
     print(f"今いるブランチ：{branch}")
-    for name in sorted(p.name for p in (repo / ".git" / "refs" / "heads").iterdir()):
-        print(f"  {name:<10} → {branch_commit(repo, name)[:7]}")
-    print(f"\n{branch} の履歴：")
+    for p in sorted((repo / ".git" / "refs" / "heads").iterdir()):
+        print(f"  {p.name:<10} → {branch_commit(repo, p.name)[:7]}")
+    print()
+    print(f"{branch} の履歴：")
     for sha, message in log(repo, branch):
         print(f"  {sha[:7]} {message}")

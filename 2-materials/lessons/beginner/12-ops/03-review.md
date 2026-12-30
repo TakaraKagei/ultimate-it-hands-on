@@ -4,7 +4,7 @@ title: 第4部 確認問題
 level: 初級
 area: 運用・監視・SRE
 required: true
-time_min: 55
+time_min: 65
 cost: 無料
 env: [ブラウザ]
 checked: 2026-12-21
@@ -52,6 +52,45 @@ stateDiagram-v2
   失敗が続いている --> 知らせている: 3回続いたら ALERT
   知らせている --> 正常: 成功したら RECOVERED
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`check`と、動かして確かめる部分で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`urllib.request`モジュールの`urllib.request.urlopen(URL, timeout=秒)`は、URLにGETのリクエストを送ります。`with urllib.request.urlopen(...) as response:`と書くと、ステータスコードを`response.status`から読めます。03章04では、GETのリクエストを自分で組み立てました。その仕事を代わりにしてくれる道具です。
+
+つながらないとき、時間切れのとき、404や500が返ったときは、エラーが起きます。どれも`OSError`の仲間なので、`except OSError:`でまとめて受け止められます。誰も待ち受けていないポートで試してみます。
+
+```pycon
+>>> import urllib.request
+>>> try:
+...     with urllib.request.urlopen("http://127.0.0.1:9/", timeout=2) as response:
+...         print(response.status)
+... except OSError as error:
+...     print("失敗：", error)
+...
+失敗： <urlopen error [Errno 61] Connection refused>
+```
+
+Linux・WSL2では`[Errno 111]`と表示されます。
+
+`time.strftime("%H:%M:%S")`は、今の時刻を「時:分:秒」の文字列にします（表示は、実行した時刻になります）。
+
+```pycon
+>>> import time
+>>> time.strftime("%H:%M:%S")
+'01:32:13'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `12-ops/03-review/monitor.py`（作業フォルダ`1-workspace`の中）
 
@@ -103,14 +142,21 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     ```python
     if __name__ == "__main__":
-        url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8011/"
+        url = "http://localhost:8011/"
+        if len(sys.argv) > 1:              # 確かめる URL を指定されたら、そこにする
+            url = sys.argv[1]
         alerter = Alerter()
         print(f"{url} を2秒ごとに確かめます。Ctrl+C で終わります。")
         try:
             while True:
                 ok, ms = check(url)
                 event = alerter.record(ok)
-                print(f"{time.strftime('%H:%M:%S')} {'OK ' if ok else 'NG '} {ms}ms {event or ''}")
+                mark = "NG "
+                if ok:
+                    mark = "OK "
+                if event is None:
+                    event = ""
+                print(f"{time.strftime('%H:%M:%S')} {mark} {ms}ms {event}")
                 time.sleep(2)
         except KeyboardInterrupt:
             print("\n終わります")

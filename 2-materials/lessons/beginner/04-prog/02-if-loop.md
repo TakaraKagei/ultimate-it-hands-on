@@ -305,11 +305,10 @@ flowchart TD
 
 **作るファイル：** `04-prog/02-if-loop/task.py`（作業フォルダ`1-workspace`の中）
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（フォルダ`04-prog/02-if-loop`は、このページの上のほうで作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 04-prog/02-if-loop
 touch 04-prog/02-if-loop/task.py
 ```
 
@@ -375,7 +374,7 @@ B01-PROG-002-H1
 !!! essential "ここが大事"
 
     - `if`・`elif`・`else`は、上から順に調べて、最初に当てはまったところだけを実行する
-    - `for`は、リストの中身を1つずつ取り出してくり返す
+    - `for`は、リストの要素を1つずつ取り出してくり返す
     - Pythonでは、インデント（字下げ）でまとまりを表す
 
 ## よくあるつまずき

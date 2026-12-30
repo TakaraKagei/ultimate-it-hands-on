@@ -30,6 +30,7 @@ argument-hint: "[作業内容（例：NET章を制作）]"
 7. 新しいレッスンを `2-materials/ids.yml` と `zensical.toml` の `nav` に登録する（`python 2-materials/tools/register_ids.py` と `python 2-materials/tools/build_nav.py`）。
 8. 用語辞典と学習時間を作り直す（`python 2-materials/tools/build_glossary.py`、`python 2-materials/tools/sync_times.py`。直接編集しない）。
 9. コマンドとコードは実際に実行し、出力例は実行結果を使う。実行していないものは「未検証」と書く。
+10. 新しい書き方（文法・組み込み関数・型のメソッド・ライブラリ）は、使う前に必ず理解させる（DECISIONS No.31）。演習の前に「設計で使う書き方を小さく試そう」の節を置き、対話モードの例（```pycon、実行結果のまま）と短い説明を書く。演習はSTEPに分け、STEPごとに動かして確かめる。クラスは「クラス全体の形」を1つのコードで見せる。同じフォルダの`mkdir -p`は、1つのページで1回だけにする。
 
 ## 品質チェック（すべて通してから報告する）
 
@@ -37,6 +38,7 @@ argument-hint: "[作業内容（例：NET章を制作）]"
 source .venv/bin/activate
 python 2-materials/tools/check_content.py
 python 2-materials/tools/check_exercises.py
+python 2-materials/tools/check_intro.py
 zensical build --strict
 npm run lint        # textlint と markdownlint（初回は npm ci）
 ```

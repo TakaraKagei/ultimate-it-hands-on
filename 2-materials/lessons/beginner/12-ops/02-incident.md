@@ -101,6 +101,8 @@ def parse(line):
     }
 ```
 
+`time, method, path, status, ms = line.split()`は、分けた5つを、5つの変数に順に入れます（01章02）。`ms.removesuffix("ms")`は、`51ms`の後ろの`ms`を取り除いて`51`にします（12章01で試しました）。
+
 !!! question "読んで説明しよう　`B01-OPS-002-Q1`"
 
     - `line.split()`は、何を区切りにして、行を分けているでしょうか。

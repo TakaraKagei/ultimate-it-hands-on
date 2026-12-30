@@ -27,7 +27,9 @@ def next_version(releases):
     releases.mkdir(parents=True, exist_ok=True)
     numbers = [int(p.name[1:]) for p in releases.iterdir() if p.is_dir() and p.name.startswith("v")]
     # TODO 2: 今ある番号の最大＋1（何もなければ1）を使って、"v3" のような名前を返そう
-    return f"v{max(numbers, default=0) + 1}"
+    if not numbers:                          # まだ1つもリリースしていなければ v1
+        return "v1"
+    return f"v{max(numbers) + 1}"
 
 
 def release(app, releases):

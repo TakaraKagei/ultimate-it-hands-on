@@ -4,7 +4,7 @@ title: 暗号化とハッシュ
 level: 初級
 area: セキュリティ
 required: true
-time_min: 100
+time_min: 115
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-21
@@ -101,20 +101,17 @@ source ../.venv/bin/activate
 python
 ```
 
-```python
-import hashlib
-hashlib.sha256("password123".encode()).hexdigest()
-hashlib.sha256("password123".encode()).hexdigest()
-hashlib.sha256("password124".encode()).hexdigest()
+```pycon
+>>> import hashlib
+>>> hashlib.sha256("password123".encode()).hexdigest()
+'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f'
+>>> hashlib.sha256("password123".encode()).hexdigest()
+'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f'
+>>> hashlib.sha256("password124".encode()).hexdigest()
+'33631376724e5d5480fa397dfcf03b66ad47b934ab495174d7058c38f2bb0087'
 ```
 
 **確認：** 1つ目と2つ目は同じ、3つ目は1文字違うだけなのにまったく違う値になれば成功です。
-
-```text
-'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f'
-'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f'
-'33631376724e5d5480fa397dfcf03b66ad47b934ab495174d7058c38f2bb0087'
-```
 
 !!! question "考えてみよう　`B01-SEC-002-Q1`"
 
@@ -154,6 +151,54 @@ flowchart TD
     H2 --> Q{"保存したハッシュと同じ？"}
   end
 ```
+
+### 設計で使う書き方を小さく試そう
+
+`password.py`で使う書き方を、対話モードで試しておきます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python
+```
+
+`os.urandom(バイト数)`は、でたらめなバイト列を作ります（毎回違います）。`バイト列.hex()`で16進数の文字列にし（09章04）、`bytes.fromhex(文字列)`で、16進数の文字列からバイト列に戻せます。ファイルやデータベースには、文字列の形で保存します。
+
+```pycon
+>>> import os
+>>> salt = os.urandom(4)
+>>> len(salt)
+4
+>>> bytes.fromhex("5d41402a")
+b']A@*'
+>>> bytes.fromhex("5d41402a").hex()
+'5d41402a'
+```
+
+`salt`の中身は、実行するたびに変わります。
+
+`hashlib.pbkdf2_hmac("sha256", パスワードのバイト列, ソルト, 回数)`は、ソルトを付けてSHA-256を何回もくり返し、パスワード用のハッシュを作ります。回数を多くするほど計算に時間がかかり、総当たりで調べられにくくなります。
+
+```pycon
+>>> import hashlib
+>>> digest = hashlib.pbkdf2_hmac("sha256", "password123".encode("utf-8"), bytes.fromhex("00112233"), 1000)
+>>> digest.hex()
+'88680015ea92f0acc0440993d5d850de122810307dc22d057760bbf213df93b7'
+```
+
+`hmac.compare_digest(文字列, 文字列)`は、2つが同じなら`True`を返します。`==`と結果は同じですが、どこまで合っていても、比べる時間が同じになるように作られています。比べる時間の違いから、正解を1文字ずつ推測される攻撃を防げます。
+
+```pycon
+>>> import hmac
+>>> hmac.compare_digest("abc", "abc")
+True
+>>> hmac.compare_digest("abc", "abd")
+False
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `11-sec/02-crypto/password.py`（作業フォルダ`1-workspace`の中）
 
@@ -247,13 +292,46 @@ flowchart TD
   K -.-> NG
 ```
 
-**作るファイル：** `11-sec/02-crypto/signed_cookie.py`（作業フォルダ`1-workspace`の中）
+### 設計で使う書き方を小さく試そう
 
-まず、フォルダと空のファイルを作ります。
+`signed_cookie.py`で使う書き方を、対話モードで試しておきます。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 11-sec/02-crypto
+source ../.venv/bin/activate
+python
+```
+
+`hmac.new(鍵, バイト列, hashlib.sha256).hexdigest()`は、鍵を使って計算するハッシュ（HMAC）を、16進数の文字列で返します。同じ値でも、鍵が違えば、まったく違う値になります。
+
+```pycon
+>>> import hashlib
+>>> import hmac
+>>> hmac.new(b"key-1", "yamada".encode("utf-8"), hashlib.sha256).hexdigest()
+'a9e2b4cfd2ec28829254f77f0e98c68e6fe881976af8a42d201bb99af916df47'
+>>> hmac.new(b"key-2", "yamada".encode("utf-8"), hashlib.sha256).hexdigest()
+'dce5d2cb3b23e617dd4c171c204daa9f04b2dbcdb4244548c760c3f6f35494a8'
+```
+
+`文字列.rpartition(区切り)`は、`partition`（03章04）と同じく3つに分けますが、区切りを**右（最後）から**探します。ユーザー名に`.`が入っていても、最後の`.`の後ろを署名として取り出せます。
+
+```pycon
+>>> "taro.yamada.abc123".partition(".")
+('taro', '.', 'yamada.abc123')
+>>> "taro.yamada.abc123".rpartition(".")
+('taro.yamada', '.', 'abc123')
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
+**作るファイル：** `11-sec/02-crypto/signed_cookie.py`（作業フォルダ`1-workspace`の中）
+
+空のファイルを作ります（フォルダ`11-sec/02-crypto`は、このページの上のほうで作りました）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
 touch 11-sec/02-crypto/signed_cookie.py
 ```
 
@@ -352,11 +430,10 @@ flowchart TD
 
 **作るファイル：** `11-sec/02-crypto/caesar.py`（作業フォルダ`1-workspace`の中）
 
-まず、フォルダと空のファイルを作ります。
+空のファイルを作ります（フォルダ`11-sec/02-crypto`は、このページの上のほうで作りました）。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
-mkdir -p 11-sec/02-crypto
 touch 11-sec/02-crypto/caesar.py
 ```
 
