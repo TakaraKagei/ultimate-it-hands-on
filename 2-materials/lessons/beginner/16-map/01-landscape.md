@@ -204,12 +204,58 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:16-map/01-landscape/queue_cache.py -->
 **`16-map/01-landscape/queue_cache.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""地図に出てきた「キュー」と「キャッシュ」を、小さく作って確かめるプログラム。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    from collections import OrderedDict, deque
-    ```
+```python title="16-map/01-landscape/queue_cache.py（ファイル全体の形）"
+"""地図に出てきた「キュー」と「キャッシュ」を、小さく作って確かめるプログラム。"""
+from collections import OrderedDict, deque
+
+
+class Queue:
+    def __init__(self):
+        ...  # 自分で書く
+
+    def put(self, item):
+        """いちばん後ろに入れる。"""
+        ...  # 自分で書く
+
+    def get(self):
+        """いちばん先に入れたものを取り出す。空なら None。"""
+        ...  # 自分で書く
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        ...  # 自分で書く
+
+    def get(self, key, compute):
+        """key の値を返す。覚えていなければ compute(key) で計算して覚える。"""
+        ...  # 自分で書く
+
+
+def slow_total(store):
+    """データベースで集計する（つもりの）遅い処理。"""
+    return sum(ord(c) for c in store) * 100
+
+
+if __name__ == "__main__":
+    q = Queue()
+    for n in range(1, 6):
+        q.put(f"自販機{n}のデータ")
+    print("処理する順番：", [q.get() for _ in range(5)])
+
+    cache = LRUCache(capacity=2)
+    for store in ["東京", "大阪", "東京", "名古屋", "大阪", "東京"]:
+        cache.get(store, slow_total)
+    print(f"キャッシュ：当たり {cache.hits} 回、外れ {cache.misses} 回、今覚えているもの {list(cache.data)}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""地図に出てきた「キュー」と「キャッシュ」を、小さく作って確かめるプログラム。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. クラス`Queue`を作ります（1行目は`class Queue:`）。
 
@@ -243,28 +289,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `LRUCache.get(key, compute)` | `key` の値を返す。覚えていなければ `compute(key)` で計算して覚える。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
+5. 下準備の関数`slow_total`は、形のとおりに打ち込みます。
 
-    ```python
-    def slow_total(store):
-        """データベースで集計する（つもりの）遅い処理。"""
-        return sum(ord(c) for c in store) * 100
-    ```
-
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        q = Queue()
-        for n in range(1, 6):
-            q.put(f"自販機{n}のデータ")
-        print("処理する順番：", [q.get() for _ in range(5)])
-
-        cache = LRUCache(capacity=2)
-        for store in ["東京", "大阪", "東京", "名古屋", "大阪", "東京"]:
-            cache.get(store, slow_total)
-        print(f"キャッシュ：当たり {cache.hits} 回、外れ {cache.misses} 回、今覚えているもの {list(cache.data)}")
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

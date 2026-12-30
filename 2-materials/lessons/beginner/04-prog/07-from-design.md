@@ -146,15 +146,45 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:04-prog/07-from-design/word_stats.py -->
 **`04-prog/07-from-design/word_stats.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""英語の文章で、よく出てくる単語を数えるプログラム。"""`
-2. 決まった値を書きます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    TEXT = """
-    The cat sat on the mat. The dog sat on the log.
-    A cat and a dog met on the road, and the cat ran!
-    """
-    ```
+```python title="04-prog/07-from-design/word_stats.py（ファイル全体の形）"
+"""英語の文章で、よく出てくる単語を数えるプログラム。"""
+
+TEXT = """
+The cat sat on the mat. The dog sat on the log.
+A cat and a dog met on the road, and the cat ran!
+"""
+
+
+def split_words(text):
+    """文章を、小文字の単語のリストにする。「.」「,」「!」「?」は取り除く。"""
+    ...  # 自分で書く
+
+
+def count_words(words):
+    """単語のリストから、{単語: 出てきた回数} の辞書を作る。"""
+    ...  # 自分で書く
+
+
+def top_words(counts, n):
+    """回数の多い順に n 個の (単語, 回数) を返す。回数が同じなら、単語のアルファベット順。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    words = split_words(TEXT)
+    print("単語の数：", len(words))
+    for word, count in top_words(count_words(words), 3):
+        print(f"{word:<5} {count}回")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""英語の文章で、よく出てくる単語を数えるプログラム。"""`
+2. 決まった値を、形のとおりに書きます。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -164,15 +194,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `count_words(words)` | 単語のリストから、{単語: 出てきた回数} の辞書を作る。 |
     | `top_words(counts, n)` | 回数の多い順に `n` 個の (単語, 回数) を返す。回数が同じなら、単語のアルファベット順。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        words = split_words(TEXT)
-        print("単語の数：", len(words))
-        for word, count in top_words(count_words(words), 3):
-            print(f"{word:<5} {count}回")
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

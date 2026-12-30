@@ -90,21 +90,57 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:07-db/04-review/stats_api.py -->
 **`07-db/04-review/stats_api.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/04-review/stats_api.py（ファイル全体の形）"
+"""第2部のまとめ：データベースを集計して、結果を JSON で返す API。"""
+import json
+import sqlite3
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+PORT = 8010
+DB = "07-db/data/shop.db"
+
+CATEGORY_SQL = ...  # 自分で書く（SQL を、3つの " で囲んだ文字列で）
+
+CUSTOMER_SQL = ...  # 自分で書く（SQL を、3つの " で囲んだ文字列で）
+
+
+def handle(conn, path):
+    """パスに合わせて SQL を実行し、(ステータスコード, JSON にするデータ) を返す。"""
+    ...  # 自分で書く
+
+
+class Handler(BaseHTTPRequestHandler):
+    db_path = DB
+
+    def do_GET(self):
+        conn = sqlite3.connect(self.db_path)
+        try:
+            status, data = handle(conn, self.path)
+        finally:
+            conn.close()
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+if __name__ == "__main__":
+    print(f"http://127.0.0.1:{PORT}/stats/category で待っています（Ctrl+C で止まります）")
+    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""第2部のまとめ：データベースを集計して、結果を JSON で返す API。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import json
-    import sqlite3
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    PORT = 8010
-    DB = "07-db/data/shop.db"
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の値を、**自分で考えて**書きます：`CATEGORY_SQL`、`CUSTOMER_SQL`（SQLを、3つの`"`で囲んだ文字列として書きます。中身は「書き方のヒント」を見ます）
 5. 次の関数を、**中身を自分で考えて**書きます。
@@ -113,35 +149,11 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `handle(conn, path)` | パスに合わせて SQL を実行し、(ステータスコード, JSON にするデータ) を返す。 |
 
-6. クラス`Handler`を作ります。クラス全体を、このまま打ち込みます（自分で書くところはありません）。
-
-    ```python
-    class Handler(BaseHTTPRequestHandler):
-        db_path = DB
-
-        def do_GET(self):
-            conn = sqlite3.connect(self.db_path)
-            try:
-                status, data = handle(conn, self.path)
-            finally:
-                conn.close()
-            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-    ```
+6. クラス`Handler`を作ります。クラス全体を、形のとおりに打ち込みます（自分で書くところはありません）。
 
     `db_path = DB`のように、クラスの中でメソッドの外に書いた変数は、クラスの属性になります。どのインスタンスからも`self.db_path`で読めます（テストでは、別のデータベースへ差しかえられるようにしています）。`try:`のあとの`finally:`の中は、エラーが起きたかどうかに関係なく、最後に必ず実行されます。ここでは、データベースとのつながりを`conn.close()`で必ず閉じています。
 
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        print(f"http://127.0.0.1:{PORT}/stats/category で待っています（Ctrl+C で止まります）")
-        HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

@@ -111,27 +111,73 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:17-cap/app/server.py -->
 **`17-cap/app/server.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="17-cap/app/server.py（ファイル全体の形）"
+"""学習メモアプリのAPIサーバー。画面のファイル（static/）も配る。"""
+
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import notes_db
+
+PORT = 8005
+STATIC = Path(__file__).resolve().parent / "static"
+FILES = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+}
+
+
+def validate(data):
+    """送られてきたメモを確かめる。問題があればエラーの文、なければ None を返す。"""
+    ...  # 自分で書く
+
+
+class Handler(BaseHTTPRequestHandler):
+    db_path = notes_db.DB_PATH
+
+    def send_body(self, status, body, content_type):
+        """body（バイト列）を、ステータスコードと種類（Content-Type）を付けて返す。"""
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_json(self, status, data):
+        """data をJSONにして返す。"""
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_body(status, body, "application/json; charset=utf-8")
+
+    def do_GET(self):
+        """GET のリクエストに答える。FILES にあるパス → 画面のファイル、/api/notes → メモの一覧と合計時間、それ以外 → 404。"""
+        ...  # 自分で書く
+
+    def do_POST(self):
+        """POST /api/notes で届いた JSON を確かめ、メモを追加する。それ以外のパス → 404。"""
+        ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    server = HTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n止めました")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""学習メモアプリのAPIサーバー。画面のファイル（static/）も配る。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import json
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    from pathlib import Path
-    import notes_db
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    PORT = 8005
-    STATIC = Path(__file__).resolve().parent / "static"
-    FILES = {
-        "/": ("index.html", "text/html; charset=utf-8"),
-        "/style.css": ("style.css", "text/css; charset=utf-8"),
-        "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-    }
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -148,45 +194,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `Handler.do_GET()` | GET のリクエストに答える。FILES にあるパス → 画面のファイル、`/api/notes` → メモの一覧と合計時間、それ以外 → 404。 |
     | `Handler.do_POST()` | `POST /api/notes` で届いた JSON を確かめ、メモを追加する。それ以外のパス → 404。 |
 
-    クラス全体は、次の形になります。`...  # 自分で書く`のところ（`do_GET`と`do_POST`の中身）を、自分で考えて書きます。それ以外は、このまま打ち込みます。どのメソッドも、`class Handler`の中（4文字下げ）に並べます。
+    それ以外（`db_path`、`send_body`、`send_json`）は、形のとおりに打ち込みます。どのメソッドも、`class Handler`の中（4文字下げ）に並べます。
 
-    ```python
-    class Handler(BaseHTTPRequestHandler):
-        db_path = notes_db.DB_PATH
-
-        def send_body(self, status, body, content_type):
-            """body（バイト列）を、ステータスコードと種類（Content-Type）を付けて返す。"""
-            self.send_response(status)
-            self.send_header("Content-Type", content_type)
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def send_json(self, status, data):
-            """data をJSONにして返す。"""
-            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-            self.send_body(status, body, "application/json; charset=utf-8")
-
-        def do_GET(self):
-            """GET のリクエストに答える。"""
-            ...  # 自分で書く
-
-        def do_POST(self):
-            """POST /api/notes で届いた JSON を確かめ、メモを追加する。"""
-            ...  # 自分で書く
-    ```
-
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        server = HTTPServer(("127.0.0.1", PORT), Handler)
-        print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            print("\n止めました")
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

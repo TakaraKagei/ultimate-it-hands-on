@@ -90,40 +90,61 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:17-cap/app/notes_db.py -->
 **`17-cap/app/notes_db.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="17-cap/app/notes_db.py（ファイル全体の形）"
+"""学習メモをSQLiteに保存・取り出しする部分（データベースの層）。"""
+
+import sqlite3
+from pathlib import Path
+
+DB_PATH = Path(__file__).resolve().parent / "data" / "notes.db"
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS notes (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    title      TEXT    NOT NULL,
+    minutes    INTEGER NOT NULL CHECK (minutes > 0),
+    created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+)
+"""
+
+
+def connect(path=DB_PATH):
+    """データベースに接続し、表がなければ作る。"""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row  # 列の名前で値を取り出せるようにする
+    conn.execute(SCHEMA)
+    return conn
+
+
+def add_note(conn, title, minutes):
+    """メモを1件追加し、追加した行の id を返す。"""
+    ...  # 自分で書く
+
+
+def list_notes(conn):
+    """メモを新しい順（id の大きい順）に、辞書のリストで返す。"""
+    ...  # 自分で書く
+
+
+def total_minutes(conn):
+    """勉強時間（minutes）の合計を返す。メモが0件なら 0。"""
+    ...  # 自分で書く
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""学習メモをSQLiteに保存・取り出しする部分（データベースの層）。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import sqlite3
-    from pathlib import Path
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    DB_PATH = Path(__file__).resolve().parent / "data" / "notes.db"
-    SCHEMA = """
-    CREATE TABLE IF NOT EXISTS notes (
-        id         INTEGER PRIMARY KEY AUTOINCREMENT,
-        title      TEXT    NOT NULL,
-        minutes    INTEGER NOT NULL CHECK (minutes > 0),
-        created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
-    )
-    """
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def connect(path=DB_PATH):
-        """データベースに接続し、表がなければ作る。"""
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(path)
-        conn.row_factory = sqlite3.Row  # 列の名前で値を取り出せるようにする
-        conn.execute(SCHEMA)
-        return conn
-    ```
+4. 下準備の関数`connect`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 

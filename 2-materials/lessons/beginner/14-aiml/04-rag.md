@@ -121,32 +121,70 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:14-aiml/04-rag/rag.py -->
 **`14-aiml/04-rag/rag.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="14-aiml/04-rag/rag.py（ファイル全体の形）"
+"""RAG（資料を検索して、答えの材料をLLMに渡す）の、検索とプロンプト作りの部分。"""
+
+import sys
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parent / "docs"
+
+INSTRUCTION = (
+    "次の資料だけを使って、質問に答えてください。"
+    "資料に書かれていないことは「資料にはありません」と答えてください。"
+)
+
+
+def bigrams(text):
+    """文章を、2文字ずつの並びの集合にする（完成済み）。例：「有給休暇」→ {"有給", "給休", "休暇"}"""
+    text = "".join(text.split())
+    return {text[i:i + 2] for i in range(len(text) - 1)}
+
+
+def score(question, body):
+    """質問と資料に、共通する2文字の並びがいくつあるかを返す。"""
+    ...  # 自分で書く
+
+
+def search(question, docs_dir=DOCS):
+    """docs_dir の中の .md ファイルを、質問に近い順に並べて (点数, ファイル名, 本文) のリストで返す。"""
+    ...  # 自分で書く
+
+
+def build_prompt(question, name, body):
+    """LLMに渡すプロンプトを作る。INSTRUCTION・資料・質問の順に並べる。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if a != "--prompt-only"]
+    question = args[0] if args else "有給休暇は何日前までに申請しますか？"
+    results = search(question)
+    if "--prompt-only" in sys.argv:
+        _, name, body = results[0]
+        print(build_prompt(question, name, body))
+        sys.exit(0)
+    print("【検索の結果（共通する2文字の並びの数）】")
+    for points, name, _ in results:
+        print(f"  {points:3d}  {name}")
+    _, name, body = results[0]
+    print()
+    print("【LLMに渡すプロンプト】")
+    print(build_prompt(question, name, body))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""RAG（資料を検索して、答えの材料をLLMに渡す）の、検索とプロンプト作りの部分。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import sys
-    from pathlib import Path
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    DOCS = Path(__file__).resolve().parent / "docs"
-    INSTRUCTION = (
-        "次の資料だけを使って、質問に答えてください。"
-        "資料に書かれていないことは「資料にはありません」と答えてください。"
-    )
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def bigrams(text):
-        """文章を、2文字ずつの並びの集合にする（完成済み）。例：「有給休暇」→ {"有給", "給休", "休暇"}"""
-        text = "".join(text.split())
-        return {text[i:i + 2] for i in range(len(text) - 1)}
-    ```
+4. 下準備の関数`bigrams`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -156,25 +194,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `search(question, docs_dir=DOCS)` | `docs_dir` の中の `.md` ファイルを、質問に近い順に並べて (点数, ファイル名, 本文) のリストで返す。 |
     | `build_prompt(question, name, body)` | LLMに渡すプロンプトを作る。INSTRUCTION・資料・質問の順に並べる。 |
 
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        args = [a for a in sys.argv[1:] if a != "--prompt-only"]
-        question = args[0] if args else "有給休暇は何日前までに申請しますか？"
-        results = search(question)
-        if "--prompt-only" in sys.argv:
-            _, name, body = results[0]
-            print(build_prompt(question, name, body))
-            sys.exit(0)
-        print("【検索の結果（共通する2文字の並びの数）】")
-        for points, name, _ in results:
-            print(f"  {points:3d}  {name}")
-        _, name, body = results[0]
-        print()
-        print("【LLMに渡すプロンプト】")
-        print(build_prompt(question, name, body))
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

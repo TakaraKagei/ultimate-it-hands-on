@@ -146,12 +146,54 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:11-sec/01-basics/crack_time.py -->
 **`11-sec/01-basics/crack_time.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""パスワードを「総当たり」で当てるのに、どのくらい時間がかかるかを計算するプログラム。"""`
-2. 決まった値を書きます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    GUESSES_PER_SECOND = 10_000_000_000   # 攻撃者が1秒に試せる回数（仮の値：100億回）
-    ```
+```python title="11-sec/01-basics/crack_time.py（ファイル全体の形）"
+"""パスワードを「総当たり」で当てるのに、どのくらい時間がかかるかを計算するプログラム。"""
+
+GUESSES_PER_SECOND = 10_000_000_000   # 攻撃者が1秒に試せる回数（仮の値：100億回）
+
+
+def combinations(charset_size, length):
+    """使える文字の種類が charset_size 種類で、長さが length 文字のパスワードの組み合わせの数を返す。"""
+    ...  # 自分で書く
+
+
+def seconds_to_crack(charset_size, length):
+    """すべての組み合わせを試し終わるのにかかる秒数を返す。"""
+    ...  # 自分で書く
+
+
+def human_time(seconds):
+    """秒数を、読みやすい単位の文字列にする（完成済み）。"""
+    for unit, size in [("年", 365 * 24 * 3600), ("日", 24 * 3600), ("時間", 3600), ("分", 60)]:
+        if seconds >= size:
+            return f"{seconds / size:,.1f} {unit}"
+    if seconds >= 1:
+        return f"{seconds:.1f} 秒"
+    return f"{seconds:.6f} 秒"
+
+
+if __name__ == "__main__":
+    patterns = [
+        ("数字 4けた（暗証番号）", 10, 4),
+        ("英小文字 8文字", 26, 8),
+        ("英大文字・小文字・数字 8文字", 62, 8),
+        ("英小文字 12文字", 26, 12),
+        ("英大文字・小文字・数字 12文字", 62, 12),
+    ]
+    print(f"※ 1秒に {GUESSES_PER_SECOND:,} 回試せる、という仮定で計算しています\n")
+    for name, size, length in patterns:
+        print(name)
+        print(f"  組み合わせ {combinations(size, length):.2e} 通り → すべて試すのに {human_time(seconds_to_crack(size, length))}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""パスワードを「総当たり」で当てるのに、どのくらい時間がかかるかを計算するプログラム。"""`
+2. 決まった値を、形のとおりに書きます。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -160,35 +202,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `combinations(charset_size, length)` | 使える文字の種類が `charset_size` 種類で、長さが `length` 文字のパスワードの組み合わせの数を返す。 |
     | `seconds_to_crack(charset_size, length)` | すべての組み合わせを試し終わるのにかかる秒数を返す。 |
 
-4. 次の下準備の関数は、このまま打ち込みます。
+4. 下準備の関数`human_time`は、形のとおりに打ち込みます。
 
-    ```python
-    def human_time(seconds):
-        """秒数を、読みやすい単位の文字列にする（完成済み）。"""
-        for unit, size in [("年", 365 * 24 * 3600), ("日", 24 * 3600), ("時間", 3600), ("分", 60)]:
-            if seconds >= size:
-                return f"{seconds / size:,.1f} {unit}"
-        if seconds >= 1:
-            return f"{seconds:.1f} 秒"
-        return f"{seconds:.6f} 秒"
-    ```
-
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        patterns = [
-            ("数字 4けた（暗証番号）", 10, 4),
-            ("英小文字 8文字", 26, 8),
-            ("英大文字・小文字・数字 8文字", 62, 8),
-            ("英小文字 12文字", 26, 12),
-            ("英大文字・小文字・数字 12文字", 62, 12),
-        ]
-        print(f"※ 1秒に {GUESSES_PER_SECOND:,} 回試せる、という仮定で計算しています\n")
-        for name, size, length in patterns:
-            print(name)
-            print(f"  組み合わせ {combinations(size, length):.2e} 通り → すべて試すのに {human_time(seconds_to_crack(size, length))}")
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

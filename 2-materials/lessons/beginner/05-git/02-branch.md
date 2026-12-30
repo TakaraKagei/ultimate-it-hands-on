@@ -270,14 +270,61 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:05-git/02-branch/git_peek.py -->
 **`05-git/02-branch/git_peek.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""git コマンドを使わずに、.git フォルダを直接読んで、ブランチと履歴を表示するプログラム。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    import sys
-    import zlib
-    from pathlib import Path
-    ```
+```python title="05-git/02-branch/git_peek.py（ファイル全体の形）"
+"""git コマンドを使わずに、.git フォルダを直接読んで、ブランチと履歴を表示するプログラム。"""
+import sys
+import zlib
+from pathlib import Path
+
+
+def current_branch(repo):
+    """今いるブランチの名前を返す。"""
+    ...  # 自分で書く
+
+
+def branch_commit(repo, branch):
+    """ブランチが指しているコミットのハッシュを返す。"""
+    ...  # 自分で書く
+
+
+def read_commit(repo, sha):
+    """コミットを読み、(1つ前のコミットのハッシュ or None, メッセージ) を返す。"""
+    ...  # 自分で書く
+
+
+def log(repo, branch):
+    """ブランチのコミットを、新しい順に (ハッシュ, メッセージ) のリストで返す（完成済み）。"""
+    result = []
+    sha = branch_commit(repo, branch)
+    while sha:
+        parent, message = read_commit(repo, sha)
+        result.append((sha, message))
+        sha = parent
+    return result
+
+
+if __name__ == "__main__":
+    repo = Path("~/git-practice").expanduser()
+    if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
+        repo = Path(sys.argv[1]).expanduser()
+    branch = current_branch(repo)
+    print(f"今いるブランチ：{branch}")
+    for p in sorted((repo / ".git" / "refs" / "heads").iterdir()):
+        print(f"  {p.name:<10} → {branch_commit(repo, p.name)[:7]}")
+    print()
+    print(f"{branch} の履歴：")
+    for sha, message in log(repo, branch):
+        print(f"  {sha[:7]} {message}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""git コマンドを使わずに、.git フォルダを直接読んで、ブランチと履歴を表示するプログラム。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -287,36 +334,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `branch_commit(repo, branch)` | ブランチが指しているコミットのハッシュを返す。 |
     | `read_commit(repo, sha)` | コミットを読み、(1つ前のコミットのハッシュ（なければ `None`）, メッセージ) を返す。 |
 
-4. 次の下準備の関数は、このまま打ち込みます。
+4. 下準備の関数`log`は、形のとおりに打ち込みます。
 
-    ```python
-    def log(repo, branch):
-        """ブランチのコミットを、新しい順に (ハッシュ, メッセージ) のリストで返す（完成済み）。"""
-        result = []
-        sha = branch_commit(repo, branch)
-        while sha:
-            parent, message = read_commit(repo, sha)
-            result.append((sha, message))
-            sha = parent
-        return result
-    ```
-
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。上で試した書き方だけでできています。
-
-    ```python
-    if __name__ == "__main__":
-        repo = Path("~/git-practice").expanduser()
-        if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
-            repo = Path(sys.argv[1]).expanduser()
-        branch = current_branch(repo)
-        print(f"今いるブランチ：{branch}")
-        for p in sorted((repo / ".git" / "refs" / "heads").iterdir()):
-            print(f"  {p.name:<10} → {branch_commit(repo, p.name)[:7]}")
-        print()
-        print(f"{branch} の履歴：")
-        for sha, message in log(repo, branch):
-            print(f"  {sha[:7]} {message}")
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

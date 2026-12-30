@@ -177,15 +177,66 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:14-aiml/02-classify/classify.py -->
 **`14-aiml/02-classify/classify.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アヤメ（花）の測定値から、品種を分類するモデルを作るプログラム。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    from sklearn.datasets import load_iris
-    from sklearn.metrics import accuracy_score, confusion_matrix
-    from sklearn.model_selection import train_test_split
-    from sklearn.tree import DecisionTreeClassifier
-    ```
+```python title="14-aiml/02-classify/classify.py（ファイル全体の形）"
+"""アヤメ（花）の測定値から、品種を分類するモデルを作るプログラム。"""
+
+from sklearn.datasets import load_iris
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+
+def split(data, target):
+    """データを、学習用70%・テスト用30%に分けて"""
+    ...  # 自分で書く
+
+
+def train(X_train, y_train):
+    """決定木のモデルを作り、学習させて返す。"""
+    ...  # 自分で書く
+
+
+def evaluate(model, X_test, y_test):
+    """テスト用のデータで推論し、正解率（0〜1）を返す。"""
+    ...  # 自分で書く
+
+
+def compare_depths(X_train, X_test, y_train, y_test, depths):
+    """木の深さ（max_depth）を変えて学習し、(深さ, 学習用の正解率, テスト用の正解率) のリストを返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    iris = load_iris()
+    X_train, X_test, y_train, y_test = split(iris.data, iris.target)
+    print(f"学習用: {len(X_train)} 件、テスト用: {len(X_test)} 件")
+
+    model = train(X_train, y_train)
+    print(f"テスト用データでの正解率: {evaluate(model, X_test, y_test):.3f}")
+
+    # どの品種を、どの品種と間違えたか（行：正解、列：モデルの答え）
+    print("混同行列:")
+    print(confusion_matrix(y_test, model.predict(X_test)))
+
+    # 木の深さを変えて比べる
+    print("深さ  学習用  テスト用")
+    for depth, train_score, test_score in compare_depths(X_train, X_test, y_train, y_test, [1, 2, 3, 4]):
+        print(f"{depth:>4}  {train_score:.3f}   {test_score:.3f}")
+
+    # 新しい花を分類してみる（推論）
+    new_flowers = [[5.0, 3.5, 1.4, 0.2], [6.5, 3.0, 5.5, 2.0]]
+    for flower, label in zip(new_flowers, model.predict(new_flowers)):
+        print(flower, "→", iris.target_names[label])
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アヤメ（花）の測定値から、品種を分類するモデルを作るプログラム。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -196,31 +247,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `evaluate(model, X_test, y_test)` | テスト用のデータで推論し、正解率（0〜1）を返す。 |
     | `compare_depths(X_train, X_test, y_train, y_test, depths)` | 木の深さ（`max_depth`）を変えて学習し、(深さ, 学習用の正解率, テスト用の正解率) のリストを返す。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        iris = load_iris()
-        X_train, X_test, y_train, y_test = split(iris.data, iris.target)
-        print(f"学習用: {len(X_train)} 件、テスト用: {len(X_test)} 件")
-
-        model = train(X_train, y_train)
-        print(f"テスト用データでの正解率: {evaluate(model, X_test, y_test):.3f}")
-
-        # どの品種を、どの品種と間違えたか（行：正解、列：モデルの答え）
-        print("混同行列:")
-        print(confusion_matrix(y_test, model.predict(X_test)))
-
-        # 木の深さを変えて比べる
-        print("深さ  学習用  テスト用")
-        for depth, train_score, test_score in compare_depths(X_train, X_test, y_train, y_test, [1, 2, 3, 4]):
-            print(f"{depth:>4}  {train_score:.3f}   {test_score:.3f}")
-
-        # 新しい花を分類してみる（推論）
-        new_flowers = [[5.0, 3.5, 1.4, 0.2], [6.5, 3.0, 5.5, 2.0]]
-        for flower, label in zip(new_flowers, model.predict(new_flowers)):
-            print(flower, "→", iris.target_names[label])
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

@@ -185,51 +185,57 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:06-web/03-api/server.py -->
 **`06-web/03-api/server.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="06-web/03-api/server.py（ファイル全体の形）"
+"""果物の値段を返す、小さなAPIサーバー。"""
+
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+PORT = 8001
+
+ITEMS = [
+    {"id": 1, "name": "りんご", "price": 150},
+    {"id": 2, "name": "バナナ", "price": 100},
+    {"id": 3, "name": "みかん", "price": 80},
+]
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_json(self, status, data):
+        """data をJSONにして、ステータスコード status で返す。"""
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        """GET のリクエストに答える。/api/hello → {"message": "こんにちは"}、/api/items → ITEMS、それ以外 → 404。"""
+        ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    server = HTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n止めました")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""果物の値段を返す、小さなAPIサーバー。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import json
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    PORT = 8001
-    ITEMS = [
-        {"id": 1, "name": "りんご", "price": 150},
-        {"id": 2, "name": "バナナ", "price": 100},
-        {"id": 3, "name": "みかん", "price": 80},
-    ]
-    ```
-
-4. クラス`Handler`と、動かして確かめる部分を書きます。ファイルの後半は、次の形になります。`...  # 自分で書く`のところ（`do_GET`の中身）を、自分で考えて書きます。それ以外は、このまま打ち込みます。`do_GET`は`send_json`と同じ深さ（4文字下げ）で、`class Handler`の中に書きます。
-
-    ```python
-    class Handler(BaseHTTPRequestHandler):
-        def send_json(self, status, data):
-            """data をJSONにして、ステータスコード status で返す。"""
-            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def do_GET(self):
-            """GET のリクエストに答える。/api/hello → {"message": "こんにちは"}、/api/items → ITEMS、それ以外 → 404。"""
-            ...  # 自分で書く
-
-
-    if __name__ == "__main__":
-        server = HTTPServer(("127.0.0.1", PORT), Handler)
-        print(f"http://127.0.0.1:{PORT} で待ち受けています（Ctrl + C で止める）")
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            print("\n止めました")
-    ```
+4. クラス`Handler`と、動かして確かめる部分を書きます。`do_GET`の中身（形で`...  # 自分で書く`になっているところ）を、自分で考えて書きます。それ以外は、形のとおりに打ち込みます。`do_GET`は`send_json`と同じ深さ（4文字下げ）で、`class Handler`の中に書きます。
 
     `Ctrl`＋`C`を押すと、Pythonは`KeyboardInterrupt`というエラーを起こして、プログラムを止めます。`try`と`except KeyboardInterrupt:`で受け止めると、エラーの長い表示を出さずに、「止めました」と表示して終われます（`try`と`except`は02章01で試しました）。
 
@@ -415,7 +421,7 @@ GET /hello やあ
 
 **作るファイル：** `06-web/03-api/router.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（`06-web/03-api`は、H1で作りました）。
+空のファイルを作ります。`06-web/03-api`は、H1で作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 06-web/03-api`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -427,7 +433,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:06-web/03-api/router.py -->
 **`06-web/03-api/router.py`の設計**
 
-ファイル全体は、次の形になります。`...  # STEP 1で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。`dispatch`は`class Router:`の中（4文字下げ）、`match`はクラスの外（下げない）です。
+ファイル全体は、次の形になります。`...  # STEP 1で書く`と`...  # STEP 2で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。`dispatch`は`class Router:`の中（4文字下げ）、`match`はクラスの外（下げない）です。
 
 ```python title="06-web/03-api/router.py（ファイル全体の形）"
 """Web フレームワークの心臓部「ルーター」を自分で作る。"""
@@ -476,7 +482,7 @@ if __name__ == "__main__":
         print(f"{method:<6} {path:<10} → {router.dispatch(method, path)}")
 ```
 
-`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # STEP 1で書く`の行を消して、そこに中身を書きます。
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # STEP 1で書く`などの行を消して、そこに中身を書きます。
 
 自分で書く2つの関数は、次のことをします。
 

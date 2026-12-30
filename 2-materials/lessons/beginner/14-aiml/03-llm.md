@@ -192,20 +192,68 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:14-aiml/03-llm/next_char.py -->
 **`14-aiml/03-llm/next_char.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="14-aiml/03-llm/next_char.py（ファイル全体の形）"
+"""「次に来やすい文字」を予測して文章を作る、とても小さな言語モデル。"""
+
+import random
+from collections import Counter
+from pathlib import Path
+
+CORPUS = Path(__file__).resolve().parent / "data" / "corpus.txt"
+
+
+def count_next(text):
+    """文字ごとに、その次に来た文字の回数を数えて返す。"""
+    ...  # 自分で書く
+
+
+def most_likely_next(counts, char):
+    """char の次に、いちばん多く来た文字を返す。char が一度も出てこなかったら None。"""
+    ...  # 自分で書く
+
+
+def generate(counts, start, length):
+    """start の1文字から始めて、いちばん来やすい文字を length 文字つなげた文章を返す。"""
+    ...  # 自分で書く
+
+
+def generate_random(counts, start, length, seed=None):
+    """回数に応じた確率で、次の文字をくじ引きのように選んで文章を作る（完成済み）。"""
+    rng = random.Random(seed)
+    text = start
+    for _ in range(length):
+        options = counts.get(text[-1])
+        if not options:
+            break
+        text += rng.choices(list(options), weights=list(options.values()))[0]
+    return text
+
+
+if __name__ == "__main__":
+    text = CORPUS.read_text(encoding="utf-8")
+    counts = count_next(text)
+    print(f"学習した文章: {len(text)} 文字、出てきた文字の種類: {len(counts)} 種類")
+    print("「デ」の次に来た文字:", counts["デ"].most_common(3))
+    print()
+    print("【いちばん来やすい文字をつなげる】")
+    for start in ["デ", "プ", "機"]:
+        print(" ", generate(counts, start, 20).replace("\n", "／"))
+    print()
+    print("【確率でくじ引きして選ぶ】")
+    for seed in [1, 2, 3]:
+        print(" ", generate_random(counts, "デ", 30, seed=seed).replace("\n", "／"))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""「次に来やすい文字」を予測して文章を作る、とても小さな言語モデル。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import random
-    from collections import Counter
-    from pathlib import Path
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    CORPUS = Path(__file__).resolve().parent / "data" / "corpus.txt"
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -215,38 +263,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `most_likely_next(counts, char)` | `char` の次に、いちばん多く来た文字を返す。`char` が一度も出てこなかったら None。 |
     | `generate(counts, start, length)` | `start` の1文字から始めて、いちばん来やすい文字を `length` 文字つなげた文章を返す。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
+5. 下準備の関数`generate_random`は、形のとおりに打ち込みます。
 
-    ```python
-    def generate_random(counts, start, length, seed=None):
-        """回数に応じた確率で、次の文字をくじ引きのように選んで文章を作る（完成済み）。"""
-        rng = random.Random(seed)
-        text = start
-        for _ in range(length):
-            options = counts.get(text[-1])
-            if not options:
-                break
-            text += rng.choices(list(options), weights=list(options.values()))[0]
-        return text
-    ```
-
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        text = CORPUS.read_text(encoding="utf-8")
-        counts = count_next(text)
-        print(f"学習した文章: {len(text)} 文字、出てきた文字の種類: {len(counts)} 種類")
-        print("「デ」の次に来た文字:", counts["デ"].most_common(3))
-        print()
-        print("【いちばん来やすい文字をつなげる】")
-        for start in ["デ", "プ", "機"]:
-            print(" ", generate(counts, start, 20).replace("\n", "／"))
-        print()
-        print("【確率でくじ引きして選ぶ】")
-        for seed in [1, 2, 3]:
-            print(" ", generate_random(counts, "デ", 30, seed=seed).replace("\n", "／"))
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

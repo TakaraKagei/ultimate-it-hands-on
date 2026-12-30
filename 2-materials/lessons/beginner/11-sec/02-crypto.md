@@ -215,20 +215,44 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:11-sec/02-crypto/password.py -->
 **`11-sec/02-crypto/password.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/02-crypto/password.py（ファイル全体の形）"
+"""パスワードを安全に保存するためのモジュール。"""
+
+import hashlib
+import hmac
+import os
+
+ITERATIONS = 600_000  # ハッシュを計算する回数（多いほど、総当たりに時間がかかる）
+
+
+def hash_password(password, salt=None):
+    """パスワードをハッシュにして、(ソルト, ハッシュ) を16進数の文字列で返す。"""
+    ...  # 自分で書く
+
+
+def verify_password(password, salt_hex, hash_hex):
+    """入力されたパスワードが、保存してあるハッシュと一致すれば True を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    salt_hex, hash_hex = hash_password("password123")
+    print("ソルト:", salt_hex)
+    print("ハッシュ:", hash_hex)
+    print("正しいパスワード:", verify_password("password123", salt_hex, hash_hex))
+    print("間違ったパスワード:", verify_password("password124", salt_hex, hash_hex))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""パスワードを安全に保存するためのモジュール。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import hashlib
-    import hmac
-    import os
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    ITERATIONS = 600_000  # ハッシュを計算する回数（多いほど、総当たりに時間がかかる）
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -237,16 +261,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `hash_password(password, salt=None)` | パスワードをハッシュにして、(ソルト, ハッシュ) を16進数の文字列で返す。 `salt` を省略すると、新しいランダムなソルトを作る。 |
     | `verify_password(password, salt_hex, hash_hex)` | 入力されたパスワードが、保存してあるハッシュと一致すれば True を返す。 |
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        salt_hex, hash_hex = hash_password("password123")
-        print("ソルト:", salt_hex)
-        print("ハッシュ:", hash_hex)
-        print("正しいパスワード:", verify_password("password123", salt_hex, hash_hex))
-        print("間違ったパスワード:", verify_password("password124", salt_hex, hash_hex))
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -328,7 +343,7 @@ python
 
 **作るファイル：** `11-sec/02-crypto/signed_cookie.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（フォルダ`11-sec/02-crypto`は、このページの上のほうで作りました）。
+空のファイルを作ります。フォルダ`11-sec/02-crypto`は、このページの上のほうで作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 11-sec/02-crypto`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -340,19 +355,47 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:11-sec/02-crypto/signed_cookie.py -->
 **`11-sec/02-crypto/signed_cookie.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/02-crypto/signed_cookie.py（ファイル全体の形）"
+"""改ざんを見破る「署名付きのCookie」を作るプログラム。"""
+import hashlib
+import hmac
+
+SECRET = b"server-only-secret"   # 本物のサービスでは、環境変数などから読む（コードに書かない）
+
+
+def sign(value):
+    """値の署名（HMAC-SHA256 の16進数の文字列）を返す。"""
+    ...  # 自分で書く
+
+
+def make_cookie(user):
+    """「ユーザー名.署名」の形の Cookie を作る。"""
+    return f"{user}.{sign(user)}"
+
+
+def read_cookie(cookie):
+    """Cookie が正しければユーザー名を、書き換えられていれば None を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    cookie = make_cookie("yamada")
+    print("サーバーが渡した Cookie：", cookie)
+    print("そのまま送り返す　→", read_cookie(cookie))
+    forged = cookie.replace("yamada", "admin", 1)
+    print("admin に書き換える →", read_cookie(forged))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""改ざんを見破る「署名付きのCookie」を作るプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import hashlib
-    import hmac
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    SECRET = b"server-only-secret"   # 本物のサービスでは、環境変数などから読む（コードに書かない）
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -360,13 +403,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `sign(value)` | 値の署名（HMAC-SHA256 の16進数の文字列）を返す。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def make_cookie(user):
-        """「ユーザー名.署名」の形の Cookie を作る。"""
-        return f"{user}.{sign(user)}"
-    ```
+5. 下準備の関数`make_cookie`は、形のとおりに打ち込みます。
 
 6. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -374,16 +411,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `read_cookie(cookie)` | Cookie が正しければユーザー名を、書き換えられていれば None を返す。 |
 
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        cookie = make_cookie("yamada")
-        print("サーバーが渡した Cookie：", cookie)
-        print("そのまま送り返す　→", read_cookie(cookie))
-        forged = cookie.replace("yamada", "admin", 1)
-        print("admin に書き換える →", read_cookie(forged))
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -430,7 +458,7 @@ flowchart TD
 
 **作るファイル：** `11-sec/02-crypto/caesar.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（フォルダ`11-sec/02-crypto`は、このページの上のほうで作りました）。
+空のファイルを作ります。フォルダ`11-sec/02-crypto`は、このページの上のほうで作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 11-sec/02-crypto`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -442,13 +470,43 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:11-sec/02-crypto/caesar.py -->
 **`11-sec/02-crypto/caesar.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/02-crypto/caesar.py（ファイル全体の形）"
+"""シーザー暗号を作り、すべての鍵を試して破るプログラム。"""
+import string
+
+LETTERS = string.ascii_lowercase   # "abcdefghijklmnopqrstuvwxyz"
+
+
+def encrypt(text, key):
+    """小文字のアルファベットだけを key 文字ずらす。それ以外の文字はそのまま。"""
+    ...  # 自分で書く
+
+
+def decrypt(text, key):
+    """暗号を元に戻す。逆向きにずらせばよい。"""
+    return encrypt(text, -key)
+
+
+def brute_force(cipher, hint):
+    """すべての鍵を試し、hint（元の文に入っているはずの単語）を含む (鍵, 文) を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    secret = encrypt("meet me at the station at noon", 7)
+    print("暗号文：", secret)
+    print("総当たりの結果：", brute_force(secret, "station"))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""シーザー暗号を作り、すべての鍵を試して破るプログラム。"""`
 2. 使うモジュールを読み込みます：`import string`
-3. 決まった値を書きます。
-
-    ```python
-    LETTERS = string.ascii_lowercase   # "abcdefghijklmnopqrstuvwxyz"
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -456,13 +514,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `encrypt(text, key)` | 小文字のアルファベットだけを `key` 文字ずらす。それ以外の文字はそのまま。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def decrypt(text, key):
-        """暗号を元に戻す。逆向きにずらせばよい。"""
-        return encrypt(text, -key)
-    ```
+5. 下準備の関数`decrypt`は、形のとおりに打ち込みます。
 
 6. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -470,14 +522,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `brute_force(cipher, hint)` | すべての鍵を試し、`hint`（元の文に入っているはずの単語）を含む (鍵, 文) を返す。 |
 
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        secret = encrypt("meet me at the station at noon", 7)
-        print("暗号文：", secret)
-        print("総当たりの結果：", brute_force(secret, "station"))
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

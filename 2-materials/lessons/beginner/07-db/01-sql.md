@@ -42,40 +42,52 @@ sources:
 
 **データベース**は、たくさんのデータを整理して保存し、すばやく正確に取り出すための仕組みです。データを表の形で管理するものを**リレーショナルデータベース**（RDB）と呼びます。
 
-```mermaid
-erDiagram
-  customers ||--o{ orders : "注文する"
-  products ||--o{ orders : "注文される"
-  customers {
-    int id PK
-    text name
-    text city
-  }
-  products {
-    int id PK
-    text name
-    int price
-    text category
-  }
-  orders {
-    int id PK
-    int customer_id FK
-    int product_id FK
-    int quantity
-  }
-```
+このあとの練習では、小さなお店のデータベースを使います。中には、次の3つの表が入っています。
 
-## 仕組みを知ろう
+`customers`（客）の表：
 
-### 表・行・列
+| id | name | city |
+|---|---|---|
+| 1 | 山田 | 東京 |
+| 2 | 佐藤 | 大阪 |
+| 3 | 鈴木 | 東京 |
 
-`products`（商品）の表は、次のようになっています。
+`products`（商品）の表：
 
 | id | name | price | category |
 |---|---|---|---|
 | 1 | りんご | 150 | 果物 |
 | 2 | バナナ | 100 | 果物 |
 | 3 | みかん | 80 | 果物 |
+| 4 | 牛乳 | 200 | 飲み物 |
+| 5 | お茶 | 120 | 飲み物 |
+
+`orders`（注文）の表：
+
+| id | customer_id | product_id | quantity |
+|---|---|---|---|
+| 1 | 1 | 1 | 3 |
+| 2 | 1 | 4 | 1 |
+| 3 | 2 | 2 | 5 |
+| 4 | 3 | 3 | 10 |
+| 5 | 3 | 1 | 2 |
+| 6 | 2 | 5 | 2 |
+
+`orders`の表には、客や商品の名前が書いてありません。代わりに、客の番号（`customer_id`）と商品の番号（`product_id`）が入っています。番号は、`customers`と`products`の`id`のことです。たとえば、注文の1行目は、次のように読みます。
+
+```mermaid
+flowchart LR
+  O["orders の1行目<br>customer_id = 1<br>product_id = 1<br>quantity = 3"] -->|"客の番号 1 は"| C["customers の id 1<br>山田（東京）"]
+  O -->|"商品の番号 1 は"| P["products の id 1<br>りんご（150円）"]
+```
+
+つまり、「山田さんが、りんごを3個注文した」という意味です。名前を注文のたびに書かず、番号で指しておけば、名前や値段が変わっても、`customers`や`products`の1か所を直すだけで済みます。このように、表どうしを番号でつないで使うのが、リレーショナルデータベースの特徴です。表をつないで取り出す方法は、次のレッスンで学びます。
+
+## 仕組みを知ろう
+
+### 表・行・列
+
+上の`products`（商品）の表を例に、言葉を確かめます。
 
 | 用語 | 意味 | この表では |
 |---|---|---|
@@ -268,7 +280,7 @@ python
 
 **作るファイル：** `07-db/01-sql/mini_select.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（`07-db/01-sql`は、H1で作りました）。
+空のファイルを作ります。`07-db/01-sql`は、H1で作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 07-db/01-sql`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -280,23 +292,62 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:07-db/01-sql/mini_select.py -->
 **`07-db/01-sql/mini_select.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/01-sql/mini_select.py（ファイル全体の形）"
+"""データベースが SELECT の裏でしていることを、Python で再現するプログラム。"""
+import sqlite3
+
+DB = "07-db/data/shop.db"
+
+
+def load_table(conn, table):
+    """① 表の行を、辞書のリストにする（完成済み）。"""
+    cursor = conn.execute(f"SELECT * FROM {table}")
+    columns = [c[0] for c in cursor.description]
+    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def where(rows, column, value):
+    """② column の値が value と同じ行だけを残す。"""
+    ...  # 自分で書く
+
+
+def order_by(rows, column, desc=False):
+    """③ column の値で並べ替える。desc=True なら大きい順。"""
+    ...  # 自分で書く
+
+
+def select(rows, columns):
+    """④ 必要な列だけを、タプルのリストにして取り出す。"""
+    ...  # 自分で書く
+
+
+SQL = ...  # 自分で書く（SQL を、3つの " で囲んだ文字列で）
+
+
+if __name__ == "__main__":
+    conn = sqlite3.connect(DB)
+    rows = load_table(conn, "products")
+    print(f"① FROM     {len(rows)}行")
+    rows = where(rows, "category", "飲み物")
+    print(f"② WHERE    {len(rows)}行")
+    rows = order_by(rows, "price")
+    print(f"③ ORDER BY {[r['name'] for r in rows]}")
+    result = select(rows, ["name", "price"])
+    print(f"④ SELECT   {result}")
+    print(f"\nSQL の結果 {conn.execute(SQL).fetchall()}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""データベースが SELECT の裏でしていることを、Python で再現するプログラム。"""`
 2. 使うモジュールを読み込みます：`import sqlite3`
-3. 決まった値を書きます。
+3. 決まった値を、形のとおりに書きます。
 
-    ```python
-    DB = "07-db/data/shop.db"
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def load_table(conn, table):
-        """① 表の行を、辞書のリストにする（完成済み）。"""
-        cursor = conn.execute(f"SELECT * FROM {table}")
-        columns = [c[0] for c in cursor.description]
-        return [dict(zip(columns, row)) for row in cursor.fetchall()]
-    ```
+4. 下準備の関数`load_table`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -307,21 +358,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `select(rows, columns)` | ④ 必要な列だけを、タプルのリストにして取り出す。 |
 
 6. 次の値を、**自分で考えて**書きます：`SQL`（SQLを、3つの`"`で囲んだ文字列として書きます。中身は「書き方のヒント」を見ます）
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        conn = sqlite3.connect(DB)
-        rows = load_table(conn, "products")
-        print(f"① FROM     {len(rows)}行")
-        rows = where(rows, "category", "飲み物")
-        print(f"② WHERE    {len(rows)}行")
-        rows = order_by(rows, "price")
-        print(f"③ ORDER BY {[r['name'] for r in rows]}")
-        result = select(rows, ["name", "price"])
-        print(f"④ SELECT   {result}")
-        print(f"\nSQL の結果 {conn.execute(SQL).fetchall()}")
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

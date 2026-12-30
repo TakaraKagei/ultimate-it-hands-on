@@ -109,22 +109,55 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:10-devops/04-review/pipeline.py -->
 **`10-devops/04-review/pipeline.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="10-devops/04-review/pipeline.py（ファイル全体の形）"
+"""第3部のまとめ：テストに合格したときだけ、アプリをリリース（配布用のフォルダへコピー）するパイプライン。"""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+APP = Path("10-devops/01-cicd/app")              # リリースするアプリ（DEVOPS-001 で使ったもの）
+RELEASES = Path("10-devops/04-review/releases")  # リリース先
+
+
+def run_checks(commands):
+    """コマンドを順に実行する。すべて成功なら True。1つでも失敗したら、そこで止めて False。"""
+    ...  # 自分で書く
+
+
+def next_version(releases):
+    """次の版の名前（v1, v2, …）を返す。"""
+    ...  # 自分で書く
+
+
+def release(app, releases):
+    """app を releases/<次の版> にコピーし、current.txt に版の名前を書く。版の名前を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    checks = [
+        [sys.executable, "-m", "py_compile", str(APP / "calc.py")],
+        [sys.executable, "-m", "pytest", "-q", str(APP)],
+    ]
+    if run_checks(checks):
+        version = release(APP, RELEASES)
+        print(f"✅ すべてのチェックに合格したので、{version} をリリースしました")
+    else:
+        print("❌ チェックに失敗したので、リリースしませんでした")
+        sys.exit(1)
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""第3部のまとめ：テストに合格したときだけ、アプリをリリース（配布用のフォルダへコピー）するパイプライン。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import shutil
-    import subprocess
-    import sys
-    from pathlib import Path
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    APP = Path("10-devops/01-cicd/app")              # リリースするアプリ（DEVOPS-001 で使ったもの）
-    RELEASES = Path("10-devops/04-review/releases")  # リリース先
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -134,21 +167,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `next_version(releases)` | 次の版の名前（`v1, v2`, …）を返す。 |
     | `release(app, releases)` | `app` を `releases/<次の版>` にコピーし、`current.txt` に版の名前を書く。版の名前を返す。 |
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        checks = [
-            [sys.executable, "-m", "py_compile", str(APP / "calc.py")],
-            [sys.executable, "-m", "pytest", "-q", str(APP)],
-        ]
-        if run_checks(checks):
-            version = release(APP, RELEASES)
-            print(f"✅ すべてのチェックに合格したので、{version} をリリースしました")
-        else:
-            print("❌ チェックに失敗したので、リリースしませんでした")
-            sys.exit(1)
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

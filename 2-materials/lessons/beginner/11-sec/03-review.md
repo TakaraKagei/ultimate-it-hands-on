@@ -167,34 +167,58 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:11-sec/03-review/safe_app.py -->
 **`11-sec/03-review/safe_app.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/03-review/safe_app.py（ファイル全体の形）"
+"""insecure_app.py の問題を直した、会員登録とログインのプログラム。"""
+import hashlib
+import hmac
+import os
+import sqlite3
+
+MAIL_API_KEY = os.environ.get("MAIL_API_KEY", "")   # 秘密情報は環境変数から読む
+
+
+def create_db():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE users (name TEXT PRIMARY KEY, salt BLOB, hash BLOB)")
+    return conn
+
+
+def hash_password(password, salt):
+    """ソルトを混ぜて、何度も計算した（遅い）ハッシュを返す。"""
+    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 100_000)
+
+
+def register(conn, name, password):
+    """会員を登録する。パスワードはソルト付きのハッシュにして保存する。"""
+    ...  # 自分で書く
+
+
+def login(conn, name, password):
+    """名前とパスワードが合っていれば True を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    conn = create_db()
+    register(conn, "yamada", "himitsu")
+    print("正しいパスワード:", login(conn, "yamada", "himitsu"))
+    print("間違ったパスワード:", login(conn, "yamada", "machigai"))
+    print("おかしな入力:", login(conn, "yamada", "' OR '1'='1"))
+    print("保存されている内容:", conn.execute("SELECT name, length(salt), length(hash) FROM users").fetchall())
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""insecure_app.py の問題を直した、会員登録とログインのプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import hashlib
-    import hmac
-    import os
-    import sqlite3
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    MAIL_API_KEY = os.environ.get("MAIL_API_KEY", "")   # 秘密情報は環境変数から読む
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def create_db():
-        conn = sqlite3.connect(":memory:")
-        conn.execute("CREATE TABLE users (name TEXT PRIMARY KEY, salt BLOB, hash BLOB)")
-        return conn
-
-    def hash_password(password, salt):
-        """ソルトを混ぜて、何度も計算した（遅い）ハッシュを返す。"""
-        return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 100_000)
-    ```
+4. 下準備の関数`create_db`・`hash_password`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -203,17 +227,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `register(conn, name, password)` | 会員を登録する。パスワードはソルト付きのハッシュにして保存する。 |
     | `login(conn, name, password)` | 名前とパスワードが合っていれば True を返す。 |
 
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        conn = create_db()
-        register(conn, "yamada", "himitsu")
-        print("正しいパスワード:", login(conn, "yamada", "himitsu"))
-        print("間違ったパスワード:", login(conn, "yamada", "machigai"))
-        print("おかしな入力:", login(conn, "yamada", "' OR '1'='1"))
-        print("保存されている内容:", conn.execute("SELECT name, length(salt), length(hash) FROM users").fetchall())
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

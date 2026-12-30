@@ -107,14 +107,58 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:12-ops/03-review/monitor.py -->
 **`12-ops/03-review/monitor.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Webサーバーを定期的に確かめ、続けて失敗したら知らせる、小さな監視ツール（第4部のまとめ）。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    import sys
-    import time
-    import urllib.request
-    ```
+```python title="12-ops/03-review/monitor.py（ファイル全体の形）"
+"""Webサーバーを定期的に確かめ、続けて失敗したら知らせる、小さな監視ツール（第4部のまとめ）。"""
+import sys
+import time
+import urllib.request
+
+
+def check(url, timeout=2):
+    """URL にアクセスし、(成功したか, かかったミリ秒) を返す。200番台なら成功。"""
+    ...  # 自分で書く
+
+
+class Alerter:
+    """結果を順に受け取り、知らせるべきときに文字列を返す。"""
+
+    def __init__(self, threshold=3):
+        ...  # 自分で書く
+
+    def record(self, ok):
+        """1回分の結果（成功なら True）を受け取り、"ALERT"・"RECOVERED"・None のどれかを返す。"""
+        ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    url = "http://localhost:8011/"
+    if len(sys.argv) > 1:              # 確かめる URL を指定されたら、そこにする
+        url = sys.argv[1]
+    alerter = Alerter()
+    print(f"{url} を2秒ごとに確かめます。Ctrl+C で終わります。")
+    try:
+        while True:
+            ok, ms = check(url)
+            event = alerter.record(ok)
+            mark = "NG "
+            if ok:
+                mark = "OK "
+            if event is None:
+                event = ""
+            print(f"{time.strftime('%H:%M:%S')} {mark} {ms}ms {event}")
+            time.sleep(2)
+    except KeyboardInterrupt:
+        print("\n終わります")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Webサーバーを定期的に確かめ、続けて失敗したら知らせる、小さな監視ツール（第4部のまとめ）。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -138,29 +182,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `Alerter.record(ok)` | 1回分の結果（成功なら True）を受け取り、`"ALERT"`・`"RECOVERED"`・None のどれかを返す。 |
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        url = "http://localhost:8011/"
-        if len(sys.argv) > 1:              # 確かめる URL を指定されたら、そこにする
-            url = sys.argv[1]
-        alerter = Alerter()
-        print(f"{url} を2秒ごとに確かめます。Ctrl+C で終わります。")
-        try:
-            while True:
-                ok, ms = check(url)
-                event = alerter.record(ok)
-                mark = "NG "
-                if ok:
-                    mark = "OK "
-                if event is None:
-                    event = ""
-                print(f"{time.strftime('%H:%M:%S')} {mark} {ms}ms {event}")
-                time.sleep(2)
-        except KeyboardInterrupt:
-            print("\n終わります")
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

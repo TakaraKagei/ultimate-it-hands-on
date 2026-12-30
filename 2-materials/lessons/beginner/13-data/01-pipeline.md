@@ -237,20 +237,59 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:13-data/01-pipeline/batch_stream.py -->
 **`13-data/01-pipeline/batch_stream.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="13-data/01-pipeline/batch_stream.py（ファイル全体の形）"
+"""同じログを「バッチ」と「ストリーム」の2つのやり方で処理して、違いを確かめるプログラム。"""
+LOG = "12-ops/02-incident/logs/access.log"
+
+
+def minute_of(line):
+    """"2026-12-21T10:00:08 ..." から "10:00" を取り出す。"""
+    return line.split()[0][11:16]
+
+
+def batch_errors_per_minute(lines):
+    """バッチ：すべての行を読んでから、1分ごとの 5xx の数を {"10:00": 0, ...} で返す。"""
+    ...  # 自分で書く
+
+
+class StreamDetector:
+    """ストリーム：1行ずつ受け取り、同じ1分の中の 5xx が limit 件に達した瞬間、知らせる。"""
+
+    def __init__(self, limit=3):
+        ...  # 自分で書く
+
+    def add(self, line):
+        """1行を受け取る。知らせるときは文字列、それ以外は None を返す。"""
+        ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    with open(LOG, encoding="utf-8") as f:
+        lines = [line for line in f if line.strip()]
+
+    print("■ バッチ（全部読んでから集計）")
+    for minute, n in batch_errors_per_minute(lines).items():
+        if n:
+            print(f"  {minute}  エラー {n}件")
+
+    print("■ ストリーム（1行ずつ処理して、すぐ知らせる）")
+    detector = StreamDetector()
+    for number, line in enumerate(lines, start=1):
+        alert = detector.add(line)
+        if alert:
+            print(f"  {number}行目を読んだ時点で：{alert}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""同じログを「バッチ」と「ストリーム」の2つのやり方で処理して、違いを確かめるプログラム。"""`
-2. 決まった値を書きます。
+2. 決まった値を、形のとおりに書きます。
 
-    ```python
-    LOG = "12-ops/02-incident/logs/access.log"
-    ```
-
-3. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def minute_of(line):
-        """"2026-12-21T10:00:08 ..." から "10:00" を取り出す。"""
-        return line.split()[0][11:16]
-    ```
+3. 下準備の関数`minute_of`は、形のとおりに打ち込みます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -274,25 +313,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `StreamDetector.add(line)` | 1行を受け取る。知らせるときは文字列、それ以外は None を返す。 |
 
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        with open(LOG, encoding="utf-8") as f:
-            lines = [line for line in f if line.strip()]
-
-        print("■ バッチ（全部読んでから集計）")
-        for minute, n in batch_errors_per_minute(lines).items():
-            if n:
-                print(f"  {minute}  エラー {n}件")
-
-        print("■ ストリーム（1行ずつ処理して、すぐ知らせる）")
-        detector = StreamDetector()
-        for number, line in enumerate(lines, start=1):
-            alert = detector.add(line)
-            if alert:
-                print(f"  {number}行目を読んだ時点で：{alert}")
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

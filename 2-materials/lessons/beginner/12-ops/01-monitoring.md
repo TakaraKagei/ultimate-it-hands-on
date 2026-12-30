@@ -297,12 +297,53 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:12-ops/01-monitoring/slo.py -->
 **`12-ops/01-monitoring/slo.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アクセスログから、監視の数字（可用性・p95・エラーバジェット）を計算するプログラム。"""`
-2. 決まった値を書きます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    LOG = "12-ops/02-incident/logs/access.log"   # 12章 OPS-002 でも使うログ
-    ```
+```python title="12-ops/01-monitoring/slo.py（ファイル全体の形）"
+"""アクセスログから、監視の数字（可用性・p95・エラーバジェット）を計算するプログラム。"""
+import math
+
+LOG = "12-ops/02-incident/logs/access.log"   # 12章 OPS-002 でも使うログ
+
+
+def parse(line):
+    """1行から (ステータスコード, 応答時間ミリ秒) を取り出す。"""
+    ...  # 自分で書く
+
+
+def availability(statuses):
+    """5xx（サーバーのエラー）ではないリクエストの割合（0〜1）を返す。"""
+    ...  # 自分で書く
+
+
+def percentile(values, p):
+    """小さい順に並べて、p パーセントの位置にある値を返す（p95 なら、95% はこれ以下）。"""
+    ...  # 自分で書く
+
+
+def error_budget_minutes(slo, days=30):
+    """SLO（例：0.999）のとき、days 日のうち止まってよい分数を返す。"""
+    return days * 24 * 60 * (1 - slo)
+
+
+if __name__ == "__main__":
+    with open(LOG, encoding="utf-8") as f:
+        rows = [parse(line) for line in f if line.strip()]
+    statuses = [s for s, _ in rows]
+    times = [t for _, t in rows]
+    print(f"リクエスト数：{len(rows)}")
+    print(f"可用性　　　：{availability(statuses):.2%}")
+    print(f"p50 の応答　：{percentile(times, 50)}ms")
+    print(f"p95 の応答　：{percentile(times, 95)}ms")
+    print(f"SLO 99.9% の、30日のエラーバジェット：{error_budget_minutes(0.999):.1f}分")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アクセスログから、監視の数字（可用性・p95・エラーバジェット）を計算するプログラム。"""`
+2. 決まった値を、形のとおりに書きます。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -312,28 +353,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `availability(statuses)` | `5xx`（サーバーのエラー）ではないリクエストの割合（0〜1）を返す。 |
     | `percentile(values, p)` | 小さい順に並べて、`p` パーセントの位置にある値を返す（`p95` なら、95% はこれ以下）。 |
 
-4. 次の下準備の関数は、このまま打ち込みます。
+4. 下準備の関数`error_budget_minutes`は、形のとおりに打ち込みます。
 
-    ```python
-    def error_budget_minutes(slo, days=30):
-        """SLO（例：0.999）のとき、days 日のうち止まってよい分数を返す。"""
-        return days * 24 * 60 * (1 - slo)
-    ```
-
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        with open(LOG, encoding="utf-8") as f:
-            rows = [parse(line) for line in f if line.strip()]
-        statuses = [s for s, _ in rows]
-        times = [t for _, t in rows]
-        print(f"リクエスト数：{len(rows)}")
-        print(f"可用性　　　：{availability(statuses):.2%}")
-        print(f"p50 の応答　：{percentile(times, 50)}ms")
-        print(f"p95 の応答　：{percentile(times, 95)}ms")
-        print(f"SLO 99.9% の、30日のエラーバジェット：{error_budget_minutes(0.999):.1f}分")
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

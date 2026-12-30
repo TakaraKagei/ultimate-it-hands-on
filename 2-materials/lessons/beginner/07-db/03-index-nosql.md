@@ -252,27 +252,86 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:07-db/03-index-nosql/index_tx.py -->
 **`07-db/03-index-nosql/index_tx.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/03-index-nosql/index_tx.py（ファイル全体の形）"
+"""インデックスが速い理由と、トランザクションの「全部やるか、全部やらないか」をコードで確かめる。"""
+import random
+import sqlite3
+
+
+# ---------- インデックス ----------
+def scan(rows, city):
+    """インデックスなし：全部の行を1つずつ調べる。(見つかった行, 調べた回数) を返す。"""
+    found = []
+    checks = 0
+    for row in rows:
+        checks += 1
+        if row["city"] == city:
+            found.append(row)
+    return found, checks
+
+
+def build_index(rows, column):
+    """インデックスを作る：値 → その値を持つ行のリスト、という辞書。"""
+    ...  # 自分で書く
+
+
+def search(index, city):
+    """インデックスあり：辞書で一度に探す。(見つかった行, 調べた回数) を返す。"""
+    ...  # 自分で書く
+
+
+# ---------- トランザクション ----------
+def setup_accounts():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL)")
+    conn.executemany("INSERT INTO accounts VALUES (?, ?)", [("山田", 1000), ("佐藤", 500)])
+    conn.commit()
+    return conn
+
+
+def transfer(conn, sender, receiver, amount):
+    """sender から receiver へ amount 円を振り込む。残高が足りなければ、何も変えずに ValueError。"""
+    ...  # 自分で書く
+
+
+def balances(conn):
+    result = {}
+    for name, balance in conn.execute("SELECT name, balance FROM accounts ORDER BY name").fetchall():
+        result[name] = balance
+    return result
+
+
+if __name__ == "__main__":
+    random.seed(0)
+    cities = ["東京", "大阪", "名古屋", "福岡", "札幌"] + [f"町{i}" for i in range(995)]
+    rows = [{"id": i, "city": random.choice(cities)} for i in range(100_000)]
+    found, checks = scan(rows, "福岡")
+    print(f"インデックスなし：{len(found)}行見つけるのに {checks:,} 回調べた")
+    index = build_index(rows, "city")
+    found, checks = search(index, "福岡")
+    print(f"インデックスあり：{len(found)}行見つけるのに {checks} 回調べた")
+
+    conn = setup_accounts()
+    print(f"\n最初の残高        {balances(conn)}")
+    transfer(conn, "山田", "佐藤", 300)
+    print(f"300円振り込んだ後 {balances(conn)}")
+    try:
+        transfer(conn, "佐藤", "山田", 5000)
+    except ValueError as error:
+        print(f"5000円は失敗：{error}")
+    print(f"失敗した後        {balances(conn)}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""インデックスが速い理由と、トランザクションの「全部やるか、全部やらないか」をコードで確かめる。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import random
-    import sqlite3
-    ```
-
-3. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def scan(rows, city):
-        """インデックスなし：全部の行を1つずつ調べる。(見つかった行, 調べた回数) を返す。"""
-        found = []
-        checks = 0
-        for row in rows:
-            checks += 1
-            if row["city"] == city:
-                found.append(row)
-        return found, checks
-    ```
+3. 下準備の関数`scan`は、形のとおりに打ち込みます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -281,16 +340,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `build_index(rows, column)` | インデックスを作る：値 → その値を持つ行のリスト、という辞書。 |
     | `search(index, city)` | インデックスあり：辞書で一度に探す。(見つかった行, 調べた回数) を返す。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def setup_accounts():
-        conn = sqlite3.connect(":memory:")
-        conn.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER NOT NULL)")
-        conn.executemany("INSERT INTO accounts VALUES (?, ?)", [("山田", 1000), ("佐藤", 500)])
-        conn.commit()
-        return conn
-    ```
+5. 下準備の関数`setup_accounts`は、形のとおりに打ち込みます。
 
 6. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -298,39 +348,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `transfer(conn, sender, receiver, amount)` | `sender` から `receiver` へ `amount` 円を振り込む。残高が足りなければ、何も変えずに ValueError。 |
 
-7. 次の下準備の関数は、このまま打ち込みます。
+7. 下準備の関数`balances`は、形のとおりに打ち込みます。
 
-    ```python
-    def balances(conn):
-        result = {}
-        for name, balance in conn.execute("SELECT name, balance FROM accounts ORDER BY name").fetchall():
-            result[name] = balance
-        return result
-    ```
-
-8. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        random.seed(0)
-        cities = ["東京", "大阪", "名古屋", "福岡", "札幌"] + [f"町{i}" for i in range(995)]
-        rows = [{"id": i, "city": random.choice(cities)} for i in range(100_000)]
-        found, checks = scan(rows, "福岡")
-        print(f"インデックスなし：{len(found)}行見つけるのに {checks:,} 回調べた")
-        index = build_index(rows, "city")
-        found, checks = search(index, "福岡")
-        print(f"インデックスあり：{len(found)}行見つけるのに {checks} 回調べた")
-
-        conn = setup_accounts()
-        print(f"\n最初の残高        {balances(conn)}")
-        transfer(conn, "山田", "佐藤", 300)
-        print(f"300円振り込んだ後 {balances(conn)}")
-        try:
-            transfer(conn, "佐藤", "山田", 5000)
-        except ValueError as error:
-            print(f"5000円は失敗：{error}")
-        print(f"失敗した後        {balances(conn)}")
-    ```
+8. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

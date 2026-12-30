@@ -175,30 +175,69 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:13-data/02-csv/clean.py -->
 **`13-data/02-csv/clean.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="13-data/02-csv/clean.py（ファイル全体の形）"
+"""売上のCSVを整えて（不正なデータを除き）、カテゴリーごとに集計するプログラム。"""
+
+import csv
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+INPUT = HERE / "data" / "sales.csv"
+OUTPUT = HERE / "summary.csv"
+
+
+def read_rows(path=INPUT):
+    """CSVを読み、1行ずつ辞書にしたリストを返す。"""
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def clean_rows(rows):
+    """不正なデータを除き、整えた行のリストを返す。"""
+    ...  # 自分で書く
+
+
+def summarize(rows):
+    """カテゴリーごとの売上金額（quantity × price）の合計を辞書で返す。"""
+    totals = {}
+    for row in rows:
+        amount = row["quantity"] * row["price"]
+        totals[row["category"]] = totals.get(row["category"], 0) + amount
+    return totals
+
+
+def write_summary(totals, path=OUTPUT):
+    """集計結果を CSV に書き出す。"""
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["category", "sales"])
+        for category, sales in sorted(totals.items()):
+            writer.writerow([category, sales])
+
+
+if __name__ == "__main__":
+    rows = read_rows()
+    cleaned = clean_rows(rows)
+    print(f"読み込んだ行: {len(rows)} 行 → 整えた後: {len(cleaned)} 行")
+    totals = summarize(cleaned)
+    write_summary(totals)
+    for category, sales in sorted(totals.items()):
+        print(f"{category}: {sales} 円")
+    print(f"{OUTPUT.name} に書き出しました")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""売上のCSVを整えて（不正なデータを除き）、カテゴリーごとに集計するプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import csv
-    from pathlib import Path
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    HERE = Path(__file__).resolve().parent
-    INPUT = HERE / "data" / "sales.csv"
-    OUTPUT = HERE / "summary.csv"
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def read_rows(path=INPUT):
-        """CSVを読み、1行ずつ辞書にしたリストを返す。"""
-        with open(path, encoding="utf-8", newline="") as f:
-            return list(csv.DictReader(f))
-    ```
+4. 下準備の関数`read_rows`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -206,39 +245,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `clean_rows(rows)` | 不正なデータを除き、整えた行のリストを返す。<br>・`category` の前後の空白を取り除く<br>・`quantity` が整数でない行・1未満の行は除く<br>・まったく同じ内容の行が2回以上あれば、2回目以降は除く<br>・`quantity` と `price` は整数（`int`）にする |
 
-6. 次の下準備の関数は、このまま打ち込みます。
+6. 下準備の関数`summarize`・`write_summary`は、形のとおりに打ち込みます。
 
-    ```python
-    def summarize(rows):
-        """カテゴリーごとの売上金額（quantity × price）の合計を辞書で返す。"""
-        totals = {}
-        for row in rows:
-            amount = row["quantity"] * row["price"]
-            totals[row["category"]] = totals.get(row["category"], 0) + amount
-        return totals
-
-    def write_summary(totals, path=OUTPUT):
-        """集計結果を CSV に書き出す。"""
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(["category", "sales"])
-            for category, sales in sorted(totals.items()):
-                writer.writerow([category, sales])
-    ```
-
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        rows = read_rows()
-        cleaned = clean_rows(rows)
-        print(f"読み込んだ行: {len(rows)} 行 → 整えた後: {len(cleaned)} 行")
-        totals = summarize(cleaned)
-        write_summary(totals)
-        for category, sales in sorted(totals.items()):
-            print(f"{category}: {sales} 円")
-        print(f"{OUTPUT.name} に書き出しました")
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -308,7 +317,7 @@ flowchart TD
 
 **作るファイル：** `13-data/02-csv/load_db.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（フォルダ`13-data/02-csv`は、このページの上のほうで作りました）。
+空のファイルを作ります。フォルダ`13-data/02-csv`は、このページの上のほうで作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 13-data/02-csv`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -320,19 +329,43 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:13-data/02-csv/load_db.py -->
 **`13-data/02-csv/load_db.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="13-data/02-csv/load_db.py（ファイル全体の形）"
+"""整えた売上データを、データベース（SQLite）に読み込み（Load）、SQL で集計するプログラム。"""
+import sqlite3
+
+from clean import clean_rows, read_rows   # H1 で作った関数を使う（同じフォルダにある clean.py）
+
+DB_PATH = "13-data/02-csv/sales.db"
+
+
+def load(rows, conn):
+    """整えた行を sales テーブルに入れ、入れた行数を返す。"""
+    ...  # 自分で書く
+
+
+def sales_by_store(conn):
+    """店ごとの売上（数量×単価の合計）を、多い順に [(店, 売上), ...] で返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    conn = sqlite3.connect(DB_PATH)
+    print(f"{load(clean_rows(read_rows()), conn)}行を {DB_PATH} に入れました")
+    for store, total in sales_by_store(conn):
+        print(f"  {store}：{total:,}円")
+    conn.close()
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""整えた売上データを、データベース（SQLite）に読み込み（Load）、SQL で集計するプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import sqlite3
-    from clean import clean_rows, read_rows   # H1 で作った関数を使う（同じフォルダにある clean.py）
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    DB_PATH = "13-data/02-csv/sales.db"
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -341,16 +374,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `load(rows, conn)` | 整えた行を `sales` テーブルに入れ、入れた行数を返す。 |
     | `sales_by_store(conn)` | 店ごとの売上（数量×単価の合計）を、多い順に `[(店, 売上), ...]` で返す。 |
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        conn = sqlite3.connect(DB_PATH)
-        print(f"{load(clean_rows(read_rows()), conn)}行を {DB_PATH} に入れました")
-        for store, total in sales_by_store(conn):
-            print(f"  {store}：{total:,}円")
-        conn.close()
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

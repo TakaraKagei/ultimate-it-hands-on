@@ -214,35 +214,63 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:09-cloud/05-serverless/api_core.py -->
 **`09-cloud/05-serverless/api_core.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/05-serverless/api_core.py（ファイル全体の形）"
+"""サーバーレスの API の中身。どのクラウドでも同じように使える部分を、このファイルにまとめる。"""
+import json
+import math
+
+ROUTES = ["/", "/add", "/echo"]
+
+
+def parse_number(text):
+    """文字列を数にする。整数なら int、小数なら float。数でなければ None を返す。"""
+    try:
+        value = float(text)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value):        # inf や nan は JSON にできないので、数として扱わない
+        return None
+    if value.is_integer():             # 2.0 のように小数点以下が0なら、int にする
+        return int(value)
+    return value
+
+
+def handle(method, path, params):
+    """リクエストを処理して、ステータスコードと、返す辞書の組を返す。"""
+    ...  # 自分で書く
+
+
+def to_json(body):
+    """辞書を JSON の文字列にする（日本語は、そのまま残す）。"""
+    return json.dumps(body, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    requests = [
+        ("GET", "/", {}),
+        ("GET", "/add", {"a": "2", "b": "3.5"}),
+        ("GET", "/add", {"a": "2", "b": "abc"}),
+        ("GET", "/echo", {"text": "クラウド"}),
+        ("POST", "/", {}),
+        ("GET", "/nothing", {}),
+    ]
+    for method, path, params in requests:
+        status, body = handle(method, path, params)
+        print(status, method, path, to_json(body))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""サーバーレスの API の中身。どのクラウドでも同じように使える部分を、このファイルにまとめる。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import json
-    import math
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    ROUTES = ["/", "/add", "/echo"]
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def parse_number(text):
-        """文字列を数にする。整数なら int、小数なら float。数でなければ None を返す。"""
-        try:
-            value = float(text)
-        except (TypeError, ValueError):
-            return None
-        if not math.isfinite(value):        # inf や nan は JSON にできないので、数として扱わない
-            return None
-        if value.is_integer():             # 2.0 のように小数点以下が0なら、int にする
-            return int(value)
-        return value
-    ```
+4. 下準備の関数`parse_number`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -250,30 +278,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     |---|---|
     | `handle(method, path, params)` | リクエストを処理して、ステータスコードと、返す辞書の組を返す。 |
 
-6. 次の下準備の関数は、このまま打ち込みます。
+6. 下準備の関数`to_json`は、形のとおりに打ち込みます。
 
-    ```python
-    def to_json(body):
-        """辞書を JSON の文字列にする（日本語は、そのまま残す）。"""
-        return json.dumps(body, ensure_ascii=False)
-    ```
-
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        requests = [
-            ("GET", "/", {}),
-            ("GET", "/add", {"a": "2", "b": "3.5"}),
-            ("GET", "/add", {"a": "2", "b": "abc"}),
-            ("GET", "/echo", {"text": "クラウド"}),
-            ("POST", "/", {}),
-            ("GET", "/nothing", {}),
-        ]
-        for method, path, params in requests:
-            status, body = handle(method, path, params)
-            print(status, method, path, to_json(body))
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -338,6 +345,32 @@ touch 09-cloud/05-serverless/lambda_function.py
 <!-- design:09-cloud/05-serverless/lambda_function.py -->
 **`09-cloud/05-serverless/lambda_function.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/05-serverless/lambda_function.py（ファイル全体の形）"
+"""AWS Lambda の入口。関数URLから届いたイベントを、api_core の handle に渡す。"""
+from api_core import handle, to_json
+
+
+def lambda_handler(event, context):
+    """関数URLのイベントを受け取り、HTTP のレスポンスを表す辞書を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    # 関数URLから届くイベントのうち、使う部分だけをまねたもの
+    event = {
+        "rawPath": "/add",
+        "queryStringParameters": {"a": "2", "b": "3"},
+        "requestContext": {"http": {"method": "GET"}},
+    }
+    print(lambda_handler(event, None))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""AWS Lambda の入口。関数URLから届いたイベントを、api_core の handle に渡す。"""`
 2. 使うモジュールを読み込みます：`from api_core import handle, to_json`。H1で作った`api_core.py`の関数を読み込む行です。自分で作ったファイルも、同じフォルダにあれば、`.py`を除いた名前で読み込めます（09章04の`from sync_plan import ...`と同じです）。
 3. 次の関数を、**中身を自分で考えて**書きます。
@@ -346,18 +379,7 @@ touch 09-cloud/05-serverless/lambda_function.py
     |---|---|
     | `lambda_handler(event, context)` | 関数URLのイベントを受け取り、HTTP のレスポンスを表す辞書を返す。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        # 関数URLから届くイベントのうち、使う部分だけをまねたもの
-        event = {
-            "rawPath": "/add",
-            "queryStringParameters": {"a": "2", "b": "3"},
-            "requestContext": {"http": {"method": "GET"}},
-        }
-        print(lambda_handler(event, None))
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -400,13 +422,27 @@ functions-framework==3.10.3
 <!-- design:09-cloud/05-serverless/main.py -->
 **`09-cloud/05-serverless/main.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Cloud Run functions の入口。届いた HTTP リクエストを、api_core の handle に渡す。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    import functions_framework
-    from api_core import handle, to_json
-    ```
+```python title="09-cloud/05-serverless/main.py（ファイル全体の形）"
+"""Cloud Run functions の入口。届いた HTTP リクエストを、api_core の handle に渡す。"""
+import functions_framework
+
+from api_core import handle, to_json
+
+
+@functions_framework.http
+def api(request):
+    """Flask のリクエストを受け取り、本文・ステータスコード・ヘッダーの3つの組を返す。"""
+    ...  # 自分で書く
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Cloud Run functions の入口。届いた HTTP リクエストを、api_core の handle に渡す。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 

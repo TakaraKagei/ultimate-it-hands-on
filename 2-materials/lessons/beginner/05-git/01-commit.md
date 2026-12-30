@@ -306,16 +306,55 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:05-git/01-commit/git_objects.py -->
 **`05-git/01-commit/git_objects.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Git がファイルをどう保存しているかを、自分で確かめるプログラム。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    import hashlib
-    import subprocess
-    import sys
-    import zlib
-    from pathlib import Path
-    ```
+```python title="05-git/01-commit/git_objects.py（ファイル全体の形）"
+"""Git がファイルをどう保存しているかを、自分で確かめるプログラム。"""
+import hashlib
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+
+
+def blob_hash(content):
+    """ファイルの中身（バイト列）から、Git の blob の名前（40文字のハッシュ）を計算する。"""
+    ...  # 自分で書く
+
+
+def read_object(repo, sha):
+    """.git/objects からオブジェクトを読み、(種類, 中身) を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    repo = Path("~/git-practice").expanduser()
+    if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
+        repo = Path(sys.argv[1]).expanduser()
+    for file in sorted(repo.iterdir()):
+        if not file.is_file():
+            continue
+        mine = blob_hash(file.read_bytes())
+        result = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
+                                capture_output=True, text=True)
+        real = result.stdout.strip()
+        print(file.name)
+        print(f"  自分の計算    {mine}")
+        print(f"  git の計算    {real}")
+        try:
+            kind, content = read_object(repo, mine)
+            text = content.decode(errors="replace")
+            print(f"  .git から読む 種類={kind} 中身={text!r}")
+        except FileNotFoundError:
+            print("  .git から読む まだ保存されていません（git add すると保存されます）")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Git がファイルをどう保存しているかを、自分で確かめるプログラム。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -324,30 +363,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `blob_hash(content)` | ファイルの中身（バイト列）から、Git の `blob` の名前（40文字のハッシュ）を計算する。 |
     | `read_object(repo, sha)` | `.git/objects` からオブジェクトを読み、(種類, 中身) を返す。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。上で試した書き方だけでできています。
-
-    ```python
-    if __name__ == "__main__":
-        repo = Path("~/git-practice").expanduser()
-        if len(sys.argv) > 1:                       # 調べるフォルダを指定されたら、そこにする
-            repo = Path(sys.argv[1]).expanduser()
-        for file in sorted(repo.iterdir()):
-            if not file.is_file():
-                continue
-            mine = blob_hash(file.read_bytes())
-            result = subprocess.run(["git", "-C", str(repo), "hash-object", file.name],
-                                    capture_output=True, text=True)
-            real = result.stdout.strip()
-            print(file.name)
-            print(f"  自分の計算    {mine}")
-            print(f"  git の計算    {real}")
-            try:
-                kind, content = read_object(repo, mine)
-                text = content.decode(errors="replace")
-                print(f"  .git から読む 種類={kind} 中身={text!r}")
-            except FileNotFoundError:
-                print("  .git から読む まだ保存されていません（git add すると保存されます）")
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

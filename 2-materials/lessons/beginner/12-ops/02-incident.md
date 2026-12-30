@@ -134,33 +134,66 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:12-ops/02-incident/analyze.py -->
 **`12-ops/02-incident/analyze.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="12-ops/02-incident/analyze.py（ファイル全体の形）"
+"""アクセスログを集計して、障害の様子を調べるプログラム。"""
+
+from pathlib import Path
+
+LOG = Path(__file__).resolve().parent / "logs" / "access.log"
+
+
+def parse(line):
+    """ログの1行を、辞書にして返す。"""
+    time, method, path, status, ms = line.split()
+    return {
+        "time": time,
+        "method": method,
+        "path": path,
+        "status": int(status),
+        "ms": int(ms.removesuffix("ms")),
+    }
+
+
+def load(path=LOG):
+    """ログファイルを読み、1行ずつ辞書にしたリストを返す。"""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [parse(line) for line in lines if line.strip()]
+
+
+def error_rate(records):
+    """ステータスコードが500以上のリクエストの割合（%）を返す。小数第1位まで（round）。"""
+    ...  # 自分で書く
+
+
+def average_ms(records):
+    """応答時間の平均（ミリ秒）を、整数（round）で返す。"""
+    ...  # 自分で書く
+
+
+def first_error_time(records):
+    """最初に500以上のエラーが起きた時刻を返す。エラーがなければ None を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    records = load()
+    print("リクエスト数:", len(records))
+    print("エラー率:", error_rate(records), "%")
+    print("平均応答時間:", average_ms(records), "ms")
+    print("最初のエラー:", first_error_time(records))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""アクセスログを集計して、障害の様子を調べるプログラム。"""`
 2. 使うモジュールを読み込みます：`from pathlib import Path`
-3. 決まった値を書きます。
+3. 決まった値を、形のとおりに書きます。
 
-    ```python
-    LOG = Path(__file__).resolve().parent / "logs" / "access.log"
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def parse(line):
-        """ログの1行を、辞書にして返す。"""
-        time, method, path, status, ms = line.split()
-        return {
-            "time": time,
-            "method": method,
-            "path": path,
-            "status": int(status),
-            "ms": int(ms.removesuffix("ms")),
-        }
-
-    def load(path=LOG):
-        """ログファイルを読み、1行ずつ辞書にしたリストを返す。"""
-        lines = path.read_text(encoding="utf-8").splitlines()
-        return [parse(line) for line in lines if line.strip()]
-    ```
+4. 下準備の関数`parse`・`load`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -170,16 +203,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `average_ms(records)` | 応答時間の平均（ミリ秒）を、整数（`round`）で返す。 |
     | `first_error_time(records)` | 最初に500以上のエラーが起きた時刻を返す。エラーがなければ None を返す。 |
 
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        records = load()
-        print("リクエスト数:", len(records))
-        print("エラー率:", error_rate(records), "%")
-        print("平均応答時間:", average_ms(records), "ms")
-        print("最初のエラー:", first_error_time(records))
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

@@ -368,21 +368,54 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:09-cloud/04-cli-sdk/sync_plan.py -->
 **`09-cloud/04-cli-sdk/sync_plan.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/04-cli-sdk/sync_plan.py（ファイル全体の形）"
+"""手元のフォルダとバケットの中身を比べて、アップロードと削除の計画を作るプログラム。"""
+import hashlib
+from pathlib import Path
+
+
+def md5_of(path):
+    """ファイルの MD5（16進数の文字列）を返す。"""
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()
+
+
+def local_inventory(folder):
+    """フォルダの中のファイルについて、キーと MD5 の辞書を返す。キーは「/」区切りの相対パス。"""
+    ...  # 自分で書く
+
+
+def make_plan(local, remote):
+    """手元とバケットの「キーと MD5 の辞書」を比べ、upload・delete・same の3つのリストを持つ辞書を返す。"""
+    ...  # 自分で書く
+
+
+def summary(plan):
+    """計画を1行の文にする。"""
+    return f"アップロード {len(plan['upload'])} 件、削除 {len(plan['delete'])} 件、変更なし {len(plan['same'])} 件"
+
+
+if __name__ == "__main__":
+    site = Path(__file__).resolve().parent / "site"
+    local = local_inventory(site)
+    for key, md5 in local.items():
+        print(md5, key)
+    # バケットの中身の例：index.html は同じ、about.html は古い、old.html は手元で消したもの
+    remote = {"index.html": local["index.html"], "about.html": "0" * 32, "old.html": "1" * 32}
+    plan = make_plan(local, remote)
+    print(plan)
+    print(summary(plan))
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""手元のフォルダとバケットの中身を比べて、アップロードと削除の計画を作るプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import hashlib
-    from pathlib import Path
-    ```
-
-3. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def md5_of(path):
-        """ファイルの MD5（16進数の文字列）を返す。"""
-        return hashlib.md5(Path(path).read_bytes()).hexdigest()
-    ```
+3. 下準備の関数`md5_of`は、形のとおりに打ち込みます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -391,28 +424,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `local_inventory(folder)` | フォルダの中のファイルについて、キーと MD5 の辞書を返す。キーは「/」区切りの相対パス。 |
     | `make_plan(local, remote)` | 手元とバケットの「キーと MD5 の辞書」を比べ、`upload`・`delete`・`same` の3つのリストを持つ辞書を返す。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
+5. 下準備の関数`summary`は、形のとおりに打ち込みます。
 
-    ```python
-    def summary(plan):
-        """計画を1行の文にする。"""
-        return f"アップロード {len(plan['upload'])} 件、削除 {len(plan['delete'])} 件、変更なし {len(plan['same'])} 件"
-    ```
-
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        site = Path(__file__).resolve().parent / "site"
-        local = local_inventory(site)
-        for key, md5 in local.items():
-            print(md5, key)
-        # バケットの中身の例：index.html は同じ、about.html は古い、old.html は手元で消したもの
-        remote = {"index.html": local["index.html"], "about.html": "0" * 32, "old.html": "1" * 32}
-        plan = make_plan(local, remote)
-        print(plan)
-        print(summary(plan))
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -528,21 +542,56 @@ touch 09-cloud/04-cli-sdk/aws_sync.py
 <!-- design:09-cloud/04-cli-sdk/aws_sync.py -->
 **`09-cloud/04-cli-sdk/aws_sync.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/04-cli-sdk/aws_sync.py（ファイル全体の形）"
+"""手元のフォルダを、Amazon S3 のバケットに同期するプログラム。"""
+import sys
+from pathlib import Path
+
+import boto3
+
+from sync_plan import local_inventory, make_plan, summary
+
+SITE = Path(__file__).resolve().parent / "site"
+
+
+def remote_inventory(s3, bucket):
+    """バケットの中身について、キーと MD5 の辞書を返す。"""
+    ...  # 自分で書く
+
+
+def sync(s3, bucket, folder, apply=False):
+    """計画を作り、apply が True のときだけアップロードと削除を実行して、計画を返す。"""
+    ...  # 自分で書く
+
+
+def show(plan, apply):
+    for key in plan["upload"]:
+        print("アップロード：", key)
+    for key in plan["delete"]:
+        print("削除：", key)
+    print(summary(plan))
+    if not apply:
+        print("（まだ何も変えていません。実行するには --apply を付けます）")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("使い方：python aws_sync.py バケット名 [--apply]")
+    apply = "--apply" in sys.argv
+    plan = sync(boto3.client("s3"), sys.argv[1], SITE, apply)
+    show(plan, apply)
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""手元のフォルダを、Amazon S3 のバケットに同期するプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import sys
-    from pathlib import Path
-    import boto3
-    from sync_plan import local_inventory, make_plan, summary
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    SITE = Path(__file__).resolve().parent / "site"
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -551,29 +600,9 @@ touch 09-cloud/04-cli-sdk/aws_sync.py
     | `remote_inventory(s3, bucket)` | バケットの中身について、キーと MD5 の辞書を返す。 |
     | `sync(s3, bucket, folder, apply=False)` | 計画を作り、`apply` が True のときだけアップロードと削除を実行して、計画を返す。 |
 
-5. 次の下準備の関数は、このまま打ち込みます。
+5. 下準備の関数`show`は、形のとおりに打ち込みます。
 
-    ```python
-    def show(plan, apply):
-        for key in plan["upload"]:
-            print("アップロード：", key)
-        for key in plan["delete"]:
-            print("削除：", key)
-        print(summary(plan))
-        if not apply:
-            print("（まだ何も変えていません。実行するには --apply を付けます）")
-    ```
-
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        if len(sys.argv) < 2:
-            sys.exit("使い方：python aws_sync.py バケット名 [--apply]")
-        apply = "--apply" in sys.argv
-        plan = sync(boto3.client("s3"), sys.argv[1], SITE, apply)
-        show(plan, apply)
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 
@@ -598,30 +627,65 @@ touch 09-cloud/04-cli-sdk/gcp_sync.py
 <!-- design:09-cloud/04-cli-sdk/gcp_sync.py -->
 **`09-cloud/04-cli-sdk/gcp_sync.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/04-cli-sdk/gcp_sync.py（ファイル全体の形）"
+"""手元のフォルダを、Google Cloud Storage のバケットに同期するプログラム。"""
+import base64
+import sys
+from pathlib import Path
+
+from google.cloud import storage
+
+from sync_plan import local_inventory, make_plan, summary
+
+SITE = Path(__file__).resolve().parent / "site"
+
+
+def to_hex(md5_base64):
+    """Cloud Storage の MD5（Base64 の文字列）を、16進数の文字列に直す。"""
+    return base64.b64decode(md5_base64).hex()
+
+
+def remote_inventory(bucket):
+    """バケットの中身について、キーと MD5 の辞書を返す。"""
+    ...  # 自分で書く
+
+
+def sync(bucket, folder, apply=False):
+    """計画を作り、apply が True のときだけアップロードと削除を実行して、計画を返す。"""
+    ...  # 自分で書く
+
+
+def show(plan, apply):
+    for key in plan["upload"]:
+        print("アップロード：", key)
+    for key in plan["delete"]:
+        print("削除：", key)
+    print(summary(plan))
+    if not apply:
+        print("（まだ何も変えていません。実行するには --apply を付けます）")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("使い方：python gcp_sync.py バケット名 [--apply]")
+    apply = "--apply" in sys.argv
+    bucket = storage.Client().bucket(sys.argv[1])
+    plan = sync(bucket, SITE, apply)
+    show(plan, apply)
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""手元のフォルダを、Google Cloud Storage のバケットに同期するプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import base64
-    import sys
-    from pathlib import Path
-    from google.cloud import storage
-    from sync_plan import local_inventory, make_plan, summary
-    ```
+3. 決まった値を、形のとおりに書きます。
 
-3. 決まった値を書きます。
-
-    ```python
-    SITE = Path(__file__).resolve().parent / "site"
-    ```
-
-4. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def to_hex(md5_base64):
-        """Cloud Storage の MD5（Base64 の文字列）を、16進数の文字列に直す。"""
-        return base64.b64decode(md5_base64).hex()
-    ```
+4. 下準備の関数`to_hex`は、形のとおりに打ち込みます。
 
 5. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -630,30 +694,9 @@ touch 09-cloud/04-cli-sdk/gcp_sync.py
     | `remote_inventory(bucket)` | バケットの中身について、キーと MD5 の辞書を返す。 |
     | `sync(bucket, folder, apply=False)` | 計画を作り、`apply` が True のときだけアップロードと削除を実行して、計画を返す。 |
 
-6. 次の下準備の関数は、このまま打ち込みます。
+6. 下準備の関数`show`は、形のとおりに打ち込みます。
 
-    ```python
-    def show(plan, apply):
-        for key in plan["upload"]:
-            print("アップロード：", key)
-        for key in plan["delete"]:
-            print("削除：", key)
-        print(summary(plan))
-        if not apply:
-            print("（まだ何も変えていません。実行するには --apply を付けます）")
-    ```
-
-7. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        if len(sys.argv) < 2:
-            sys.exit("使い方：python gcp_sync.py バケット名 [--apply]")
-        apply = "--apply" in sys.argv
-        bucket = storage.Client().bucket(sys.argv[1])
-        plan = sync(bucket, SITE, apply)
-        show(plan, apply)
-    ```
+7. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

@@ -304,23 +304,49 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:05-git/03-pull-request/gh_api.py -->
 **`05-git/03-pull-request/gh_api.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="05-git/03-pull-request/gh_api.py（ファイル全体の形）"
+"""GitHub の API から、自分のリポジトリとプルリクエストの情報を取り出すプログラム。"""
+import json
+import subprocess
+import sys
+
+
+def call_api(path):
+    """gh api で GitHub の API を呼び、JSON を Python のデータにして返す（完成済み）。"""
+    out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def summarize_repo(data):
+    """リポジトリの JSON から、必要な情報だけを取り出す。"""
+    ...  # 自分で書く
+
+
+def count_pulls(pulls):
+    """プルリクエストの一覧から、状態ごとの数を数える。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    repo = sys.argv[1]           # 例：your-name/ultimate-it-hands-on
+    info = summarize_repo(call_api(f"repos/{repo}"))
+    print(f"リポジトリ：{info['name']}")
+    print(f"既定のブランチ：{info['default_branch']}")
+    print(f"Fork：{info['is_fork']}（元：{info['parent']}）")
+    pulls = call_api(f"repos/{repo}/pulls?state=all&per_page=100")
+    print(f"プルリクエスト：{count_pulls(pulls)}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""GitHub の API から、自分のリポジトリとプルリクエストの情報を取り出すプログラム。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    import json
-    import subprocess
-    import sys
-    ```
-
-3. 次の下準備の関数は、このまま打ち込みます。
-
-    ```python
-    def call_api(path):
-        """gh api で GitHub の API を呼び、JSON を Python のデータにして返す（完成済み）。"""
-        out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout
-        return json.loads(out)
-    ```
+3. 下準備の関数`call_api`は、形のとおりに打ち込みます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -329,18 +355,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `summarize_repo(data)` | リポジトリの JSON から、必要な情報だけを取り出す。 |
     | `count_pulls(pulls)` | プルリクエストの一覧から、状態ごとの数を数える。 |
 
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        repo = sys.argv[1]           # 例：your-name/ultimate-it-hands-on
-        info = summarize_repo(call_api(f"repos/{repo}"))
-        print(f"リポジトリ：{info['name']}")
-        print(f"既定のブランチ：{info['default_branch']}")
-        print(f"Fork：{info['is_fork']}（元：{info['parent']}）")
-        pulls = call_api(f"repos/{repo}/pulls?state=all&per_page=100")
-        print(f"プルリクエスト：{count_pulls(pulls)}")
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

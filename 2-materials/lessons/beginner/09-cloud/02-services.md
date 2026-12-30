@@ -210,6 +210,70 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:09-cloud/02-services/services.py -->
 **`09-cloud/02-services/services.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/02-services/services.py（ファイル全体の形）"
+"""クラウドの代表的なサービスを、小さく作って仕組みを確かめるプログラム。"""
+from pathlib import Path
+
+
+class ObjectStorage:
+    """フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。"""
+
+    def __init__(self, folder):
+        ...  # 自分で書く
+
+    def _path(self, key):
+        return self.folder / key.replace("/", "__")     # キーをファイル名にする（「/」を置き換える）
+
+    def put(self, key, data):
+        """キーに、データ（文字列）を保存する。同じキーなら上書きする。"""
+        ...  # 自分で書く
+
+    def get(self, key):
+        """キーのデータを返す。なければ KeyError を起こす。"""
+        path = self._path(key)
+        if not path.exists():
+            raise KeyError(key)
+        return path.read_text(encoding="utf-8")
+
+    def list(self, prefix=""):
+        """prefix で始まるキーを、名前順のリストで返す。"""
+        ...  # 自分で書く
+
+
+class LoadBalancer:
+    """リクエストを、動いているサーバーへ順番に振り分ける（ラウンドロビン）。"""
+
+    def __init__(self, servers):
+        ...  # 自分で書く
+
+    def mark_down(self, server):
+        self.down.add(server)
+
+    def next_server(self):
+        """次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。"""
+        ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    storage = ObjectStorage("09-cloud/02-services/bucket")
+    storage.put("photos/2026/cat.txt", "ねこの写真（のつもり）")
+    storage.put("photos/2026/dog.txt", "いぬの写真（のつもり）")
+    storage.put("docs/memo.txt", "メモ")
+    print("photos/ で始まるキー：", storage.list("photos/"))
+    print("cat の中身：", storage.get("photos/2026/cat.txt"))
+
+    lb = LoadBalancer(["サーバーA", "サーバーB", "サーバーC"])
+    print("\n6回のリクエスト：", [lb.next_server() for _ in range(6)])
+    lb.mark_down("サーバーB")
+    print("Bが止まった後：", [lb.next_server() for _ in range(4)])
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""クラウドの代表的なサービスを、小さく作って仕組みを確かめるプログラム。"""`
 2. 使うモジュールを読み込みます：`from pathlib import Path`
 3. クラス`ObjectStorage`を作ります（1行目は`class ObjectStorage:`）。フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。
@@ -222,33 +286,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 
     `__init__`の最後に、`self.folder.mkdir(parents=True, exist_ok=True)`でフォルダを作っておきます（フォルダがないと、ファイルを書き込めません）。
 
-    クラス全体は、次の形になります。`...  # 自分で書く`のところの中身を、自分で考えて書きます。それ以外は、このまま打ち込みます。メソッドはどれも、`class ObjectStorage:`の中（4文字下げ）に並べます。
-
-    ```python
-    class ObjectStorage:
-        """フォルダを使って、オブジェクトストレージをまねる。キーの「/」は、ただの文字として扱う。"""
-
-        def __init__(self, folder):
-            ...  # 自分で書く（上の表の属性を用意して、フォルダを作る）
-
-        def _path(self, key):
-            return self.folder / key.replace("/", "__")     # キーをファイル名にする（「/」を置き換える）
-
-        def put(self, key, data):
-            """キーに、データ（文字列）を保存する。同じキーなら上書きする。"""
-            ...  # 自分で書く
-
-        def get(self, key):
-            """キーのデータを返す。なければ KeyError を起こす。"""
-            path = self._path(key)
-            if not path.exists():
-                raise KeyError(key)
-            return path.read_text(encoding="utf-8")
-
-        def list(self, prefix=""):
-            """prefix で始まるキーを、名前順のリストで返す。"""
-            ...  # 自分で書く
-    ```
+    メソッドの中身（形で`...  # 自分で書く`になっているところ）を、自分で考えて書きます。何をするメソッドかは、形のdocstring（`"""`で囲んだ説明）に書いてあります。メソッドはどれも、クラスの中（4文字下げ）に並べます。
 
     名前が`_`で始まるメソッド（`_path`）は、「クラスの中だけで使う、下働きのメソッド」という目印です。Pythonの決まりではなく、読む人への合図です。
 
@@ -262,39 +300,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `self.down` | `set()` | 止まっているサーバー（ヘルスチェックに失敗したもの） |
     | `self.position` | `0` | 次に使うサーバーの番号 |
 
-    クラス全体は、次の形になります。`...  # 自分で書く`のところの中身を、自分で考えて書きます。
+    メソッドの中身（形で`...  # 自分で書く`になっているところ）を、自分で考えて書きます。何をするメソッドかは、形のdocstring（`"""`で囲んだ説明）に書いてあります。メソッドはどれも、クラスの中（4文字下げ）に並べます。
 
-    ```python
-    class LoadBalancer:
-        """リクエストを、動いているサーバーへ順番に振り分ける（ラウンドロビン）。"""
-
-        def __init__(self, servers):
-            ...  # 自分で書く（上の表の属性を用意する）
-
-        def mark_down(self, server):
-            self.down.add(server)
-
-        def next_server(self):
-            """次に使うサーバーを返す。止まっているサーバーは飛ばす。すべて止まっていれば None。"""
-            ...  # 自分で書く
-    ```
-
-5. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        storage = ObjectStorage("09-cloud/02-services/bucket")
-        storage.put("photos/2026/cat.txt", "ねこの写真（のつもり）")
-        storage.put("photos/2026/dog.txt", "いぬの写真（のつもり）")
-        storage.put("docs/memo.txt", "メモ")
-        print("photos/ で始まるキー：", storage.list("photos/"))
-        print("cat の中身：", storage.get("photos/2026/cat.txt"))
-
-        lb = LoadBalancer(["サーバーA", "サーバーB", "サーバーC"])
-        print("\n6回のリクエスト：", [lb.next_server() for _ in range(6)])
-        lb.mark_down("サーバーB")
-        print("Bが止まった後：", [lb.next_server() for _ in range(4)])
-    ```
+5. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

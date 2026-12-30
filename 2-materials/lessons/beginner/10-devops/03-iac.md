@@ -194,14 +194,55 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:10-devops/03-iac/mini_iac.py -->
 **`10-devops/03-iac/mini_iac.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Terraform の plan と apply の考え方を、小さく再現するプログラム。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    import json
-    import sys
-    from pathlib import Path
-    ```
+```python title="10-devops/03-iac/mini_iac.py（ファイル全体の形）"
+"""Terraform の plan と apply の考え方を、小さく再現するプログラム。"""
+import json
+import sys
+from pathlib import Path
+
+
+def plan(desired, current):
+    """計画を (記号, 名前) のリストで返す。名前の順に並べる。"""
+    ...  # 自分で書く
+
+
+def apply(desired, current, actions):
+    """計画どおりに今の状態を変え、新しい状態を返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    folder = Path("10-devops/03-iac")
+    desired = json.loads((folder / "desired.json").read_text(encoding="utf-8"))
+    # 今の状態：一度 apply したら state.json（Terraform の terraform.tfstate にあたる）、まだなら current.json
+    state_file = folder / "state.json"
+    current_file = folder / "current.json"
+    if state_file.exists():
+        current_file = state_file
+    current = json.loads(current_file.read_text(encoding="utf-8"))
+    actions = plan(desired, current)
+    print(f"今の状態：{current_file.name}")
+    print("計画（plan）：")
+    for sign, name in actions:
+        print(f"  {sign} {name}")
+    counts = {"+": 0, "~": 0, "-": 0}
+    for sign, name in actions:
+        counts[sign] += 1
+    print(f"作る {counts['+']}、変える {counts['~']}、消す {counts['-']}")
+    if "--apply" in sys.argv:
+        new_state = apply(desired, current, actions)
+        state_file.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("実行（apply）して、新しい状態を state.json に保存しました。")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Terraform の plan と apply の考え方を、小さく再現するプログラム。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -210,32 +251,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `plan(desired, current)` | 計画を (記号, 名前) のリストで返す。名前の順に並べる。 |
     | `apply(desired, current, actions)` | 計画どおりに今の状態を変え、新しい状態を返す。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        folder = Path("10-devops/03-iac")
-        desired = json.loads((folder / "desired.json").read_text(encoding="utf-8"))
-        # 今の状態：一度 apply したら state.json（Terraform の terraform.tfstate にあたる）、まだなら current.json
-        state_file = folder / "state.json"
-        current_file = folder / "current.json"
-        if state_file.exists():
-            current_file = state_file
-        current = json.loads(current_file.read_text(encoding="utf-8"))
-        actions = plan(desired, current)
-        print(f"今の状態：{current_file.name}")
-        print("計画（plan）：")
-        for sign, name in actions:
-            print(f"  {sign} {name}")
-        counts = {"+": 0, "~": 0, "-": 0}
-        for sign, name in actions:
-            counts[sign] += 1
-        print(f"作る {counts['+']}、変える {counts['~']}、消す {counts['-']}")
-        if "--apply" in sys.argv:
-            new_state = apply(desired, current, actions)
-            state_file.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
-            print("実行（apply）して、新しい状態を state.json に保存しました。")
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

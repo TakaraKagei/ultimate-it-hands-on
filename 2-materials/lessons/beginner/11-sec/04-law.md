@@ -196,13 +196,36 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:11-sec/04-law/licenses.py -->
 **`11-sec/04-law/licenses.py`の設計**
 
-1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""仮想環境に入っているパッケージの、ライセンスの一覧を作るプログラム。"""`
-2. 使うモジュールを読み込みます。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
 
-    ```python
-    import importlib.metadata
-    from pathlib import Path
-    ```
+```python title="11-sec/04-law/licenses.py（ファイル全体の形）"
+"""仮想環境に入っているパッケージの、ライセンスの一覧を作るプログラム。"""
+import importlib.metadata
+from pathlib import Path
+
+
+def license_of(name):
+    """パッケージのライセンス名を返す。分からなければ "不明"。"""
+    ...  # 自分で書く
+
+
+def read_requirements(path):
+    """requirements.txt から、パッケージ名のリストを返す（# の行と空の行は飛ばす）。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    print(f"{'パッケージ':<14}{'バージョン':<12}ライセンス")
+    for name in read_requirements("../requirements.txt"):
+        print(f"{name:<14}{importlib.metadata.version(name):<12}{license_of(name)}")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""仮想環境に入っているパッケージの、ライセンスの一覧を作るプログラム。"""`
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
 3. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -211,14 +234,7 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `license_of(name)` | パッケージのライセンス名を返す。分からなければ `"不明"`。 |
     | `read_requirements(path)` | `requirements.txt` から、パッケージ名のリストを返す（# の行と空の行は飛ばす）。 |
 
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        print(f"{'パッケージ':<14}{'バージョン':<12}ライセンス")
-        for name in read_requirements("../requirements.txt"):
-            print(f"{name:<14}{importlib.metadata.version(name):<12}{license_of(name)}")
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

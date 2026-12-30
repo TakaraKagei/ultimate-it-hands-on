@@ -411,21 +411,59 @@ VS Codeのエクスプローラーで作ったファイルを開き、自分で�
 <!-- design:06-web/01-web/mini_web.py -->
 **`06-web/01-web/mini_web.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="06-web/01-web/mini_web.py（ファイル全体の形）"
+"""URL を分解し、静的なページと動的なページを返す、小さな Web サーバー。"""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from urllib.parse import unquote
+
+PORT = 8009
+PUBLIC = Path(__file__).parent / "public"     # 静的なファイルを置くフォルダ
+
+
+def parse_url(url):
+    """URL を、部品ごとの辞書に分ける。例："""
+    ...  # 自分で書く
+
+
+def parse_query(text):
+    """"q=it&page=2" を {"q": "it", "page": "2"} にする。"""
+    ...  # 自分で書く
+
+
+def make_response(path_and_query):
+    """リクエストのパス（例："/hello?name=太郎"）から、(ステータスコード, 本文) を作る。"""
+    ...  # 自分で書く
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        status, body = make_response(self.path)
+        data = body.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+if __name__ == "__main__":
+    for url in ["https://example.com/", "http://127.0.0.1:8009/hello?name=%E5%A4%AA%E9%83%8E#top"]:
+        print(parse_url(url))
+    print(f"\nhttp://127.0.0.1:{PORT}/index.html で待っています（Ctrl+C で止まります）")
+    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""URL を分解し、静的なページと動的なページを返す、小さな Web サーバー。"""`
-2. 使うモジュールを読み込みます。
+2. 使うモジュールを読み込みます（形のいちばん上の`import`の行）。
 
-    ```python
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    from pathlib import Path
-    from urllib.parse import unquote
-    ```
-
-3. 決まった値を書きます。
-
-    ```python
-    PORT = 8009
-    PUBLIC = Path(__file__).parent / "public"     # 静的なファイルを置くフォルダ
-    ```
+3. 決まった値を、形のとおりに書きます。
 
 4. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -437,29 +475,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、自分で�
 
 5. クラス`Handler`を作ります。`hello_server.py`の`Handler`と同じ形です。違うのは、`status`と`body`を、`if`で決める代わりに`make_response(self.path)`で作るところです。
 
-    次のとおり打ち込みます。
+    中身は、形のとおりに打ち込みます。
 
-    ```python
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            status, body = make_response(self.path)
-            data = body.encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-    ```
-
-6. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        for url in ["https://example.com/", "http://127.0.0.1:8009/hello?name=%E5%A4%AA%E9%83%8E#top"]:
-            print(parse_url(url))
-        print(f"\nhttp://127.0.0.1:{PORT}/index.html で待っています（Ctrl+C で止まります）")
-        HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
-    ```
+6. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

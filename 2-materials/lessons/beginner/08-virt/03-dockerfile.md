@@ -136,7 +136,7 @@ PORT = 8000
 
 **作るファイル：** `08-virt/03-dockerfile/Dockerfile`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（フォルダ`08-virt/03-dockerfile`は、このページの上のほうで作りました）。
+空のファイルを作ります。フォルダ`08-virt/03-dockerfile`は、このページの上のほうで作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 08-virt/03-dockerfile`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -243,7 +243,7 @@ flowchart LR
 
 **作るファイル：** `08-virt/03-dockerfile/layers.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（フォルダ`08-virt/03-dockerfile`は、このページの上のほうで作りました）。
+空のファイルを作ります。フォルダ`08-virt/03-dockerfile`は、このページの上のほうで作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 08-virt/03-dockerfile`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -255,6 +255,52 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
 <!-- design:08-virt/03-dockerfile/layers.py -->
 **`08-virt/03-dockerfile/layers.py`の設計**
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところが、自分で中身を考えて書く部分です。それ以外は完成済みなので、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="08-virt/03-dockerfile/layers.py（ファイル全体の形）"
+"""Docker のビルドで、どの層（レイヤー）が作り直しになるかを計算するプログラム。"""
+
+
+def uses_changed_file(instruction, changed):
+    """命令が、変更されたファイルを使うかを返す。COPY の命令だけがファイルを使うとする。"""
+    ...  # 自分で書く
+
+
+def rebuild_steps(instructions, changed):
+    """作り直しになる命令の番号（0から）のリストを返す。"""
+    ...  # 自分で書く
+
+
+GOOD = [  # 先に必要なパッケージだけを入れ、アプリのコードは最後にコピーする
+    "FROM python:3.14-slim",
+    "WORKDIR /app",
+    "COPY requirements.txt .",
+    "RUN pip install -r requirements.txt",
+    "COPY app.py .",
+    'CMD ["python", "app.py"]',
+]
+BAD = [  # 最初に全部コピーしてから、パッケージを入れる
+    "FROM python:3.14-slim",
+    "WORKDIR /app",
+    "COPY . .",
+    "RUN pip install -r requirements.txt",
+    'CMD ["python", "app.py"]',
+]
+
+if __name__ == "__main__":
+    for name, dockerfile in [("よい順番", GOOD), ("よくない順番", BAD)]:
+        steps = rebuild_steps(dockerfile, ["app.py"])
+        print(f"{name}：app.py だけを変えたとき、作り直す命令")
+        for i in steps:
+            print(f"  {i}: {dockerfile[i]}")
+        slow = any(dockerfile[i].startswith("RUN pip") for i in steps)
+        print(f"  → パッケージの入れ直し：{'あり（遅い）' if slow else 'なし（速い）'}\n")
+```
+
+`...`は「まだ書いていない」という印です（Pythonでは、何もしない値として扱われます）。書くときは、`...  # 自分で書く`の行を消して、そこに中身を書きます。
+
+上から順に、何を書くかを確かめます。
+
 1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""Docker のビルドで、どの層（レイヤー）が作り直しになるかを計算するプログラム。"""`
 2. 次の関数を、**中身を自分で考えて**書きます。
 
@@ -263,38 +309,9 @@ VS Codeのエクスプローラーで作ったファイルを開き、次の設�
     | `uses_changed_file(instruction, changed)` | 命令が、変更されたファイルを使うかを返す。COPY の命令だけがファイルを使うとする。 |
     | `rebuild_steps(instructions, changed)` | 作り直しになる命令の番号（0から）のリストを返す。 |
 
-3. 決まった値を書きます。
+3. 決まった値を、形のとおりに書きます。
 
-    ```python
-    GOOD = [  # 先に必要なパッケージだけを入れ、アプリのコードは最後にコピーする
-        "FROM python:3.14-slim",
-        "WORKDIR /app",
-        "COPY requirements.txt .",
-        "RUN pip install -r requirements.txt",
-        "COPY app.py .",
-        'CMD ["python", "app.py"]',
-    ]
-    BAD = [  # 最初に全部コピーしてから、パッケージを入れる
-        "FROM python:3.14-slim",
-        "WORKDIR /app",
-        "COPY . .",
-        "RUN pip install -r requirements.txt",
-        'CMD ["python", "app.py"]',
-    ]
-    ```
-
-4. 最後に、動かして確かめる部分を書きます。ここは、このまま打ち込んでかまいません。
-
-    ```python
-    if __name__ == "__main__":
-        for name, dockerfile in [("よい順番", GOOD), ("よくない順番", BAD)]:
-            steps = rebuild_steps(dockerfile, ["app.py"])
-            print(f"{name}：app.py だけを変えたとき、作り直す命令")
-            for i in steps:
-                print(f"  {i}: {dockerfile[i]}")
-            slow = any(dockerfile[i].startswith("RUN pip") for i in steps)
-            print(f"  → パッケージの入れ直し：{'あり（遅い）' if slow else 'なし（速い）'}\n")
-    ```
+4. 最後に、動かして確かめる部分（`if __name__ == "__main__":`から下）を、形のとおりに打ち込みます。
 
 **書き方のヒント**（迷ったときに読みます）
 

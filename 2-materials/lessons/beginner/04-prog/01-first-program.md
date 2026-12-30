@@ -198,7 +198,7 @@ flowchart TD
 
 **作るファイル：** `04-prog/01-first-program/task.py`（作業フォルダ`1-workspace`の中）
 
-空のファイルを作ります（フォルダ`04-prog/01-first-program`は、このページの上のほうで作りました）。
+空のファイルを作ります。フォルダ`04-prog/01-first-program`は、このページの上のほうで作りました。まだない人（前の演習を飛ばした人など）は、先に`mkdir -p 04-prog/01-first-program`でフォルダを作ります。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
