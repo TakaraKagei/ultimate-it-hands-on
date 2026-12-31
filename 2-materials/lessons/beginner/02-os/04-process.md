@@ -126,6 +126,10 @@ echo $GREETING
 
 ### STEP 3：ログから問題を探す　`B01-OS-004-R1`
 
+```bash title="一般形"
+grep 言葉 ファイル名   # ファイルの中から、その言葉を含む行だけを取り出す
+```
+
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace/02-os/sandbox
 cat logs/app.log

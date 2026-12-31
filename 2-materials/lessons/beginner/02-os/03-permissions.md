@@ -124,6 +124,11 @@ zsh: permission denied: ./scripts/hello.sh
 
 ### STEP 3：実行権限を付ける
 
+```bash title="一般形"
+chmod +x ファイル名   # 実行権限（x）を付ける（-x なら外す）
+ls -l [フォルダ]      # 権限なども含めて、くわしく一覧表示する
+```
+
 ```bash
 chmod +x scripts/hello.sh
 ls -l scripts

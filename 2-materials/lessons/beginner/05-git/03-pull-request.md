@@ -109,7 +109,11 @@ PROG-002の演習（`04-prog/02-if-loop/task.py`）を題材にします。ま�
 
 ### STEP 1：GitHub CLIでログインする（最初の1回だけ）
 
-Pushするには、GitHubへのログインが必要です。ログインには、GitHubをターミナルから使う道具**GitHub CLI**（コマンド名は`gh`）を使います。まず、入っているか確かめます。
+Pushするには、GitHubへのログインが必要です。ログインには、GitHubをターミナルから使う道具**GitHub CLI**（コマンド名は`gh`）を使います。まず、`コマンド名 --version`（00章02）で、入っているか確かめます。
+
+```bash title="一般形"
+gh サブコマンド   # GitHub CLIで、GitHubを操作する（gh --version は、バージョンの表示）
+```
 
 ```bash
 gh --version
@@ -384,6 +388,10 @@ if __name__ == "__main__":
 - `summarize_repo`：`data["full_name"]`、`data["default_branch"]`、`data["fork"]` を取り出す。Fork なら、元のリポジトリの名前 `data["parent"]["full_name"]` も入れる（Fork でなければ None）
 - `count_pulls`：`state` が `"open"` なら `open`、閉じていて `merged_at` に日時が入っていれば `merged`、入っていなければ `closed` を1増やす
 <!-- /design -->
+
+```bash title="一般形"
+gh api パス   # GitHubのAPI（https://api.github.com/パス）を、ログインした状態で呼び、JSONを表示する
+```
 
 まず、APIが返すJSONを、そのまま見てみます。`あなたの名前`は、自分のGitHubのユーザー名に置き換えます。
 

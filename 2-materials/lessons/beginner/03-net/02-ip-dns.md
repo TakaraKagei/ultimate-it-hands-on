@@ -116,6 +116,10 @@ sequenceDiagram
 
 ### STEP 2：名前解決をする
 
+```bash title="一般形"
+dig ホスト名 +short   # DNSに問い合わせて、IPアドレスだけを表示する
+```
+
 ```bash
 dig example.com +short
 ```
@@ -130,6 +134,10 @@ dig example.com +short
 ```
 
 ### STEP 3：相手に届くか確かめる
+
+```bash title="一般形"
+ping -c 回数 ホスト名   # 相手に小さなパケットを送り、返事が来るかを確かめる（-c は送る回数）
+```
 
 ```bash
 ping -c 3 example.com

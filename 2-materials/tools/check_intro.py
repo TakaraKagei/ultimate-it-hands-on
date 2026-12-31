@@ -31,7 +31,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-LESSONS = ROOT / "2-materials" / "lessons" / "beginner"
+COURSE = "beginner"   # 中級のリポジトリでは "intermediate"（このファイルは、中級でもこの1行だけを変えて使う）
+LESSONS = ROOT / "2-materials" / "lessons" / COURSE
+# 前のコース（初級）で、すでに試した書き方・説明した名前・示した一般形。初級の --dump-known で作る（中級だけにある）
+KNOWN = Path(__file__).resolve().parent / "beginner_known.json"
 CHECKS = ROOT / "2-materials" / "checks"
 BUILTIN_NAMES = set(dir(builtins))
 # 対話モードで、必ず小さく試してから使うメソッド（組み込みの型のもの）
@@ -174,7 +177,7 @@ def shows_command(cmd: str, texts: list[str]) -> bool:
     """コマンドの一般形（日本語の置き場所を入れた形。`mkdir フォルダ名` など）が示されているか。"""
     for s in texts:
         for full in s.splitlines():
-            if not (HAS_JA.search(full) or full.strip() == cmd):
+            if not HAS_JA.search(full):   # 日本語の置き場所か、説明のコメントがある行だけを一般形と数える
                 continue
             for line in re.split(r"\s*(?:\||&&|\|\|)\s*", full.strip()):   # | の後ろのコマンドも見る
                 line = re.sub(r"^sudo\s+", "", line)
@@ -340,6 +343,12 @@ def main() -> int:
     no_form: list[str] = []      # 一般形を示す前に試している書き方
     seen_blocks: list[str] = []  # これまでのレッスンの一般形のブロック
     seen_spans: list[str] = []   # これまでのレッスンの本文の `...`
+    if COURSE != "beginner" and KNOWN.exists():
+        import json
+        known = json.loads(KNOWN.read_text(encoding="utf-8"))
+        tried = {name: "初級" for name in known["tried"]}
+        names = set(known["names"])
+        seen_blocks = list(known.get("forms", []))
     cmd_seen: set[str] = set()   # これまでに出てきたコマンド
     sql_seen: set[str] = set()   # これまでに出てきた SQL のキーワード
     no_sql_form: list[str] = []  # 一般形を示す前に使っている SQL のキーワード
@@ -409,7 +418,8 @@ def main() -> int:
             print(f"{rel}（{lid}）\n    " + "、".join(sorted(new_here)))
     if args.dump_known:
         import json
-        Path(args.dump_known).write_text(json.dumps({"tried": sorted(tried), "names": sorted(names)},
+        forms = sorted(set(seen_blocks) | {s for s in seen_spans if HAS_JA.search(s)})   # 示した一般形
+        Path(args.dump_known).write_text(json.dumps({"tried": sorted(tried), "names": sorted(names), "forms": forms},
                                                     ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if args.list:
         return 0

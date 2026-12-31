@@ -149,6 +149,15 @@ SDKは、この認証情報を自動で探して使います。だから、プ�
 
 AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタブは、選んだ方だけを読みます。
 
+CLIのコマンドは、どちらも次の形です。
+
+```bash title="一般形"
+aws サービス名 操作 [オプション]               # AWS CLI（例：aws s3 ls）
+gcloud グループ名 操作 [オプション]            # Google Cloud CLI（例：gcloud storage ls）
+aws --version                                  # AWS CLIのバージョンを表示する
+gcloud --version                               # Google Cloud CLIのバージョンを表示する
+```
+
 ### STEP 1：CLIをインストールする
 
 インストール用のファイルは、作業フォルダの外（ホームフォルダ）でダウンロードします。
@@ -221,6 +230,11 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
     - `SignInLocalDevelopmentAccess`（`aws login`を使うための権限）
 
     権限を付けたら、ログインします。
+
+    ```bash title="一般形"
+    aws login    # ブラウザでサインインして、一時的な認証情報を受け取る
+    aws logout   # ログアウトして、一時的な認証情報を消す
+    ```
 
     ```bash
     aws login

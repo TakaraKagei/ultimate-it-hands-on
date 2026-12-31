@@ -199,6 +199,10 @@ python check.py B01-VIRT-003-H1
 
 ## 動かしてみよう（Dockerがある場合）
 
+```bash title="一般形"
+docker build -t イメージの名前 フォルダ   # フォルダの中の Dockerfile から、イメージを作る
+```
+
 ```bash
 docker build -t my-api 08-virt/03-dockerfile
 docker run -d --name my-api -p 8000:8000 my-api

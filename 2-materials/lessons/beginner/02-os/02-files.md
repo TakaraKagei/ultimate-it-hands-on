@@ -68,16 +68,18 @@ flowchart TB
 
 ### よく使うコマンド
 
-| コマンド | 意味 | 例 |
+| 一般形 | 意味 | 例 |
 |---|---|---|
 | `pwd` | 今いる場所を表示 | `pwd` |
-| `ls` | 中身を一覧表示 | `ls school` |
-| `cd` | 移動する | `cd school` |
-| `mkdir` | ディレクトリを作る | `mkdir class-c` |
-| `touch` | 空のファイルを作る | `touch memo.txt` |
-| `cat` | ファイルの中身を表示 | `cat README.md` |
-| `cp` | コピーする | `cp a.txt b.txt` |
-| `mv` | 移動する・名前を変える | `mv b.txt c.txt` |
+| `ls [ディレクトリ名]` | 中身を一覧表示 | `ls school` |
+| `cd ディレクトリ名` | 移動する | `cd school` |
+| `mkdir ディレクトリ名` | ディレクトリを作る | `mkdir class-c` |
+| `touch ファイル名` | 空のファイルを作る | `touch memo.txt` |
+| `cat ファイル名` | ファイルの中身を表示 | `cat README.md` |
+| `cp コピー元 コピー先` | コピーする | `cp a.txt b.txt` |
+| `mv 移動元 移動先` | 移動する・名前を変える（移動先が新しい名前なら、名前が変わる） | `mv b.txt c.txt` |
+
+ディレクトリ名やファイル名の所には、パス（`class-a/members.txt`や`../class-b`）も書けます。
 
 ### 覚えておく言葉
 
@@ -458,6 +460,10 @@ python 02-os/02-files/paths.py
 ```
 
 結果を、本物のコマンドと比べてみましょう。
+
+```bash title="一般形"
+find フォルダ -name "名前の形"   # フォルダの中を全部たどって、名前の形に合うファイルを探す（* は「何でもよい」）
+```
 
 ```bash
 find 02-os/sandbox -name "*.txt"
