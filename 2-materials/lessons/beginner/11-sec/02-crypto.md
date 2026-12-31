@@ -140,7 +140,7 @@ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/
 
 | 部分 | すること |
 |---|---|
-| `echo \|` | 何も送らずに、接続をすぐ終わらせるための入力 |
+| `echo |` | 何も送らずに、接続をすぐ終わらせるための入力 |
 | `openssl s_client -connect example.com:443 -servername example.com` | example.comの443番につながり、TLSを始める。`-servername`は、どのサイトの証明書がほしいかを伝える |
 | `2>/dev/null` | 途中の細かい表示（標準エラー）を捨てる |
 | `openssl x509 -noout -subject -issuer -dates` | 受け取った証明書から、持ち主（`-subject`）・発行した認証局（`-issuer`）・有効期間（`-dates`）だけを表示する。`-noout`は、証明書そのものは表示しない指定 |
