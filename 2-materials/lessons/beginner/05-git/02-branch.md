@@ -212,7 +212,21 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
+**これから何をするか：** このあと`git_peek.py`に、`.git`フォルダの中を直接読んで、ブランチと履歴を調べる関数を書きます。
+
+- `current_branch(repo)`：`.git/HEAD`を読んで、今いるブランチの名前を返す
+- `branch_commit(repo, branch)`：`.git/refs/heads/ブランチ名`を読んで、ブランチが指しているコミットのハッシュを返す
+- `read_commit(repo, sha)`：コミットのオブジェクトを読んで、1つ前のコミット（`parent`）とメッセージを返す
+- `log(repo, branch)`：`read_commit`で`parent`をたどって、履歴を新しい順に集める（完成済み）
+
 01の`git_objects.py`で試した`Path`と`zlib`も使います。新しく使うものだけ、先に対話モードで試しておきます。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | ファイルを文字列で読む | `current_branch`・`branch_commit`で、`HEAD`やブランチのファイルを読む |
+| 2 | 前の部分を取り除く・1行ずつに分ける | `current_branch`で`ref: refs/heads/main`から`main`を取り出す。`read_commit`で見出しを1行ずつ調べる |
+| 3 | 区切りの後ろだけを取り出す | `read_commit`で、コミットの見出し`commit 180\0`を取り除く |
+| 4 | 左にそろえて表示する | 最後の部分で、ブランチの名前の列をそろえる |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -220,7 +234,13 @@ source ../.venv/bin/activate
 python
 ```
 
-`パス.read_text()`は、ファイルの中身を文字列で読みます（`read_bytes()`はバイト列でした）。
+#### 1. ファイルを文字列で読む
+
+**目的：** `.git/HEAD`やブランチのファイル（`.git/refs/heads/main`）は、ふつうの文字のファイルです。`current_branch`と`branch_commit`は、これを文字列として読みます。
+
+```python title="一般形"
+パス.read_text()    # ファイルの中身を、文字列で読む（read_bytes() はバイト列）
+```
 
 ```pycon
 >>> from pathlib import Path
@@ -228,7 +248,16 @@ python
 '# 学校のファイル置き場\nclass-a と class-b の名簿があります。\n'
 ```
 
-`文字列.removeprefix(前の部分)`は、文字列がその前の部分で始まっていれば、それを取り除いた文字列を返します。`文字列.splitlines()`は、文字列を1行ずつのリストに分けます。
+最後に改行`\n`が付いているので、設計では`strip()`で前後の空白と改行を取ってから使います。
+
+#### 2. 前の部分を取り除く・1行ずつに分ける
+
+**目的：** `.git/HEAD`の中身は`ref: refs/heads/main`のような文字です。`current_branch`は、前の`ref: refs/heads/`を取り除いて`main`だけを返します。`read_commit`は、コミットの見出しを1行ずつに分けて、`parent `で始まる行を探します。
+
+```python title="一般形"
+文字列.removeprefix(前の部分)   # その前の部分で始まっていれば、取り除いた文字列を返す
+文字列.splitlines()             # 1行ずつのリストに分ける
+```
 
 ```pycon
 >>> "ref: refs/heads/main".removeprefix("ref: refs/heads/")
@@ -237,14 +266,33 @@ python
 ['tree 1234', 'parent abcd', 'author taro']
 ```
 
-`partition`の結果はタプルなので、`[2]`で3つ目（区切りの後ろ）だけを取り出せます。
+| 行 | すること |
+|---|---|
+| `"ref: refs/heads/main".removeprefix("ref: refs/heads/")` | 前の部分を取り除いて、ブランチの名前`main`だけにする |
+| `"tree 1234\nparent abcd\nauthor taro".splitlines()` | コミットの見出しの形の文字を、1行ずつのリストにする。`read_commit`では、この中から`parent `で始まる行を探す |
+
+#### 3. 区切りの後ろだけを取り出す
+
+**目的：** コミットのオブジェクトも、元に戻すと「見出し`\0`中身」の形です（01で確かめました）。`read_commit`では、見出し（`commit 180`）は使わないので、`\0`の後ろだけを取り出します。
+
+```python title="一般形"
+値.partition(区切り)[2]   # 区切りの後ろだけを取り出す（[0] は前、[1] は区切り）
+```
 
 ```pycon
 >>> b"commit 180\0tree 1234".partition(b"\0")[2]
 b'tree 1234'
 ```
 
-f文字列で`{値:<10}`と書くと、10文字分の幅で左にそろえて表示します（`>`は右、`<`は左）。
+`partition`の結果は「前・区切り・後ろ」のタプルなので、`[2]`で3つ目（後ろ）だけを取り出せます。
+
+#### 4. 左にそろえて表示する
+
+**目的：** 最後の部分では、ブランチの名前と、指しているコミットを並べて表示します。名前の長さが違っても、矢印の位置がそろうようにします。
+
+```python title="一般形"
+f"{値:<幅}"   # 幅の文字数で、左にそろえる（> は右）
+```
 
 ```pycon
 >>> f"[{'main':<10}]"
@@ -252,6 +300,8 @@ f文字列で`{値:<10}`と書くと、10文字分の幅で左にそろえて表
 >>> f"[{'add-banana':<10}]"
 '[add-banana]'
 ```
+
+`main`は4文字なので、後ろに空白が6つ入って10文字になりました。
 
 試し終わったら、`exit()`で対話モードを終わります。
 

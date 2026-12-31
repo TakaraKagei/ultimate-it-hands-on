@@ -283,12 +283,34 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-APIは、結果を**JSON**という文字の形で返します。JSONは、Pythonの辞書やリストとよく似た書き方で、データを文字にしたものです。`json`モジュールの`json.loads(文字列)`で、JSONの文字列をPythonの辞書やリストにできます。
+**これから何をするか：** このあと`gh_api.py`に、GitHubのAPIから、自分のリポジトリとプルリクエストの情報を取り出す関数を書きます。
+
+- `call_api(path)`：`gh api`コマンドでAPIを呼び、返ってきた結果をPythonのデータにする（完成済み）
+- `summarize_repo(data)`：リポジトリの情報から、名前・既定のブランチ・Forkかどうか・元のリポジトリを取り出して、辞書にまとめる
+- `count_pulls(pulls)`：プルリクエストの一覧を1つずつ見て、「開いている・マージされた・閉じた」の数を数える
+
+APIは、結果を**JSON**という文字の形で返します。そこで、JSONをPythonで扱う書き方と、完成済みの`call_api`で使っている書き方を、先に対話モードで試します。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | JSONの文字列を、辞書やリストにする | `call_api`で、APIの結果をPythonのデータにする |
+| 2 | 辞書の中の辞書・`null`を取り出す | `summarize_repo`で元のリポジトリの名前を取り出す。`count_pulls`で`merged_at`が空かを調べる |
+| 3 | 辞書のリストを1つずつ見る | `count_pulls`で、プルリクエストを1つずつ見る |
+| 4 | コマンドが失敗したら、エラーにする | `call_api`で、`gh api`が失敗したことに気づけるようにする |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
 source ../.venv/bin/activate
 python
+```
+
+#### 1. JSONの文字列を、辞書やリストにする
+
+**目的：** `gh api`が返すのは、JSONという形の文字です。JSONは、Pythonの辞書やリストとよく似た書き方で、データを文字にしたものです。`call_api`は、この文字をPythonの辞書やリストにしてから返します。その書き方を試します。
+
+```python title="一般形"
+import json
+データ = json.loads(JSONの文字列)   # JSON の文字列を、Python の辞書やリストにする
 ```
 
 ```pycon
@@ -297,6 +319,24 @@ python
 >>> data = json.loads(text)
 >>> data["full_name"]
 'taro/app'
+```
+
+| 行 | すること |
+|---|---|
+| `text = '{"full_name": …}'` | APIが返すものと同じ形の、JSONの文字列を用意する。JSONは文字列を`"`で囲む決まりなので、外側は`'`で囲む |
+| `data = json.loads(text)` | JSONの文字列を、Pythonの辞書にする |
+| `data["full_name"]` | 辞書になったので、キーで値を取り出せる |
+
+#### 2. 辞書の中の辞書・`null`を取り出す
+
+**目的：** `summarize_repo`は、Forkしたリポジトリなら、元のリポジトリの名前`data["parent"]["full_name"]`も取り出します。`count_pulls`は、プルリクエストの`merged_at`（マージした日時）が空かどうかで、「マージされた」と「閉じただけ」を分けます。1で作った`data`の続きで試します。
+
+```python title="一般形"
+辞書[キー][キー]   # 辞書の中の辞書から、値を取り出す
+値 is None         # JSON の null（空）だったか
+```
+
+```pycon
 >>> data["fork"]
 True
 >>> data["parent"]["full_name"]
@@ -305,11 +345,52 @@ True
 True
 ```
 
-JSONの`true`・`false`・`null`は、Pythonでは`True`・`False`・`None`になります。辞書の中に辞書があるときは、`data["parent"]["full_name"]`のように`[ ]`を続けて書きます。
+| 行 | すること |
+|---|---|
+| `data["fork"]` | JSONの`true`は、Pythonでは`True`になる（`false`は`False`） |
+| `data["parent"]["full_name"]` | `parent`の値が辞書なので、続けて`["full_name"]`を書くと、中の値を取り出せる |
+| `data["merged_at"] is None` | JSONの`null`は、Pythonでは`None`になる。`is None`で、空だったかを調べる |
 
-外側を`'`、中を`"`で囲んでいるのは、JSONの文字列が`"`を使う決まりだからです。
+#### 3. 辞書のリストを1つずつ見る
 
-下準備の`call_api`では、`subprocess.run`に`check=True`も付けています。コマンドが失敗した（終了コードが0でない）ときに、エラーを起こして知らせる指定です。
+**目的：** プルリクエストの一覧は、「プルリクエスト1つ分の辞書」が並んだリストで返ってきます。`count_pulls`は、これを`for`で1つずつ取り出して、`state`や`merged_at`を調べます。
+
+```pycon
+>>> pulls = json.loads('[{"state": "open", "merged_at": null}, {"state": "closed", "merged_at": "2026-12-01T10:00:00Z"}]')
+>>> len(pulls)
+2
+>>> for pr in pulls:
+...     print(pr["state"], pr["merged_at"] is None)
+...
+open True
+closed False
+```
+
+| 行 | すること |
+|---|---|
+| `pulls = json.loads('[…]')` | `[ ]`で囲んだJSONは、Pythonのリストになる。中の`{ }`は、それぞれ辞書になる |
+| `len(pulls)` | プルリクエストの数 |
+| `for pr in pulls:`と`print(…)` | 1つずつ取り出して、状態と、`merged_at`が空かを表示する。2つ目は閉じていて、日時が入っている（マージされた） |
+
+#### 4. コマンドが失敗したら、エラーにする
+
+**目的：** 完成済みの`call_api`は、`subprocess.run`に`check=True`を付けています。`gh api`が失敗したとき（リポジトリの名前のまちがいなど）に、何も起きなかったように進まず、エラーで知らせるためです。その動きを、ないファイルを`ls`して試します。
+
+```python title="一般形"
+subprocess.run(リスト, check=True)   # 終了コードが0でなければ、CalledProcessError を起こす
+```
+
+```pycon
+>>> import subprocess
+>>> try:
+...     subprocess.run(["ls", "nosuch"], capture_output=True, check=True)
+... except subprocess.CalledProcessError as error:
+...     print("失敗しました。終了コード：", error.returncode)
+...
+失敗しました。終了コード： 1
+```
+
+`ls nosuch`は失敗するので、`check=True`によって`CalledProcessError`というエラーが起きました（終了コードの数は、OSによって違います）。`call_api`ではエラーを受け止めていないので、失敗するとプログラムがそこで止まり、エラーの表示で気づけます。
 
 試し終わったら、`exit()`で対話モードを終わります。
 
