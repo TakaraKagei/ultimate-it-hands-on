@@ -458,6 +458,10 @@ def api(request):
 - `api`：ヘッダーの辞書では、Content-Type を `"application/json; charset=utf-8"` にする
 <!-- /design -->
 
+```bash title="一般形"
+functions-framework --target 関数名 --port ポート番号   # main.py の関数を入口にして、そのポートで待つサーバーを起動する
+```
+
 `check.py`で確かめてから、手元でサーバーとして動かします。functions-frameworkは、CLOUD-004で入れた`requirements-gcp.txt`に含まれています。
 
 ```bash
@@ -521,6 +525,13 @@ Content-Type: application/json; charset=utf-8
 
     ロールを作り、ログを書く権限（`AWSLambdaBasicExecutionRole`）だけを付けます。
 
+    ```bash title="一般形"
+    aws iam create-role --role-name ロール名 --assume-role-policy-document file://ファイル名   # ロールを作る
+    aws iam attach-role-policy --role-name ロール名 --policy-arn ポリシーのARN               # ロールに権限を付ける
+    変数名=$(コマンド)                                   # コマンドの出力を、変数に入れる
+    コマンド --query 取り出す項目 --output text          # AWS CLIの結果から、その項目だけを文字で取り出す
+    ```
+
     ```bash
     aws iam create-role --role-name uitho-lambda-role --assume-role-policy-document file://trust-policy.json
     aws iam attach-role-policy --role-name uitho-lambda-role --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
@@ -532,6 +543,11 @@ Content-Type: application/json; charset=utf-8
 
     入口と中身の2つのファイルを、zipにまとめます。Pythonの`zipfile`を使うと、どのOSでも同じコマンドで作れます。
 
+    ```bash title="一般形"
+    python -m zipfile -c zipファイル名 ファイル ファイル   # ファイルを、zipにまとめる
+    aws lambda create-function --function-name 関数名 --runtime 実行環境 --handler ファイル名.関数名 --zip-file fileb://zipファイル名 --role ロールのARN   # Lambdaの関数を作る
+    ```
+
     ```bash
     python -m zipfile -c function.zip lambda_function.py api_core.py
     aws lambda create-function --function-name uitho-api --runtime python3.14 --handler lambda_function.lambda_handler --zip-file fileb://function.zip --role "$ROLE_ARN"
@@ -540,6 +556,12 @@ Content-Type: application/json; charset=utf-8
     `--handler`の`lambda_function.lambda_handler`は、「`lambda_function.py`の`lambda_handler`関数を呼ぶ」という意味です。作ったばかりのロールは、使えるようになるまで数秒かかります。ロールについてのエラーが出たら、10秒ほど待ってから、もう一度実行します。
 
     **3. 関数URLを作り、誰でも呼べるようにする**
+
+    ```bash title="一般形"
+    aws lambda create-function-url-config --function-name 関数名 --auth-type NONE   # 関数を呼ぶURLを作る
+    aws lambda add-permission --function-name 関数名 --statement-id 名前 --action 許す操作 --principal '*' [オプション]   # 呼び出しを許す
+    aws lambda get-function-url-config --function-name 関数名                       # 関数のURLの設定を表示する
+    ```
 
     ```bash
     aws lambda create-function-url-config --function-name uitho-api --auth-type NONE
@@ -565,6 +587,10 @@ Content-Type: application/json; charset=utf-8
 
     `print`した内容は、CloudWatch Logsに残ります。
 
+    ```bash title="一般形"
+    aws logs tail ロググループ名 --since 時間   # ログの最後の部分を表示する（--since 10m は、10分前から）
+    ```
+
     ```bash
     aws logs tail /aws/lambda/uitho-api --since 10m
     ```
@@ -576,6 +602,13 @@ Content-Type: application/json; charset=utf-8
     **1. 準備する**
 
     使うAPIを有効にし、ビルドに使うサービスアカウントに、Cloud Runのビルドの権限（`roles/run.builder`）を付けます。
+
+    ```bash title="一般形"
+    gcloud config get-value 設定の名前                    # 設定の値を表示する（project なら、今のプロジェクトID）
+    gcloud projects describe プロジェクトID [オプション]   # プロジェクトの情報を表示する
+    gcloud services enable API名 API名                    # 使うAPIを有効にする
+    gcloud projects add-iam-policy-binding プロジェクトID --member=誰に --role=役割   # 権限を付ける
+    ```
 
     ```bash
     cd ~/ultimate-it-hands-on/1-workspace/09-cloud/05-serverless
@@ -590,6 +623,10 @@ Content-Type: application/json; charset=utf-8
     **2. デプロイする**
 
     今いるフォルダの中身を送り、クラウドでコンテナを作って動かします。フォルダの中身がそのまま送られるので、秘密の情報を置かないようにします。
+
+    ```bash title="一般形"
+    gcloud run deploy サービス名 --source フォルダ --function 関数名 --base-image 実行環境 --region 場所 [オプション]   # フォルダの中身を送り、Cloud Runで動かす
+    ```
 
     ```bash
     gcloud run deploy uitho-api --source . --function api --base-image python314 --region us-central1 --allow-unauthenticated

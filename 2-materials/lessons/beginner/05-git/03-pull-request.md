@@ -119,6 +119,10 @@ gh --version
 
 === "macOS"
 
+    ```bash title="一般形"
+    brew install パッケージ名   # Homebrewで、ソフトウェアを入れる
+    ```
+
     ```bash
     brew install gh
     ```
@@ -130,6 +134,10 @@ gh --version
     [GitHub CLIの公式の手順](https://github.com/cli/cli/blob/trunk/docs/install_linux.md)を開き、「Debian」の欄のコマンドをまとめてコピーして、ターミナルに貼り付けて実行します。GitHub CLIの配布元を`apt`に登録してから入れる手順です。
 
     Ubuntuにもともと入っている`gh`（`sudo apt install gh`だけで入るもの）は古く、うまく動かないことがあると、公式の手順に書かれています。公式の手順で入れましょう。
+
+```bash title="一般形"
+gh auth login    # GitHub CLIで、GitHubにログインする（質問に答えて進める）
+```
 
 入れたら、ログインします。
 
@@ -156,6 +164,11 @@ gh auth login
 cd ~/ultimate-it-hands-on
 git status
 git switch -c learn/B01-PROG-002
+```
+
+```bash title="一般形"
+git push -u リモートの名前 ブランチ名   # ブランチを送り、今後の送り先として覚えさせる
+git push                                # 2回目からは、これだけで送れる
 ```
 
 `main`で`task.py`を書き換えていた場合も、まだコミットしていない変更は、新しいブランチにそのまま持っていけます。
@@ -202,6 +215,10 @@ PRの画面の下のほうに、自動チェックの結果が表示されます
 
 チェックが✅になったら、「Merge pull request」→「Confirm merge」を押します。
 
+```bash title="一般形"
+git pull   # 対応するリモートのブランチの新しいコミットを、取ってきて取り込む
+```
+
 ローカルでも`main`を最新にします。
 
 ```bash
@@ -210,6 +227,11 @@ git pull
 ```
 
 ### STEP 6：元の教材の更新を取り込む
+
+```bash title="一般形"
+git fetch リモートの名前              # リモートの新しいコミットを取ってくる（取り込みはしない）
+git merge リモートの名前/ブランチ名   # 取ってきたコミットを、今のブランチに取り込む
+```
 
 元の教材が更新されたら、次の手順で取り込みます。
 

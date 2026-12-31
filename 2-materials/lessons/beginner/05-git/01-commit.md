@@ -99,6 +99,10 @@ flowchart LR
 
 ### STEP 1：名前とメールアドレスを設定する（最初の1回だけ）
 
+```bash title="一般形"
+git config --global 設定の名前 "値"   # このパソコンのすべてのリポジトリで使う設定をする
+```
+
 コミットには、誰が変更したかとして名前とメールアドレスが記録されます。GitHubに公開すると、誰でも見られます。
 
 ```bash
@@ -114,6 +118,10 @@ git config --global user.email "GitHubのnoreplyメールアドレス"
 
 ### STEP 2：リポジトリを作る
 
+```bash title="一般形"
+git init -b ブランチ名   # 今いるフォルダを、Gitのリポジトリにする（最初のブランチの名前を決める）
+```
+
 ```bash
 mkdir ~/git-practice
 cd ~/git-practice
@@ -125,6 +133,13 @@ git init -b main
 **確認：** `Initialized empty Git repository in …/git-practice/.git/`と表示されれば成功です。
 
 ### STEP 3：ファイルを作ってコミットする
+
+```bash title="一般形"
+printf "文字" > ファイル名      # 文字をファイルに書く（\n は改行。ファイルは上書きされる）
+git status                      # 変更されたファイルや、まだ記録していないファイルを表示する
+git add ファイル名              # 次のコミットに入れるファイルを選ぶ
+git commit -m "メッセージ"      # 選んだ変更を、メッセージを付けて記録する
+```
 
 ```bash
 printf "# 買い物メモ\n- りんご\n" > memo.md
@@ -147,6 +162,11 @@ git commit -m "買い物メモを作る"
 ```
 
 ### STEP 4：変更して、差分を見る
+
+```bash title="一般形"
+git diff              # まだ git add していない変更（差分）を表示する
+git log [--oneline]   # コミットの記録を、新しい順に表示する（--oneline は1行ずつ）
+```
 
 VS Codeで`memo.md`を開き、最後に`- みかん`の行を足して保存します。
 
@@ -254,6 +274,11 @@ PosixPath('.git/objects/27/d2270c7810790e8de30f841b886d578bed90c2')
 7
 >>> f"blob {len(b'abcdef')}\0".encode()
 b'blob 6\x00'
+```
+
+```python title="一般形"
+zlib.compress(バイト列)     # 圧縮したバイト列を返す
+zlib.decompress(バイト列)   # 圧縮したバイト列を、元に戻す
 ```
 
 `zlib`モジュールは、データを圧縮します。`zlib.compress`で圧縮し、`zlib.decompress`で元に戻します。

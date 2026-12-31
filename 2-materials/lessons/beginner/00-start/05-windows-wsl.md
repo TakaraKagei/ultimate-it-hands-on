@@ -43,7 +43,7 @@ flowchart LR
 ### STEP 1：WSL2をインストールする
 
 1. スタートメニューで「PowerShell」を探し、右クリックして「管理者として実行」を選ぶ。
-2. 次のコマンドを実行する。
+2. 次のコマンドを実行する。`wsl --install`は、WSL2と、Linuxの一種（Ubuntu）を入れるコマンドです。
 
 ```powershell
 wsl --install

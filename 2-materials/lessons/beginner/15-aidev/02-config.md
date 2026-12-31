@@ -79,6 +79,20 @@ flowchart TB
   P -->|"次に強い"| U["~/.claude/settings.json<br>自分・すべてのプロジェクト"]
 ```
 
+設定ファイルは、JSON（WEB-003）で書きます。許可と禁止の設定は、次の形です。
+
+```json title="一般形"
+{
+  "permissions": {
+    "allow": ["ツール名(対象)", "ツール名(対象)"],
+    "ask": ["ツール名(対象)"],
+    "deny": ["ツール名(対象)"]
+  }
+}
+```
+
+`ツール名(対象)`は、`Bash(git status)`（`git status`のコマンド）や`Read(./.env)`（`.env`を読むこと）のように書きます。`*`は「何でもよい」という意味です（`Bash(python check.py *)`は、`python check.py`で始まるコマンド）。`allow`・`ask`・`deny`は、使うものだけを書けば十分です。
+
 このリポジトリの`.claude/settings.json`の一部です。
 
 ```json

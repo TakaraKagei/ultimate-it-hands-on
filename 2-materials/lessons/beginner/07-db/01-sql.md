@@ -98,6 +98,16 @@ flowchart LR
 
 ### SQL
 
+```sql title="一般形"
+SELECT 列名, 列名     -- どの列を（* はすべての列）
+FROM 表名             -- どの表から
+WHERE 条件            -- どんな条件で（なくてもよい）
+ORDER BY 列名 [DESC]  -- どの順番で（なくてもよい。DESC は大きい順、書かなければ小さい順）
+;                     -- 文の終わり
+```
+
+英語の所（`SELECT`など）はそのまま書き、日本語の所を、表や列の名前に置きかえます。`[ ]`で囲んだ所は、なくてもよい部分です。`--`から後ろは、説明のメモ（コメント）です。条件は、`列名 = 値`・`列名 < 値`のように書きます。たとえば、次のようになります。
+
 データベースに命令する言葉が**SQL**です。データを取り出すには`SELECT`を使います。
 
 ```sql
@@ -128,6 +138,18 @@ ORDER BY price DESC;      -- どの順番で（DESC は大きい順）
 ## やってみよう　`B01-DB-001-H1`
 
 ### STEP 1：練習用のデータベースを作る
+
+表を作るSQLは、次の形です。
+
+```sql title="一般形"
+CREATE TABLE 表名 (
+    列名 型 PRIMARY KEY,                 -- 主キーの列
+    列名 型 NOT NULL,                    -- 空（NULL）を入れられない列
+    列名 型 REFERENCES 別の表名(列名)    -- 別の表の列を指す列（外部キー。次のレッスンで学びます）
+);                                       -- 型は、整数なら INTEGER、文字なら TEXT
+DROP TABLE IF EXISTS 表名;               -- 表があれば消す
+INSERT INTO 表名 (列名, 列名) VALUES (値, 値), (値, 値);   -- 行を追加する（次のレッスンで学びます）
+```
 
 作業フォルダの`07-db/data/setup.sql`に、表を作ってデータを入れるSQLが書いてあります。VS Codeで開いて、中身を眺めてみましょう。このSQLを実行して、データベースのファイルを作るプログラムを、自分で書きます。
 
@@ -177,6 +199,10 @@ python 07-db/01-sql/make_db.py
 **確認：** `✅ 07-db/data/shop.db を作りました（最初の状態）`と表示されれば成功です。このコマンドを使えば、いつでもデータを最初の状態に戻せます。
 
 ### STEP 2：データベースに接続する
+
+```bash title="一般形"
+python -m sqlite3 データベースのファイル   # データベースにつなぎ、SQLを打てる状態にする（.quit で終わる）
+```
 
 ```bash
 python -m sqlite3 07-db/data/shop.db
@@ -248,6 +274,13 @@ PythonからSQLを実行して、結果を受け取る方法を、対話モー�
 cd ~/ultimate-it-hands-on/1-workspace
 source ../.venv/bin/activate
 python
+```
+
+```python title="一般形"
+import sqlite3
+接続 = sqlite3.connect("データベースのファイル")   # データベースにつなぐ
+カーソル = 接続.execute("SQL")                     # SQLを実行する
+カーソル.fetchall()                                # 結果の行を全部、タプルのリストで返す
 ```
 
 `conn.execute(SQL)`はSQLを実行し、結果を指す**カーソル**を返します。`カーソル.fetchall()`は、結果の行を全部、タプルのリストで返します。1行が1つのタプルです。

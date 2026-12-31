@@ -69,6 +69,16 @@ git switch -c cap-notes-app
 | `dict(row)` | 1行を辞書にする（`connect`で`row_factory`を設定しているので使える） |
 | `COALESCE(値, 0)` | 値がNULL（空）なら0にする |
 
+表を作るSQL（`SCHEMA`）では、07章で見た形に加えて、次の書き方を使います。
+
+```sql title="一般形"
+CREATE TABLE IF NOT EXISTS 表名 (               -- 表がまだなければ作る（あれば何もしない）
+    列名 INTEGER PRIMARY KEY AUTOINCREMENT,     -- 行を追加するたびに、番号を自動で付ける
+    列名 型 NOT NULL CHECK (条件),              -- 条件に合わない値は、入れられない
+    列名 型 NOT NULL DEFAULT (値)               -- 値を指定せずに追加したら、この値が入る
+)
+```
+
 !!! warning "SQLに値を直接つなげない"
 
     `f"INSERT INTO notes (title) VALUES ('{title}')"`のように書くと、メモに`'`などが入ったときにSQLが壊れ、11章で学んだSQLインジェクションの原因になります。値は必ず`?`で渡します。
@@ -166,7 +176,7 @@ def total_minutes(conn):
 !!! question "読んで説明しよう　`B01-CAP-002-Q1`"
 
     1. `connect`関数は、データベースのファイルがまだないときに、何をしていますか。
-    2. `SCHEMA`の`CHECK (minutes > 0)`と`DEFAULT (datetime('now', 'localtime'))`は、それぞれ何のためにあるでしょうか。
+    2. `SCHEMA`の`CHECK (minutes > 0)`があると、`minutes`が`0`のメモを追加しようとしたとき、どうなるでしょうか。また、`created_at`を指定せずにメモを追加すると、`DEFAULT (datetime('now', 'localtime'))`によって、どんな値が入るでしょうか。
 
 ## 自分で書いてみよう　`B01-CAP-002-H1`
 

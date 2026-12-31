@@ -68,6 +68,19 @@ sequenceDiagram
 
 `async`と`await`は、「返事が来るまで待ってから、次に進む」という書き方です。
 
+```javascript title="一般形"
+async function 関数名() {                       // 中で await を使う関数には、async を付ける
+  const response = await fetch("パス");         // GET で呼び、返事を待つ
+  const data = await response.json();           // 返事の本文（JSON）を読んで、データにする
+}
+
+const response = await fetch("パス", {          // POST で送る
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(送るデータ),             // データを、JSON の文字にして送る
+});
+```
+
 !!! warning "表示には textContent を使う"
 
     メモの文字を`innerHTML`で画面に入れると、メモに`<script>`などのタグが書かれていたとき、それが動いてしまいます（XSS、11章）。`app.js`では`textContent`を使っています。
@@ -88,6 +101,35 @@ sequenceDiagram
 | `要素.innerHTML = ""` | 要素の中身を空にする |
 | `event.preventDefault()` | フォームを送ったときの、ページの読み込み直しを止める |
 | `form.reset()` | フォームの入力を空に戻す |
+
+形にまとめると、次のようになります。
+
+```javascript title="一般形"
+const 名前 = document.querySelector("#id の名前");   // その id の要素を探す
+for (const 変数 of リスト) {                        // リストの要素を1つずつ取り出して、くり返す
+  処理;
+}
+`文字${式}文字`                                     // テンプレート文字列（` で囲む）
+if (条件) {                                         // 条件が正しければ
+  処理;
+} else {                                            // そうでなければ
+  処理;
+}
+要素.addEventListener("submit", async (event) => {  // フォームが送られたら、{ } の中を実行する
+  event.preventDefault();
+});
+```
+
+HTMLのフォームは、次の形です。
+
+```html title="一般形"
+<form id="名前">
+  <label>説明の文字
+    <input id="名前" type="入力の種類" required>   <!-- 入力欄。type="text" は文字、type="number" は数。required は「必ず入力する」 -->
+  </label>
+  <button type="submit">ボタンの文字</button>       <!-- 押すと、フォームが送られる -->
+</form>
+```
 
 ### ブラウザのコンソールで小さく試そう
 
@@ -137,6 +179,46 @@ undefined
 ```
 
 `app.js`の`loadNotes`は、この「空にして、1件ずつ`li`を作って付け足す」を、メモの数だけくり返しています。表示のされ方は、ブラウザによって少し違うことがあります。
+
+最後に、`fetch`でAPIを呼んでみます。前のレッスンで作った`server.py`を起動します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 17-cap/app/server.py
+```
+
+ブラウザで <http://127.0.0.1:8005/api/notes> を開くと、メモの一覧のJSONが表示されます。このページで開発者ツールの「Console」を開き、次を打ちます（同じサーバーのページから呼ぶので、パスだけで呼べます）。
+
+```js
+> const response = await fetch("/api/notes")
+undefined
+> response.status
+200
+> response.ok
+true
+> await response.json()
+{notes: Array(0), total_minutes: 0}
+```
+
+`notes`と`total_minutes`の中身は、前のレッスンで追加したメモによって変わります。続けて、`POST`でメモを1件送ります。
+
+```js
+> const sent = await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "HTTP", minutes: 20 }) })
+undefined
+> sent.status
+201
+> await sent.json()
+{id: 1}
+> const bad = await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "", minutes: 20 }) })
+undefined
+> bad.ok
+false
+> await bad.json()
+{error: 'title は1〜100文字で入力してください'}
+```
+
+`id`の数は、それまでのメモの数によって変わります。2つ目は、`title`が空なので、サーバーが400を返し、`ok`が`false`になりました。試し終わったら、ターミナルで`Ctrl`＋`C`を押してサーバーを止めます。ここで追加した「HTTP」のメモは、残っていてもかまいません。
 
 ## コードを読もう
 

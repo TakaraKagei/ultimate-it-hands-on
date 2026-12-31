@@ -72,6 +72,11 @@ flowchart LR
 
 ### STEP 2：Cloneする
 
+```bash title="一般形"
+cd ディレクトリ名        # そのディレクトリに移動する（cd ~ はホームディレクトリ）
+git clone リポジトリのURL  # リポジトリを、パソコンにコピーする
+```
+
 ターミナルで、次のコマンドを1行ずつ実行します。`あなたのユーザー名`は、自分のGitHubユーザー名に置き換えます。
 
 ```bash
@@ -100,6 +105,11 @@ cd ultimate-it-hands-on
 
 ### STEP 3：元の教材を登録する
 
+```bash title="一般形"
+git remote add 名前 リポジトリのURL   # 送り先・取り込み元のリポジトリを、名前を付けて登録する
+git remote -v                         # 登録してあるリポジトリを表示する
+```
+
 教材が更新されたときに、新しい内容を取り込めるようにします。
 
 ```bash
@@ -116,6 +126,13 @@ git remote -v
 Forkしたリポジトリでは、自動チェック（GitHub Actions）が最初は止まっています。05章以降の課題で使います。
 
 ### STEP 5：教材サイトを起動する
+
+```bash title="一般形"
+python3 -m venv フォルダ名         # そのフォルダに、仮想環境（専用のPythonの環境）を作る
+source フォルダ名/bin/activate     # 仮想環境を使い始める
+pip install -r ファイル名          # ファイルに書いてあるライブラリを、まとめて入れる
+zensical serve                     # 教材サイトを、手元で起動する
+```
 
 ```bash
 python3 -m venv .venv

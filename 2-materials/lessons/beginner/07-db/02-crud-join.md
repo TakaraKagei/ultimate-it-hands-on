@@ -57,6 +57,14 @@ flowchart LR
 
 ### 追加・変更・削除
 
+```sql title="一般形"
+INSERT INTO 表名 (列名, 列名) VALUES (値, 値);    -- 行を追加する（列と値は、同じ順番で並べる）
+UPDATE 表名 SET 列名 = 値 WHERE 条件;           -- 条件に合う行の値を変える
+DELETE FROM 表名 WHERE 条件;                    -- 条件に合う行を消す
+```
+
+たとえば、次のようになります。
+
 ```sql
 INSERT INTO products (name, price, category) VALUES ('ぶどう', 300, '果物');
 UPDATE products SET price = 280 WHERE name = 'ぶどう';
@@ -66,6 +74,14 @@ DELETE FROM products WHERE name = 'ぶどう';
 `UPDATE`と`DELETE`の`WHERE`は、「どの行を」変えるか・消すかの条件です。**`WHERE`がないと、すべての行が対象になります。**
 
 ### JOIN
+
+```sql title="一般形"
+SELECT 表名.列名, 表名.列名
+FROM 表名
+JOIN つなぐ表名 ON 表名.列名 = つなぐ表名.列名;   -- 条件に合う行どうしをつなぐ（JOIN は何回でも書ける）
+```
+
+たとえば、注文（orders）に、客（customers）と商品（products）をつなぎます。
 
 ```sql
 SELECT customers.name, products.name, orders.quantity
@@ -112,6 +128,12 @@ SELECT * FROM products WHERE name = 'ぶどう';
 ```
 
 **確認：** `(6, 'ぶどう', 300, '果物')`と表示されれば成功です。`id`は自動で6になりました。
+
+行の数を数えるには、`COUNT(*)`を使います。
+
+```sql title="一般形"
+SELECT COUNT(*) FROM 表名 [WHERE 条件];   -- 行の数を数える
+```
 
 ```sql
 DELETE FROM products WHERE name = 'ぶどう';

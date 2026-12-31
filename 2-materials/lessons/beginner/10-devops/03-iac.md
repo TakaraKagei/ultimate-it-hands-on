@@ -141,6 +141,11 @@ source ../.venv/bin/activate
 python
 ```
 
+```python title="一般形"
+set(辞書)       # 辞書のキーの集合
+集合 | 集合     # 和集合（どちらかに入っているものを全部）
+```
+
 `set(辞書)`は、辞書のキーの集合を作ります。集合どうしを`|`でつなぐと、どちらかに入っているものを全部集めた集合（和集合）になります。「あるべき姿」と「今の状態」の、どちらかに出てくる名前を全部調べるのに使います。
 
 ```pycon
@@ -298,6 +303,15 @@ Terraformが入っている場合は、練習用の設定ファイルで流れ�
 Terraformのインストールは、[公式の手順](https://developer.hashicorp.com/terraform/install)を見てください。
 
 ### STEP 1：書き方を整える
+
+```bash title="一般形"
+terraform fmt [-diff]   # 設定ファイルの書き方を整える（-diff は、直した所を差分で表示する）
+terraform init          # 必要な部品（プロバイダー）をダウンロードして、準備する
+terraform validate      # 設定ファイルの書き方が正しいかを確かめる
+terraform plan          # 何を作る・変える・消すかの計画を表示する（まだ何もしない）
+terraform apply         # 計画を表示し、yes と答えると実行する
+terraform destroy       # 作ったものを、すべて削除する（yes と答えると実行）
+```
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace/10-devops/03-iac/practice

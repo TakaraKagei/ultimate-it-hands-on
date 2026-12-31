@@ -75,6 +75,44 @@ sequenceDiagram
   H-->>C: JSON で返す
 ```
 
+### 設計で使う書き方を小さく試そう
+
+集計には、`GROUP BY`と`SUM`を使います。`GROUP BY`は「同じ値の行を1つにまとめる」、`SUM`は「まとめた行の値の合計」です。
+
+```sql title="一般形"
+SELECT まとめる列名, SUM(列名) AS 別名   -- まとめた行ごとに合計する（AS で、結果の列に名前を付ける）
+FROM 表名
+GROUP BY まとめる列名                    -- 同じ値の行を、1つにまとめる
+ORDER BY 別名 DESC;                      -- 付けた名前で並べられる
+```
+
+`SUM(列名 * 列名)`のように、かっこの中に計算を書くこともできます。
+
+練習用のデータベースにつないで、注文の個数を、客ごとに合計してみます。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 07-db/01-sql/make_db.py
+python -m sqlite3 07-db/data/shop.db
+```
+
+```sql
+SELECT customer_id, SUM(quantity) FROM orders GROUP BY customer_id;
+SELECT customer_id, SUM(quantity) AS total FROM orders GROUP BY customer_id ORDER BY total DESC;
+```
+
+```text
+(1, 4)
+(2, 7)
+(3, 12)
+(3, 12)
+(2, 7)
+(1, 4)
+```
+
+1つ目は、`customer_id`が同じ行をまとめて、`quantity`を合計しています。2つ目は、合計に`total`という名前を付けて、大きい順に並べています。終わったら、`.quit`で終了します。
+
 **作るファイル：** `07-db/04-review/stats_api.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -163,8 +201,6 @@ if __name__ == "__main__":
 - `handle`：パスが `/stats/customer/` で始まれば、その後ろを客の `id` にする（`path.removeprefix("/stats/customer/")`。05章02で試しました）。どちらでもなければ 404
 - `handle`：`CUSTOMER_SQL` を `customer_id` で実行し（`fetchone()` で名前と合計の組を受け取る）、名前が None（その客がいない）なら 404 を返す。いれば `(200, {"name": 名前, "total": 合計})` を返す
 <!-- /design -->
-
-`GROUP BY`は「同じ値の行をまとめる」、`SUM`は「まとめた行の合計」です。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

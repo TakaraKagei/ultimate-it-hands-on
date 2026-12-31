@@ -245,6 +245,10 @@ python 12-ops/02-incident/analyze.py
 
     `grep`（02章）を使って、ログをもう少し詳しく見てみます。
 
+    ```bash title="一般形"
+    コマンド | tail -n 行数   # 出力の最後の何行かだけを表示する
+    ```
+
     ```bash
     grep " 500 " 12-ops/02-incident/logs/access.log | tail -n 1
     grep "T10:1[12]:" 12-ops/02-incident/logs/access.log

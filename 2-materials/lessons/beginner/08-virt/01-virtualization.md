@@ -195,6 +195,10 @@ architecture.drawio をレビューしてください。「描くもの」の流
 
 === "Linux"
 
+    ```bash title="一般形"
+    systemd-detect-virt   # 仮想マシンの中かどうかと、その種類を表示する
+    ```
+
     ```bash
     uname -sr
     systemd-detect-virt

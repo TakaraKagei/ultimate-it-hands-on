@@ -157,6 +157,11 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
 
     macOSの場合：
 
+    ```bash title="一般形"
+    curl URL -o ファイル名                  # URLの中身を取ってきて、ファイルに保存する
+    sudo installer -pkg ファイル名 -target /   # macOSで、インストーラーのファイルを使って入れる
+    ```
+
     ```bash
     cd ~
     curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg"
@@ -165,6 +170,10 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
     ```
 
     Linux・WSL2（x86_64）の場合：
+
+    ```bash title="一般形"
+    unzip ファイル名.zip   # zipのファイルを展開する
+    ```
 
     ```bash
     cd ~
@@ -179,6 +188,11 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
 === "Google Cloud"
 
     macOSの場合（Apple シリコンのMac。Intelのmacは、ファイル名の`arm`を`x86_64`に変えます）：
+
+    ```bash title="一般形"
+    curl -O URL               # URLの中身を、同じ名前のファイルに保存する
+    tar -xf ファイル名.tar.gz   # tar.gz のファイルを展開する
+    ```
 
     ```bash
     cd ~
@@ -216,6 +230,10 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
 
     ログインできたか、「今、誰として操作しているか」を確かめます。
 
+    ```bash title="一般形"
+    aws sts get-caller-identity   # 今、誰として操作しているかを表示する
+    ```
+
     ```bash
     aws sts get-caller-identity
     ```
@@ -235,6 +253,12 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
     管理画面で、このレッスン専用の**プロジェクト**を新しく作り、請求先アカウントにつなぎます（例：`uitho-practice`）。プロジェクトを分けておくと、最後にプロジェクトごと削除して、片付けを確実にできます。
 
     次に、CLIの設定とログインをします。ブラウザが開くので、自分のGoogleアカウントでログインし、作ったプロジェクトを選びます。
+
+    ```bash title="一般形"
+    gcloud init                              # CLIの設定とログインをする
+    gcloud auth application-default login    # プログラム（SDK）が使う認証情報を用意する
+    gcloud config list                       # 今の設定（アカウントとプロジェクト）を表示する
+    ```
 
     ```bash
     gcloud init
@@ -262,6 +286,13 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
 
 === "AWS"
 
+    ```bash title="一般形"
+    aws s3 mb s3://バケット名                 # バケットを作る
+    aws s3 cp コピー元 コピー先               # コピーする（バケットの中は s3://バケット名/ファイル名）
+    aws s3 ls s3://バケット名                 # バケットの中身を一覧表示する
+    diff ファイル ファイル                    # 2つのファイルの違いを表示する（同じなら何も表示しない）
+    ```
+
     ```bash
     cd ~/ultimate-it-hands-on/1-workspace/09-cloud/04-cli-sdk
     BUCKET=uitho-yourname-1221
@@ -275,6 +306,13 @@ AWSかGoogle Cloudの、どちらか1つを選んで進めます。以下のタ�
     `mb`はバケットを作る（make bucket）、`cp`はコピー、`ls`は一覧です。新しく作ったS3のバケットは、最初から公開アクセスがブロックされています。
 
 === "Google Cloud"
+
+    ```bash title="一般形"
+    gcloud storage buckets create gs://バケット名 [オプション]   # バケットを作る
+    gcloud storage cp コピー元 コピー先       # コピーする（バケットの中は gs://バケット名/ファイル名）
+    gcloud storage ls gs://バケット名         # バケットの中身を一覧表示する
+    diff ファイル ファイル                    # 2つのファイルの違いを表示する（同じなら何も表示しない）
+    ```
 
     ```bash
     cd ~/ultimate-it-hands-on/1-workspace/09-cloud/04-cli-sdk
@@ -793,6 +831,11 @@ python 09-cloud/04-cli-sdk/aws_sync.py "$BUCKET"
     `rm --recursive`で、バケットを中身ごと消します。最後の`gcloud storage ls`は、プロジェクトのバケットの一覧です。作ったバケットが表示されなければ成功です。
 
     CLOUD-005に進まない場合は、SDK用の認証情報を消し、プロジェクトも削除します。
+
+    ```bash title="一般形"
+    gcloud auth application-default revoke   # SDK用の認証情報を消す
+    gcloud projects delete プロジェクトID      # プロジェクトを、中身ごと削除する
+    ```
 
     ```bash
     gcloud auth application-default revoke

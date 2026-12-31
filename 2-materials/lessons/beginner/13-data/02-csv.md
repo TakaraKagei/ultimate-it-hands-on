@@ -66,6 +66,11 @@ flowchart LR
 
 ### PythonでCSVを読む
 
+```python title="一般形"
+with open(パス, encoding="utf-8", newline="") as f:
+    行のリスト = list(csv.DictReader(f))   # 1行目を列の名前にして、各行を辞書にする
+```
+
 ```python
 import csv
 

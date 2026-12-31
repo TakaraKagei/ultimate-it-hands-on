@@ -80,6 +80,10 @@ python
 
 Linux・WSL2では`[Errno 111]`と表示されます。
 
+```python title="一般形"
+time.strftime("形")   # 今の時刻を、形の文字列にする（%H は時、%M は分、%S は秒）
+```
+
 `time.strftime("%H:%M:%S")`は、今の時刻を「時:分:秒」の文字列にします（表示は、実行した時刻になります）。
 
 ```pycon

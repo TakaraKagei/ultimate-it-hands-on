@@ -169,6 +169,12 @@ deque(['2番目'])
 1
 ```
 
+```python title="一般形"
+d = OrderedDict()             # 順番を覚える辞書
+d.move_to_end(キー)           # そのキーを、いちばん後ろに動かす
+d.popitem(last=False)         # いちばん前の1組を取り出して消す
+```
+
 `OrderedDict`は、入れた順番を覚えていて、順番を動かせる辞書です。`move_to_end(キー)`はそのキーをいちばん後ろに動かし、`popitem(last=False)`はいちばん前の1組を取り出して消します。
 
 ```pycon

@@ -111,6 +111,15 @@ array(['setosa', 'versicolor', 'virginica'], dtype='<U10')
 
 `iris.data`は特徴量（1件が4つの数）、`iris.target`は正解の品種の番号（0・1・2）、`iris.target_names`は番号に対応する品種の名前です。`np.int64(0)`は、numpyというライブラリの整数で、ふつうの`0`と同じように使えます。
 
+次は、データを分けて、学習と推論をします。scikit-learnのモデルは、どれも同じ形で使います。
+
+```python title="一般形"
+訓練の特徴量, テストの特徴量, 訓練の正解, テストの正解 = train_test_split(特徴量, 正解, test_size=テストの割合, random_state=数)
+モデル = モデルのクラス名(設定)   # 例：DecisionTreeClassifier(random_state=0)
+モデル.fit(訓練の特徴量, 訓練の正解)   # 学習する
+モデル.predict(特徴量のリスト)         # 推論する（予測した正解のリストを返す）
+```
+
 ```pycon
 >>> from sklearn.model_selection import train_test_split
 >>> X_train, X_test, y_train, y_test = train_test_split(iris.data, iris.target, test_size=0.3, random_state=0)

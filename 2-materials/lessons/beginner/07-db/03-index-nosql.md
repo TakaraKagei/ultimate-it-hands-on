@@ -63,6 +63,14 @@ flowchart LR
 
 複数の操作をひとまとまりにして、「全部成功」か「全部取り消し」にする仕組みが**トランザクション**です。
 
+```sql title="一般形"
+BEGIN;          -- トランザクションを始める
+SQLの文;        -- ひとまとまりにしたい操作（いくつでも）
+COMMIT;         -- 確定する（取り消すときは、代わりに ROLLBACK;）
+```
+
+たとえば、AさんからBさんへ1000円を移すときは、次のようにします。
+
 ```sql
 BEGIN;        -- ここから
 UPDATE accounts SET balance = balance - 1000 WHERE name = 'A';
@@ -104,6 +112,11 @@ python -m sqlite3 07-db/data/shop.db
 ```
 
 `EXPLAIN QUERY PLAN`を前に付けると、データベースがどう探すつもりかを表示します。
+
+```sql title="一般形"
+EXPLAIN QUERY PLAN SELECT文;                   -- どう探すつもりかを表示する（実行はしない）
+CREATE INDEX インデックス名 ON 表名(列名);     -- その列のインデックスを作る
+```
 
 ```sql
 EXPLAIN QUERY PLAN SELECT * FROM customers WHERE city = '東京';
@@ -180,6 +193,13 @@ python
 ```
 
 `sqlite3.connect(":memory:")`は、ファイルを作らず、メモリの中だけにデータベースを作ります。プログラムが終わると消えるので、試すのに便利です。
+
+```python title="一般形"
+接続.execute("… ? … ? …", (値, 値))   # ? の所に、タプルの値が順に入る
+接続.executemany("SQL", リスト)        # リストの要素ごとに、同じSQLを実行する
+接続.commit()                          # ここまでの変更を確定する
+カーソル.fetchone()                    # 結果の行を1つだけ返す（ないときは None）
+```
 
 SQLの中の`?`は、あとから値を入れる場所です。`conn.execute(SQL, (値, 値))`のように、値をタプルで渡します。値が1つのときも`(値,)`とタプルにします（`,`がないとタプルになりません）。`conn.executemany(SQL, リスト)`は、リストの要素1つずつで、同じSQLを何回も実行します。`conn.commit()`は、ここまでの変更を確定します。
 

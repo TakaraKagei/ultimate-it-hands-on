@@ -63,6 +63,14 @@ flowchart LR
 
 HTMLは、**タグ**で中身を囲んで、それが何かを表します。
 
+```html title="一般形"
+<タグ名>中身</タグ名>               <!-- 中身をタグで囲む -->
+<タグ名 属性名="値">中身</タグ名>   <!-- 属性で、情報を足す（例：id="名前"） -->
+<タグ名 属性名="値">                <!-- 中身のないタグ（meta・link など）は、閉じるタグを書かない -->
+```
+
+たとえば、次のようになります。
+
 ```html
 <h1>見出し</h1>
 <p id="message">段落です。</p>
@@ -72,6 +80,16 @@ HTMLは、**タグ**で中身を囲んで、それが何かを表します。
 `id`は、要素に付ける名前です。CSSやJavaScriptから、この名前で要素を指定します。
 
 ### CSS
+
+CSSでは、「どの要素の」「何を」「どうするか」を書きます。
+
+```css title="一般形"
+セレクター {          /* どの要素に。h1 ならタグの名前、#名前 なら id が「名前」の要素 */
+  プロパティ: 値;     /* 何を、どうするか（例：color: red; は、文字の色を赤に） */
+}
+```
+
+`/*`と`*/`の間は、コメントです。たとえば、次のようになります。
 
 ```css
 #message {
@@ -83,6 +101,19 @@ HTMLは、**タグ**で中身を囲んで、それが何かを表します。
 `#message`は「idが`message`の要素」という意味です。`{ }`の中に、見た目のルールを書きます。
 
 ### JavaScript
+
+```javascript title="一般形"
+const 名前 = 値;                          // 変数を作る（あとで値を変える変数は let 名前 = 値;）
+document.getElementById("id の名前")      // HTMLの中から、その id の要素を探す
+要素.addEventListener("click", () => {    // 要素がクリックされたら、{ } の中を実行する
+  処理;
+});
+要素.textContent = 文字;                  // 要素の中の文字を変える
+変数 = 変数 + 1;                          // 変数を1増やす（let で作った変数だけ）
+数 + " 文字"                              // 数と文字を + でつなぐと、文字になる（例：3 + " 回" は "3 回"）
+```
+
+`//`から後ろは、コメントです。文の終わりには`;`を付けます。たとえば、次のようになります。
 
 ```javascript
 const button = document.getElementById("ok");
@@ -116,6 +147,24 @@ button.addEventListener("click", () => {
 cd ~/ultimate-it-hands-on/1-workspace
 mkdir -p 06-web/02-html
 touch 06-web/02-html/index.html 06-web/02-html/script.js 06-web/02-html/style.css
+```
+
+HTMLのファイル全体は、次の形です。`<head>`の中に、CSSを読み込む`<link>`を、`<body>`の最後に、JavaScriptを読み込む`<script>`を書きます。
+
+```html title="一般形"
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">                          <!-- 文字コード -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">   <!-- スマートフォンでも、ちょうどよい幅で表示する -->
+  <title>タブに出る題名</title>
+  <link rel="stylesheet" href="CSSのファイル">    <!-- CSS を読み込む -->
+</head>
+<body>
+  画面に出す中身
+  <script src="JavaScriptのファイル"></script>    <!-- JavaScript を読み込む -->
+</body>
+</html>
 ```
 
 VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。

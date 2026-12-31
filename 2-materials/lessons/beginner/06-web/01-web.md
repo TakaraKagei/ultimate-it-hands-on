@@ -509,6 +509,21 @@ python check.py B01-WEB-001-H2
 
 STEP 1では、まだ書いていない関数の項目が❌になります。それで正しい状態です。
 
+`public/index.html`は、HTMLで書いたWebページです。HTMLの書き方は、次のレッスン（`B01-WEB-002`）で詳しく学びます。ここでは、形だけを見ておきます。HTMLでは、`<タグ名>中身</タグ名>`のように、中身を**タグ**で囲みます。
+
+```html title="一般形"
+<!DOCTYPE html>                       <!-- HTMLのファイルだという印 -->
+<html lang="ja">                      <!-- ページ全体（lang は言語） -->
+<head>タイトルなど、画面に出ない情報</head>
+<body>
+  <タグ名>中身</タグ名>               <!-- 画面に出す中身。h1 は見出し、p は段落 -->
+  <a href="リンク先">文字</a>         <!-- 押すと、リンク先に移るリンク -->
+</body>
+</html>
+```
+
+`<!--`と`-->`の間は、説明のメモ（コメント）で、画面には出ません。
+
 ```html title="06-web/01-web/public/index.html"
 <!DOCTYPE html>
 <html lang="ja">

@@ -74,6 +74,20 @@ Skillは、くり返し使う作業の手順や知識を、1つのフォルダ�
 
 `SKILL.md`は、上の`---`で囲んだ部分（フロントマター）に情報を書き、その下に手順を書きます。
 
+```markdown title="一般形"
+---
+name: スキルの名前
+description: 何をするスキルか（Claudeが、使うかどうかを決めるときに読む）
+設定の名前: 値
+---
+
+手順の文（Markdownで書く。$ARGUMENTS の所に、呼び出したときの引数が入る）
+1. 番号付きの手順（数字と . と空白1つ）
+2. 番号付きの手順
+```
+
+`---`の間は、YAML（DEVOPS-002）の`キー: 値`の形です。たとえば、次のようになります。
+
 ```markdown
 ---
 name: explain-simple
@@ -142,6 +156,10 @@ Output styleは、Claudeの口調・説明の量・応答の形を、会話全�
 ### STEP 1：自分のSkillを作る　`B01-AIDEV-003-H1`
 
 自分のすべてのプロジェクトで使えるように、ホームフォルダにSkillを作ります。
+
+```bash title="一般形"
+code ファイル名   # VS Codeで、そのファイルを開く（なければ、新しいファイルとして開く）
+```
 
 ```bash
 mkdir -p ~/.claude/skills/explain-simple
@@ -220,6 +238,20 @@ git restore 1-workspace/15-aidev/sandbox/scores.py
 mkdir -p ~/.claude/output-styles
 code ~/.claude/output-styles/diagram-first.md
 ```
+
+Output styleのファイルも、Skillと同じ形です。
+
+```markdown title="一般形"
+---
+name: スタイルの名前
+description: どんなスタイルか
+keep-coding-instructions: true か false
+---
+
+Claudeに守ってほしい、返事の書き方
+```
+
+たとえば、次のように書いて保存します。
 
 ```markdown
 ---
