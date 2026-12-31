@@ -340,7 +340,7 @@ if __name__ == "__main__":
 
 - TODO 2：`count_bytes`　1文字ずつ`utf8_length`を呼び、`total`に足していく
 - `to_hex`は完成済みです。上で試した`append`と`join`で、バイトを1つずつ16進数にしてつないでいます
-- `print`の行は、最後に`  中身 {to_hex(ch)}`が増えています
+- `print`の行は、最後に`中身 {to_hex(ch)}`（前に空白2つ）が増えています
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

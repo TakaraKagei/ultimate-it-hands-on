@@ -81,7 +81,7 @@ sequenceDiagram
 | `document.querySelector("#title")` | `id="title"`の要素を探す（`#`は「idが」という印） |
 | `const 名前 = 値` | 名前を付けて値を入れる（あとで入れかえない名前） |
 | `for (const note of data.notes) { … }` | リストの要素を1つずつ取り出してくり返す（Pythonの`for note in …:`） |
-| `` `${式}分` `` | テンプレート文字列。`${ }`の中に式の値が入る（Pythonのf文字列） |
+| `` `${式}分` `` | テンプレート文字列。`${ }`の中に式の値が入る（Pythonの`f"…"`と同じ） |
 | `Number("30")` | 文字を数にする（Pythonの`int`） |
 | `document.createElement("li")` | 新しい`<li>`の要素を作る |
 | `リスト.appendChild(要素)` | 要素を、リストの最後に付け足して、画面に出す |
