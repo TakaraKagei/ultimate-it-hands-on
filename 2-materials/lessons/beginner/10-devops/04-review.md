@@ -57,7 +57,19 @@ flowchart LR
 
 ### 設計で使う書き方を小さく試そう
 
-`release`で使う、フォルダをまるごとコピーする書き方を、対話モードで試しておきます。
+**これから何をするか：** この演習では、`pipeline.py`に、CI/CDの流れを小さく作ります。自分で書くのは、次の3つの関数です。
+
+- `run_checks(commands)`：テストなどのコマンドを順に実行する。1つでも失敗したら、そこで止めて`False`を返す（CI）
+- `next_version(releases)`：`releases`フォルダの中の`v1`・`v2`を見て、次の版の名前`v3`を決める
+- `release(app, releases)`：アプリのフォルダを、`releases/v3`のように版の名前でまるごとコピーし、`current.txt`に今の版を書く（CD）
+
+`run_checks`は、02章01の`subprocess.run`で書けます。新しいのは、`next_version`と`release`で使う、フォルダをまるごとコピーする書き方と、版の番号の取り出し方です。対話モードで試しておきます。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 練習用のアプリのフォルダを作る | 2と3を試すための準備 |
+| 2 | フォルダを中身ごとコピーする（一部を除いて） | `release`で、アプリを`releases/v1`にコピーする。`__pycache__`は除く |
+| 3 | フォルダの名前から、版の番号を集める | `next_version`で、`v1`・`v2`から1・2を取り出す |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -65,7 +77,9 @@ source ../.venv/bin/activate
 python
 ```
 
-`shutil`モジュールの`shutil.copytree(元のフォルダ, コピー先)`は、フォルダを中身ごとコピーします（`cp -r`と同じ）。`ignore=shutil.ignore_patterns("名前")`を付けると、その名前のファイルやフォルダはコピーしません。ここでは、Pythonが自動で作る`__pycache__`フォルダを除いています。`パス.is_dir()`は、フォルダなら`True`を返します。
+#### 1. 練習用のアプリのフォルダを作る
+
+**目的：** 2で「`__pycache__`を除いてコピーする」ことを確かめるための準備です。中に`calc.py`と`__pycache__`フォルダがある、練習用のフォルダ`try-app`を作ります（書き方は09章02で試しました）。
 
 ```pycon
 >>> import shutil
@@ -75,18 +89,52 @@ python
 8
 >>> sorted(p.name for p in Path("try-app").iterdir())
 ['__pycache__', 'calc.py']
+```
+
+`try-app`の中に、2つができました。`__pycache__`は、Pythonが自動で作るフォルダです。リリースには要らないので、コピーしないようにします。
+
+#### 2. フォルダを中身ごとコピーする（一部を除いて）
+
+**目的：** `release`は、アプリのフォルダを中身ごと`releases/v1`のような版のフォルダにコピーして、その時点のアプリを残します。こうしておけば、新しい版に問題があったとき、前の版に戻せます。
+
+```python title="一般形"
+shutil.copytree(元のフォルダ, コピー先, ignore=shutil.ignore_patterns("名前"))
+# フォルダを中身ごとコピーする（cp -r と同じ）。ignore に書いた名前のものは、コピーしない
+パス.is_dir()   # フォルダなら True
+```
+
+```pycon
 >>> shutil.copytree(Path("try-app"), Path("try-releases") / "v1", ignore=shutil.ignore_patterns("__pycache__"))
 PosixPath('try-releases/v1')
 >>> sorted(p.name for p in Path("try-releases/v1").iterdir())
 ['calc.py']
 >>> Path("try-releases/v1").is_dir()
 True
+```
+
+| 行 | すること |
+|---|---|
+| `shutil.copytree(…)` | `try-app`を`try-releases/v1`にコピーする。途中の`try-releases`がなくても作ってくれる。返ってくるのは、コピー先のパス |
+| `sorted(p.name for p in Path("try-releases/v1").iterdir())` | コピー先の中身を見る。`calc.py`だけで、`__pycache__`は除かれている |
+| `Path("try-releases/v1").is_dir()` | コピー先がフォルダになっている |
+
+#### 3. フォルダの名前から、版の番号を集める
+
+**目的：** `next_version`は、`releases`の中の`v1`・`v2`のようなフォルダから番号を集め、いちばん大きい番号＋1を次の版にします。2でできた`try-releases`を使って、番号の集め方を試します。
+
+```pycon
 >>> numbers = [int(p.name[1:]) for p in Path("try-releases").iterdir() if p.is_dir() and p.name.startswith("v")]
 >>> numbers
 [1]
 ```
 
-まず、練習用のフォルダ`try-app`を作り、中に`calc.py`と`__pycache__`を用意してから、コピーしています。`copytree`は、コピー先のパスを返します。`try-releases`のように、途中のフォルダがなくても作ってくれます。
+| 部分 | すること |
+|---|---|
+| `for p in Path("try-releases").iterdir()` | `try-releases`の中を1つずつ見る |
+| `if p.is_dir() and p.name.startswith("v")` | フォルダで、名前が`v`で始まるものだけを選ぶ（`current.txt`などのファイルは除く） |
+| `int(p.name[1:])` | 名前`v1`の先頭の`v`を除いた`"1"`を、整数の1にする |
+
+`v1`だけがあるので`[1]`になりました。`next_version`では、この最大（`max(numbers)`）に1を足して`v2`を作ります。何もないときは`v1`です。
 
 試し終わったら、`exit()`で対話モードを終わり、`rm -r try-app try-releases`で練習用のフォルダを消しておきます。
 

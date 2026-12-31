@@ -79,7 +79,14 @@ pip install -r ../requirements-ml.txt
 
 ### 小さく試そう
 
-scikit-learnの部品は、`from sklearn.○○ import 名前`の形で読み込みます。この章で使うのは、次の部品です。
+**これから何をするか：** このあと`classify.py`で、アヤメの花の大きさ（4つの数）から、品種を当てるモデルを作ります。機械学習の「データを分ける → 学習する → 推論する → 評価する」の流れを、4つの関数で書きます。
+
+- `split(data, target)`：データを、学習用70%とテスト用30%に分ける
+- `train(X_train, y_train)`：決定木のモデルを作って、学習させる
+- `evaluate(model, X_test, y_test)`：テスト用のデータで推論し、正解率を求める
+- `compare_depths(…)`：木の深さを変えて学習し、正解率を比べる
+
+どれも、scikit-learnの部品を決まった形で使います。scikit-learnの部品は、`from sklearn.○○ import 名前`の形で読み込みます。この章で使うのは、次の部品です。
 
 | 読み込む行 | 部品 | すること |
 |---|---|---|
@@ -88,13 +95,23 @@ scikit-learnの部品は、`from sklearn.○○ import 名前`の形で読み込
 | `from sklearn.tree import DecisionTreeClassifier` | `DecisionTreeClassifier` | 決定木のモデル（クラス） |
 | `from sklearn.metrics import accuracy_score, confusion_matrix` | `accuracy_score`・`confusion_matrix` | 正解率と、混同行列（どれをどれと間違えたかの表）を計算する |
 
-対話モードで、データを読み込んで、分けて、学習して、推論するところまでを試します。
+対話モードで、流れを1つずつ試します。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | データを読み込んで、中身を見る | 最後の部分で`load_iris()`を読み込み、`split`に渡す |
+| 2 | データを分けて、学習し、推論する | `split`・`train`。最後の部分の、新しい花の分類 |
+| 3 | 正解率を求める | `evaluate`。`compare_depths`も`evaluate`を使う |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
 source ../.venv/bin/activate
 python
 ```
+
+#### 1. データを読み込んで、中身を見る
+
+**目的：** 最後の部分では、`load_iris()`で読み込んだデータを`split`に渡します。`split`には`iris.data`と`iris.target`の2つを渡すので、それぞれ何が入っているかを確かめます。
 
 ```pycon
 >>> from sklearn.datasets import load_iris
@@ -109,9 +126,18 @@ np.int64(0)
 array(['setosa', 'versicolor', 'virginica'], dtype='<U10')
 ```
 
-`iris.data`は特徴量（1件が4つの数）、`iris.target`は正解の品種の番号（0・1・2）、`iris.target_names`は番号に対応する品種の名前です。`np.int64(0)`は、numpyというライブラリの整数で、ふつうの`0`と同じように使えます。
+| 行 | すること |
+|---|---|
+| `len(iris.data)` | 花のデータは150件 |
+| `iris.data[0]` | 1件目の**特徴量**。がくの長さ・幅、花びらの長さ・幅の4つの数 |
+| `iris.target[0]` | 1件目の**正解**（品種の番号：0・1・2）。`np.int64(0)`は、numpyというライブラリの整数で、ふつうの`0`と同じように使える |
+| `iris.target_names` | 番号に対応する品種の名前。0は`setosa` |
 
-次は、データを分けて、学習と推論をします。scikit-learnのモデルは、どれも同じ形で使います。
+`array([...])`は、numpyの「配列」で、リストのように`[0]`で取り出せます。
+
+#### 2. データを分けて、学習し、推論する
+
+**目的：** `split`は、データを学習用とテスト用に分けます。テスト用は学習には使わないで取っておき、あとで「初めて見るデータ」として正解率を測ります。`train`は、学習用のデータを使ってモデルを学習させます。最後の部分では、学習したモデルを使って、新しい花の品種を当てます（推論）。scikit-learnのモデルは、どれも同じ形で使います。
 
 ```python title="一般形"
 訓練の特徴量, テストの特徴量, 訓練の正解, テストの正解 = train_test_split(特徴量, 正解, test_size=テストの割合, random_state=数)
@@ -133,7 +159,40 @@ DecisionTreeClassifier(random_state=0)
 array([0])
 ```
 
-`train_test_split`は、4つの値を返すので、4つの変数に分けて入れています。`DecisionTreeClassifier(...)`でモデルのインスタンスを作り、`fit`で学習させ、`predict`で推論します（`fit`の戻り値の表示は、気にしなくてかまいません）。`array([...])`は、numpyの「配列」で、リストのように`[0]`で取り出せます。
+| 行 | すること |
+|---|---|
+| `train_test_split(…, test_size=0.3, random_state=0)` | 30%をテスト用にして分ける。4つの値を返すので、4つの変数に分けて入れる。`random_state=0`で、分け方を毎回同じにする（`split`の中身） |
+| `len(X_train), len(X_test)` | 150件が、学習用105件とテスト用45件に分かれた |
+| `DecisionTreeClassifier(random_state=0)` | 決定木のモデルのインスタンスを作る |
+| `model.fit(X_train, y_train)` | 学習用のデータで学習させる（`train`の中身）。戻り値の表示は、気にしなくてかまわない |
+| `model.predict([[5.0, 3.5, 1.4, 0.2]])` | 新しい花1つの品種を当てる。`0`（setosa）と答えた。花を何件か渡せるように、リストのリストで渡す |
+
+#### 3. 正解率を求める
+
+**目的：** `evaluate`は、テスト用の特徴量からモデルに推論させ、その答えとテスト用の正解を比べて、正解率を求めます。2で学習した`model`を使って試します。
+
+```python title="一般形"
+accuracy_score(正解のリスト, 予測のリスト)   # 合っていた割合（0〜1）
+```
+
+```pycon
+>>> from sklearn.metrics import accuracy_score
+>>> predicted = model.predict(X_test)
+>>> predicted[:5]
+array([2, 1, 0, 2, 0])
+>>> y_test[:5]
+array([2, 1, 0, 2, 0])
+>>> accuracy_score(y_test, predicted)
+0.9777777777777777
+```
+
+| 行 | すること |
+|---|---|
+| `predicted = model.predict(X_test)` | テスト用の45件の品種を、モデルに当てさせる |
+| `predicted[:5]`・`y_test[:5]` | モデルの答えと正解の、最初の5件を見比べる |
+| `accuracy_score(y_test, predicted)` | 45件のうち、合っていた割合 |
+
+45件のうち44件が合っていたので、約0.978（97.8%）です。`evaluate`は、この2行（推論と正解率）を関数にしたものです。
 
 試し終わったら、`exit()`で対話モードを終わります。
 

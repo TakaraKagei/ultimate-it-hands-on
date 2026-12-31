@@ -268,7 +268,19 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-PythonからSQLを実行して、結果を受け取る方法を、対話モードで試します。STEP 1で`shop.db`を作ってあることが前提です。
+**これから何をするか：** このあと`mini_select.py`で、データベースが`SELECT`の裏でしていることを、Pythonで再現します。流れは次の4段階です。
+
+1. `load_table`（完成済み）：表の行を全部読んで、「列の名前 → 値」の辞書のリストにする（`FROM`にあたる）
+2. `where`：条件に合う行だけを残す（`WHERE`）
+3. `order_by`：列の値で並べ替える（`ORDER BY`）
+4. `select`：必要な列だけを取り出す（`SELECT 列名`）
+
+最後に、同じ結果になるSQLを自分で書き、本物のデータベースの答えと比べます。`where`・`order_by`・`select`は、リスト内包表記（04章03）や`sorted`の`key`（04章04）で書けます。新しいのは、PythonからSQLを実行して結果を受け取る書き方です。完成済みの`load_table`と、最後の答え合わせで使うので、対話モードで試します。STEP 1で`shop.db`を作ってあることが前提です。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | PythonからSQLを実行して、結果を受け取る | 最後の部分で、自分の書いたSQLを実行して、本物の答えを表示する |
+| 2 | 結果の行を「列の名前 → 値」の辞書にする | `load_table`で、表の行を辞書のリストにする |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -276,14 +288,16 @@ source ../.venv/bin/activate
 python
 ```
 
+#### 1. PythonからSQLを実行して、結果を受け取る
+
+**目的：** 最後の部分では、自分で書いたSQL（`SQL = """…"""`）を、Pythonからデータベースに送って実行し、結果を表示します。`load_table`でも、同じ書き方で表を読みます。その「つなぐ → 実行する → 結果を受け取る」を試します。
+
 ```python title="一般形"
 import sqlite3
 接続 = sqlite3.connect("データベースのファイル")   # データベースにつなぐ
 カーソル = 接続.execute("SQL")                     # SQLを実行する
 カーソル.fetchall()                                # 結果の行を全部、タプルのリストで返す
 ```
-
-`conn.execute(SQL)`はSQLを実行し、結果を指す**カーソル**を返します。`カーソル.fetchall()`は、結果の行を全部、タプルのリストで返します。1行が1つのタプルです。
 
 ```pycon
 >>> import sqlite3
@@ -293,7 +307,21 @@ import sqlite3
 [('牛乳', 200), ('お茶', 120)]
 ```
 
-`カーソル.description`には、列の情報が入っています。1列ごとのタプルの最初（`[0]`）が、列の名前です。列の名前と1行の値を`zip`で組にして`dict`に渡すと、「列の名前 → 値」の辞書になります（04章03）。
+| 行 | すること |
+|---|---|
+| `import sqlite3` | SQLiteのデータベースをPythonから使うモジュールを読み込む |
+| `sqlite3.connect("07-db/data/shop.db")` | STEP 1で作った`shop.db`につなぐ。つないだものを`conn`に入れる |
+| `conn.execute("SELECT …")` | SQLを実行する。結果を指す**カーソル**が返ってくる |
+| `cursor.fetchall()` | 結果の行を全部受け取る。1行が1つのタプルで、`('牛乳', 200)`は「名前と値段」の1行 |
+
+#### 2. 結果の行を「列の名前 → 値」の辞書にする
+
+**目的：** `fetchall()`の1行は`(1, 'りんご', 150, '果物')`のようなタプルで、どれが何の列か分かりません。`load_table`は、これを`{"id": 1, "name": "りんご", …}`の辞書にして、`where`などで`row["category"]`のように列の名前で値を取り出せるようにします。
+
+```python title="一般形"
+カーソル.description                   # 列の情報。1列ごとのタプルの [0] が列の名前
+dict(zip(列の名前のリスト, 1行))       # 「列の名前 → 値」の辞書にする（04章03）
+```
 
 ```pycon
 >>> cursor = conn.execute("SELECT * FROM products")
@@ -306,6 +334,13 @@ import sqlite3
 >>> dict(zip(columns, row))
 {'id': 1, 'name': 'りんご', 'price': 150, 'category': '果物'}
 ```
+
+| 行 | すること |
+|---|---|
+| `conn.execute("SELECT * FROM products")` | 表の全部の列を読む |
+| `[c[0] for c in cursor.description]` | 列の情報から、列の名前だけを集める |
+| `cursor.fetchall()[0]` | 結果の最初の1行を取り出す |
+| `dict(zip(columns, row))` | 列の名前と値を組にして、辞書にする。`load_table`は、これを全部の行で行う |
 
 試し終わったら、`exit()`で対話モードを終わります。
 

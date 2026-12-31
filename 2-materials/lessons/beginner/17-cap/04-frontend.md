@@ -133,9 +133,26 @@ HTMLのフォームは、次の形です。
 
 ### ブラウザのコンソールで小さく試そう
 
+**これから何をするか：** このあと`app.js`に、学習メモアプリの画面の動きを書きます。`app.js`は、次の2つのことをします。
+
+- `loadNotes()`：APIからメモの一覧を取り出し（TODO 8）、画面のリストを空にしてから、メモを1件ずつ`li`にして付け足す
+- フォームが送られたとき：入力欄の値を集めて、APIに`POST`で送り（TODO 9）、うまくいけば一覧を読み直し、だめならエラーの文を表示する
+
+自分で書くのはTODO 8と9の`fetch`ですが、ほかの行も、意味が分かってから打ち込めるように、使う書き方を順に試します。
+
+| 順 | 試すこと | `app.js`のどこで使うか |
+|---|---|---|
+| 1 | リストのくり返しと、テンプレート文字列 | `loadNotes`で、メモを1件ずつ取り出し、`日付　題名（30分）`の文字にする |
+| 2 | 文字と数の違い | フォームの`minutes`を、`Number`で数にする |
+| 3 | 要素を作って、付け足す・空にする | `loadNotes`で、リストを空にしてから`li`を付け足す |
+| 4 | `fetch`でAPIを呼ぶ（GET） | TODO 8：一覧を取り出す |
+| 5 | `fetch`でAPIに送る（POST）・失敗を見分ける | TODO 9：メモを送る。`response.ok`で、成功か失敗かを分ける |
+
 Pythonの対話モードと同じように、ブラウザの開発者ツールの「Console」（コンソール）で、JavaScriptを1行ずつ試せます。教材サイトのページで`F12`キー（Macは`Cmd`＋`Option`＋`I`）を押して開発者ツールを開き、「Console」タブを選びます。`>`の後ろに打って、`Enter`を押します。
 
-まず、リストを1つずつ取り出すくり返しと、テンプレート文字列です。
+#### 1. リストのくり返しと、テンプレート文字列
+
+**目的：** `loadNotes`は、APIから受け取ったメモ（`data.notes`）を1件ずつ取り出し、`` `${note.title}（${note.minutes}分）` ``のような文字にして表示します。その2つの書き方を試します（上の「仕組みを知ろう」で見ました）。
 
 ```js
 > const notes = [{ title: "SQLのJOIN", minutes: 30 }, { title: "HTTP", minutes: 20 }]
@@ -148,9 +165,17 @@ undefined
 'SQLのJOIN（30分）'
 ```
 
-`undefined`は「この行には、返す値がない」という表示です。気にしなくてかまいません。`console.log(値)`は、コンソールに値を表示します（Pythonの`print`）。
+| 行 | すること |
+|---|---|
+| `const notes = [...]` | メモ2件のリストを作る。1件は`{ title: …, minutes: … }`のオブジェクト（Pythonの辞書にあたる） |
+| `for (const note of notes) { console.log(note.title) }` | 1件ずつ`note`に取り出し、題名を表示する。`console.log(値)`は、コンソールに値を表示する（Pythonの`print`） |
+| `` `${notes[0].title}（${notes[0].minutes}分）` `` | `` ` ``で囲んだ文字の中の`${…}`に、値を入れる（Pythonの`f"…"`と同じ） |
 
-次に、文字と数の違いです。入力欄の値は文字なので、`Number`で数にしてから送ります。
+`undefined`は「この行には、返す値がない」という表示です。気にしなくてかまいません。
+
+#### 2. 文字と数の違い
+
+**目的：** フォームの入力欄の値（`.value`）は、数を打っても文字として取り出されます。`server.py`は`minutes`を数として受け取るので、`app.js`では`Number(…)`で数にしてから送ります。文字のままだと何が起きるかを確かめます。
 
 ```js
 > Number("30") + 1
@@ -159,7 +184,11 @@ undefined
 '301'
 ```
 
-最後に、要素を作って、リストに付け足します。ここでは画面に出さず、`outerHTML`（要素をHTMLの文字にしたもの）で中身を確かめます。
+`Number("30") + 1`は数の足し算で`31`、`"30" + 1`は文字をつなげて`'301'`になりました。
+
+#### 3. 要素を作って、付け足す・空にする
+
+**目的：** `loadNotes`は、まず画面のリストを空にし（`list.innerHTML = ""`）、メモを1件ずつ`li`の要素にして付け足します。空にしないと、読み直すたびに同じメモが増えてしまいます。ここでは画面に出さず、`outerHTML`（要素をHTMLの文字にしたもの）で中身を確かめます。
 
 ```js
 > const list = document.createElement("ul")
@@ -178,9 +207,18 @@ undefined
 '<ul></ul>'
 ```
 
+| 行 | すること |
+|---|---|
+| `document.createElement("ul")`・`("li")` | `ul`（リスト）と`li`（リストの1項目）の要素を作る |
+| `item.textContent = "…"` | `li`の中の文字を入れる |
+| `list.appendChild(item)` | `li`を`ul`の中に付け足す |
+| `list.innerHTML = ""` | `ul`の中身を空にする |
+
 `app.js`の`loadNotes`は、この「空にして、1件ずつ`li`を作って付け足す」を、メモの数だけくり返しています。表示のされ方は、ブラウザによって少し違うことがあります。
 
-最後に、`fetch`でAPIを呼んでみます。前のレッスンで作った`server.py`を起動します。
+#### 4. `fetch`でAPIを呼ぶ（GET）
+
+**目的：** TODO 8では、`fetch`で`GET /api/notes`を呼び、返ってきたJSONを`data`に入れます。本物のAPIを呼んで、何が返ってくるかを確かめます。前のレッスンで作った`server.py`を起動します。
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -201,7 +239,17 @@ true
 {notes: Array(0), total_minutes: 0}
 ```
 
-`notes`と`total_minutes`の中身は、前のレッスンで追加したメモによって変わります。続けて、`POST`でメモを1件送ります。
+| 行 | すること |
+|---|---|
+| `const response = await fetch("/api/notes")` | `GET /api/notes`を呼ぶ。答えが届くまで`await`で待つ |
+| `response.status`・`response.ok` | ステータスコードは200。200番台なら`ok`が`true` |
+| `await response.json()` | 本文のJSONを読む。TODO 8では、これを`data`に入れる |
+
+`notes`と`total_minutes`の中身は、前のレッスンで追加したメモによって変わります。
+
+#### 5. `fetch`でAPIに送る（POST）・失敗を見分ける
+
+**目的：** TODO 9では、フォームの中身を`POST /api/notes`で送ります。`app.js`は、そのあと`response.ok`を見て、成功なら一覧を読み直し、失敗ならサーバーが返したエラーの文を表示します。正しいメモと、題名が空のメモを送って、両方の場合を確かめます。
 
 ```js
 > const sent = await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "HTTP", minutes: 20 }) })
@@ -218,7 +266,15 @@ false
 {error: 'title は1〜100文字で入力してください'}
 ```
 
-`id`の数は、それまでのメモの数によって変わります。2つ目は、`title`が空なので、サーバーが400を返し、`ok`が`false`になりました。試し終わったら、ターミナルで`Ctrl`＋`C`を押してサーバーを止めます。ここで追加した「HTTP」のメモは、残っていてもかまいません。
+| 部分 | すること |
+|---|---|
+| `fetch("/api/notes", { method: "POST", … })` | 2つ目に設定を渡すと、`GET`以外のリクエストを送れる |
+| `headers: { "Content-Type": "application/json" }` | 本文がJSONだと、サーバーに伝える |
+| `body: JSON.stringify({ … })` | 送るオブジェクトを、JSONの文字にする |
+| `sent.status`・`await sent.json()` | 201（作った）と、新しいメモの`id`が返る |
+| `bad.ok`・`await bad.json()` | 題名が空なのでサーバーが400を返し、`ok`が`false`になる。本文の`error`に理由が入っている。`app.js`は、これを画面に表示する |
+
+`id`の数は、それまでのメモの数によって変わります。試し終わったら、ターミナルで`Ctrl`＋`C`を押してサーバーを止めます。ここで追加した「HTTP」のメモは、残っていてもかまいません。
 
 ## コードを読もう
 

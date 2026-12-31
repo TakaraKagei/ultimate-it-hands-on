@@ -143,7 +143,18 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-インストールしたパッケージの情報（メタデータ）を読む書き方を、対話モードで試しておきます。
+**これから何をするか：** このあと`licenses.py`に、使っているパッケージのライセンスを一覧にするプログラムを書きます。
+
+- `read_requirements(path)`：`requirements.txt`から、パッケージの名前のリストを作る（`pytest==9.2.0`から`pytest`だけを取り出す）
+- `license_of(name)`：インストールしたパッケージの情報（メタデータ）を読んで、ライセンスの名前を返す。分からなければ`"不明"`
+
+`read_requirements`は、ファイルを1行ずつ読む書き方（02章04）と`split`で書けます。新しいのは、`license_of`で使う、パッケージのメタデータを読む書き方です。対話モードで試しておきます。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | パッケージのメタデータを読む | `license_of`で、`License-Expression`や`Classifier`を取り出す |
+| 2 | ` :: `で分けた最後を取り出す | `license_of`で、`License :: OSI Approved :: MIT License`から`MIT License`を取り出す |
+| 3 | 見出しの幅をそろえる | 最後の部分で、見出しの行とデータの行の幅をそろえて表示する |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -151,7 +162,17 @@ source ../.venv/bin/activate
 python
 ```
 
-`importlib.metadata`モジュールの`importlib.metadata.version(名前)`は、パッケージのバージョンを返します。`importlib.metadata.metadata(名前)`は、メタデータを返します。辞書と同じように`get(項目名)`で1つの値を取り出せます（なければ`None`）。同じ項目が何行もあるもの（`Classifier`など）は、`get_all(項目名)`でリストにして取り出します。
+#### 1. パッケージのメタデータを読む
+
+**目的：** インストールしたパッケージには、名前・バージョン・ライセンスなどの情報（メタデータ）が付いています。`license_of`は、まず新しい書き方の`License-Expression`を見て、なければ`Classifier`の中から`License`で始まるものを探します。その読み方を、教材の環境に入っている`pyyaml`で試します。
+
+```python title="一般形"
+import importlib.metadata
+importlib.metadata.version(パッケージ名)    # バージョン
+メタ = importlib.metadata.metadata(パッケージ名)   # メタデータ
+メタ.get(項目名)                            # 1つの値（なければ None）
+メタ.get_all(項目名)                        # 同じ項目が何行もあるものを、リストで（なければ None）
+```
 
 ```pycon
 >>> import importlib.metadata
@@ -166,7 +187,21 @@ True
 ['License :: OSI Approved :: MIT License']
 ```
 
-`pyyaml`は古い書き方のパッケージなので、`License-Expression`がなく、`Classifier`にライセンスが書いてあります。`" :: "`で分けたリストの最後（`[-1]`、後ろから1つ目）が、ライセンスの名前です。
+| 行 | すること |
+|---|---|
+| `importlib.metadata.version("pyyaml")` | `pyyaml`のバージョンを調べる |
+| `meta = importlib.metadata.metadata("pyyaml")` | `pyyaml`のメタデータを読む |
+| `meta.get("License-Expression") is None` | `pyyaml`は古い書き方のパッケージなので、`License-Expression`がない（`None`） |
+| `meta.get("Name")` | 1つの値を取り出す例。パッケージの正式な名前 |
+| `[c for c in meta.get_all("Classifier") if c.startswith("License")]` | `Classifier`（何行もある）を全部取り出し、`License`で始まるものだけを集める。ここにライセンスが書いてある |
+
+#### 2. ` :: `で分けた最後を取り出す
+
+**目的：** `Classifier`の`License :: OSI Approved :: MIT License`のうち、ライセンスの名前は最後の`MIT License`の部分です。`license_of`は、` :: `で分けたリストの最後を返します。
+
+```python title="一般形"
+リスト[-1]   # 最後の要素（-1 は後ろから1つ目）
+```
 
 ```pycon
 >>> "License :: OSI Approved :: MIT License".split(" :: ")
@@ -175,7 +210,18 @@ True
 'MIT License'
 ```
 
-f文字列の`{}`の中には、`{'パッケージ':<14}`のように、文字列をそのまま書くこともできます。見出しの行を、データの行と同じ幅でそろえたいときに使います。
+#### 3. 見出しの幅をそろえる
+
+**目的：** 最後の部分では、`パッケージ`・`ライセンス`の見出しの行と、データの行を、同じ幅でそろえて表示します。05章02で試した`:<幅`は、変数だけでなく、`{}`の中に書いた文字列にも使えます。
+
+```pycon
+>>> print(f"{'パッケージ':<14}ライセンス")
+パッケージ         ライセンス
+>>> print(f"{'pyyaml':<14}MIT License")
+pyyaml        MIT License
+```
+
+f文字列の`{}`の中に、`'パッケージ'`のように文字列をそのまま書けます。外側が`"`なので、中は`'`で囲みます。
 
 試し終わったら、`exit()`で対話モードを終わります。
 

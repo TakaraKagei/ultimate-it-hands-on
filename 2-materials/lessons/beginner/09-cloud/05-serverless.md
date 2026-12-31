@@ -152,7 +152,18 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-下準備の`parse_number`で使う書き方を、対話モードで試しておきます。
+**これから何をするか：** このあと`api_core.py`に、小さなAPIの中心部分を書きます。H2・H3では、これをクラウドのサーバーレスの関数から呼び出して、インターネットに公開します。
+
+- `parse_number(text)`（下準備・完成済み）：クエリの文字`"3.5"`を数にする。数として読めなければ`None`を返す
+- `handle(method, path, params)`：パス（`/`・`/add`・`/echo`）ごとに処理して、`(ステータスコード, 返す辞書)`を返す。`/add?a=2&b=3`なら、`parse_number`で`a`と`b`を数にして足す
+
+`handle`は、`if`と辞書で書けます。下準備の`parse_number`には、新しい書き方がいくつか入っているので、何をしているのかが分かるように、対話モードで試しておきます。
+
+| 順 | 試すこと | `parse_number`のどこで使うか |
+|---|---|---|
+| 1 | 文字列を小数にする・できないときのエラー | `float(text)`で数にする。`abc`や、クエリがないとき（`None`）はエラーになる |
+| 2 | 2種類のエラーをまとめて受け止める | どちらのエラーでも、`None`を返す |
+| 3 | ふつうの数か・整数かを調べる | 無限大を数として扱わない。`2.0`を`2`にする |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -160,7 +171,13 @@ source ../.venv/bin/activate
 python
 ```
 
-`float(文字列)`は、文字列を小数（`float`）にします。数として読めない文字列なら`ValueError`、`None`を渡すと`TypeError`というエラーになります。
+#### 1. 文字列を小数にする・できないときのエラー
+
+**目的：** クエリの値は、`"3.5"`のような文字列で届きます。`parse_number`は、まず`float`で小数にします。数でない文字や、クエリに`a`がないとき（`None`）に何が起きるかを確かめます。
+
+```python title="一般形"
+float(文字列)   # 文字列を小数にする（読めなければ ValueError、None なら TypeError）
+```
 
 ```pycon
 >>> float("3.5")
@@ -177,9 +194,49 @@ Traceback (most recent call last):
 TypeError: float() argument must be a string or a real number, not 'NoneType'
 ```
 
-`except (TypeError, ValueError):`のように、エラーの種類をタプルで並べると、どちらのエラーも受け止められます。
+| 行 | すること |
+|---|---|
+| `float("3.5")`・`float("2")` | 数の文字列は、小数になる。`"2"`も`2.0`（小数）になる |
+| `float("abc")` | 数として読めないので、`ValueError`というエラーになる |
+| `float(None)` | `None`は文字列でも数でもないので、`TypeError`というエラーになる。`params.get("a")`は、クエリに`a`がないと`None`を返すので、これが起きる |
 
-`float("inf")`は「無限大」という特別な小数です。`math`モジュールの`math.isfinite(数)`は、無限大などではない、ふつうの数なら`True`を返します。`小数.is_integer()`は、小数点以下が0なら`True`を返します。
+#### 2. 2種類のエラーをまとめて受け止める
+
+**目的：** 1で見たとおり、失敗のしかたは2種類あります。`parse_number`は、どちらの場合も同じように`None`を返します。そのため、2種類のエラーを1つの`except`で受け止めます。
+
+```python title="一般形"
+try:
+    エラーが起きるかもしれない処理
+except (エラーの名前, エラーの名前):   # タプルで並べると、どれでも受け止める
+    エラーが起きたときの処理
+```
+
+```pycon
+>>> def to_float(text):
+...     try:
+...         return float(text)
+...     except (TypeError, ValueError):
+...         return None
+...
+>>> to_float("3.5")
+3.5
+>>> to_float("abc") is None
+True
+>>> to_float(None) is None
+True
+```
+
+`"abc"`（`ValueError`）でも`None`（`TypeError`）でも、エラーで止まらずに`None`が返りました。
+
+#### 3. ふつうの数か・整数かを調べる
+
+**目的：** `float("inf")`は「無限大」という特別な小数になります。無限大はJSONにできないので、`parse_number`は数として扱いません。また、`/add?a=2&b=3`の答えが`5.0`ではなく`5`になるように、小数点以下が0なら整数にします。
+
+```python title="一般形"
+math.isfinite(数)    # 無限大などではない、ふつうの数なら True
+小数.is_integer()    # 小数点以下が0なら True
+int(小数)            # 整数にする
+```
 
 ```pycon
 >>> import math
@@ -195,7 +252,13 @@ False
 2
 ```
 
-`2.0.is_integer()`と書くと、`2.`までが数と読まれて分かりにくいので、かっこで囲んでいます。試し終わったら、`exit()`で対話モードを終わります。
+| 行 | すること |
+|---|---|
+| `math.isfinite(3.5)`・`math.isfinite(float("inf"))` | ふつうの数は`True`、無限大は`False`。`False`なら、`parse_number`は`None`を返す |
+| `(2.0).is_integer()`・`(3.5).is_integer()` | `2.0`は小数点以下が0なので`True`。`2.0.is_integer()`と書くと`2.`までが数と読まれて分かりにくいので、かっこで囲む |
+| `int(2.0)` | 整数の`2`にする。`parse_number`は、`is_integer()`が`True`のときに、こうして返す |
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ### 書いてみよう
 

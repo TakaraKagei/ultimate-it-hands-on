@@ -77,6 +77,14 @@ sequenceDiagram
 
 ### 設計で使う書き方を小さく試そう
 
+**これから何をするか：** この演習では、`stats_api.py`に、データベースを集計して、結果をJSONで返すAPIを作ります。自分で書くのは、次の3つです。
+
+- `CATEGORY_SQL`：カテゴリ（果物・飲み物）ごとの売上（値段×個数の合計）を、大きい順に取り出すSQL
+- `CUSTOMER_SQL`：1人の客の、名前と注文の合計金額を取り出すSQL
+- `handle(conn, path)`：パスが`/stats/category`か`/stats/customer/1`かで、どちらのSQLを実行するかを決め、結果を返す
+
+`handle`は、07章01と03で試した`execute`・`fetchall`・`fetchone`と、05章02の`removeprefix`があれば書けます。新しいのは、2つのSQLで使う「**同じ値の行をまとめて、合計する**」書き方です。そこで、SQLの集計の書き方を、先に練習用のデータベースで試します。
+
 集計には、`GROUP BY`と`SUM`を使います。`GROUP BY`は「同じ値の行を1つにまとめる」、`SUM`は「まとめた行の値の合計」です。
 
 ```sql title="一般形"
@@ -111,7 +119,12 @@ SELECT customer_id, SUM(quantity) AS total FROM orders GROUP BY customer_id ORDE
 (1, 4)
 ```
 
-1つ目は、`customer_id`が同じ行をまとめて、`quantity`を合計しています。2つ目は、合計に`total`という名前を付けて、大きい順に並べています。終わったら、`.quit`で終了します。
+| SQL | すること | 設計のどこで使うか |
+|---|---|---|
+| 1つ目 | `customer_id`が同じ注文の行を1つにまとめ、`quantity`（個数）を合計する。客1は4個、客2は7個、客3は12個 | `CUSTOMER_SQL`の「客ごとに合計する」 |
+| 2つ目 | 合計に`AS total`で名前を付け、その名前で大きい順（`DESC`）に並べる | `CATEGORY_SQL`の「売上の大きい順に並べる」 |
+
+`CATEGORY_SQL`では、まとめる列が`products.category`、合計するものが`products.price * orders.quantity`（値段×個数）に変わります。`orders`と`products`の2つの表を使うので、07章02の`JOIN`でつないでから集計します。終わったら、`.quit`で終了します。
 
 **作るファイル：** `07-db/04-review/stats_api.py`（作業フォルダ`1-workspace`の中）
 

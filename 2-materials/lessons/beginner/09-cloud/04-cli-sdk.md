@@ -364,7 +364,20 @@ flowchart LR
 
 ### 設計で使う書き方を小さく試そう
 
-`local_inventory`で使う書き方を、対話モードで試しておきます。練習用のサイトのフォルダを使います。
+**これから何をするか：** このあと`sync_plan.py`に、手元のフォルダ（練習用のサイト）とバケットの中身を比べて、「何をアップロードし、何を削除するか」の計画を作る関数を書きます。H3では、この計画を使って、本物のバケットと同期します。
+
+- `md5_of(path)`（完成済み）：ファイルの中身のMD5（ハッシュ）を求める。中身が同じなら、MD5も同じになる
+- `local_inventory(folder)`：フォルダの中のファイルを、下のフォルダまで全部たどって、「キー（`css/style.css`のような相対パス）→ MD5」の辞書を作る
+- `make_plan(local, remote)`：手元とバケットの辞書を比べて、`upload`・`delete`・`same`の3つのリストを作る
+
+`make_plan`は、辞書と`in`、`sorted`（04章03）で書けます。新しいのは、`md5_of`と`local_inventory`で使う書き方です。練習用のサイトのフォルダを使って、対話モードで試しておきます。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | MD5のハッシュを求める | 完成済みの`md5_of`で、ファイルの中身のMD5を求める |
+| 2 | フォルダの中を、下のフォルダまで全部たどる | `local_inventory`で、サイトのファイルを全部取り出す |
+| 3 | フォルダから見た相対パスを、`/`区切りの文字にする | `local_inventory`で、ファイルのパスからキーを作る |
+| 4 | 文字列をくり返す | 最後の部分で、バケットの「古い」MD5の例`"0" * 32`を作る |
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace
@@ -372,14 +385,31 @@ source ../.venv/bin/activate
 python
 ```
 
-`hashlib.md5(バイト列).hexdigest()`は、05章01の`sha1`と同じ使い方で、MD5というハッシュを32文字の16進数で返します。
+#### 1. MD5のハッシュを求める
 
-`フォルダのパス.rglob("*")`は、フォルダの中にあるものを、下のフォルダの中まで全部たどって、1つずつ取り出します（`iterdir`は、すぐ下だけでした）。`パス.relative_to(フォルダ)`は、そのフォルダから見た相対パスを返します。`パス.as_posix()`は、パスを「`/`」区切りの文字列にします。
+**目的：** 手元のファイルとバケットのファイルが同じかどうかは、中身のMD5で比べます。S3もCloud Storageも、ファイルのMD5を教えてくれるからです。完成済みの`md5_of`が使っている書き方を試します。
+
+```python title="一般形"
+hashlib.md5(バイト列).hexdigest()   # MD5 のハッシュを、16進数32文字で返す（05章01の sha1 と同じ使い方）
+```
 
 ```pycon
 >>> import hashlib
 >>> hashlib.md5(b"hello").hexdigest()
 '5d41402abc4b2a76b9719d911017c592'
+```
+
+`md5_of`では、`Path(path).read_bytes()`でファイルをバイト列で読み、それをこの形に渡しています。
+
+#### 2. フォルダの中を、下のフォルダまで全部たどる
+
+**目的：** 練習用のサイトには、`css`フォルダの中にも`style.css`があります。`local_inventory`は、下のフォルダの中まで全部たどって、ファイルだけを取り出します。02章02では自分で再帰を書きましたが、`Path`には、それをしてくれる書き方があります。
+
+```python title="一般形"
+フォルダのパス.rglob("*")   # 下のフォルダの中まで全部たどって、1つずつ取り出す（iterdir は、すぐ下だけ）
+```
+
+```pycon
 >>> from pathlib import Path
 >>> folder = Path("09-cloud/04-cli-sdk/site")
 >>> for path in sorted(folder.rglob("*")):
@@ -389,16 +419,46 @@ python
 09-cloud/04-cli-sdk/site/css False
 09-cloud/04-cli-sdk/site/css/style.css True
 09-cloud/04-cli-sdk/site/index.html True
+```
+
+| 行 | すること |
+|---|---|
+| `folder = Path("09-cloud/04-cli-sdk/site")` | 練習用のサイトのフォルダ |
+| `for path in sorted(folder.rglob("*")):` | 下のフォルダまで全部たどって、名前順に1つずつ取り出す |
+| `print(path, path.is_file())` | パスと、ファイルかどうかを表示する。`css`はフォルダなので`False`。`local_inventory`では、これを飛ばす |
+
+#### 3. フォルダから見た相対パスを、`/`区切りの文字にする
+
+**目的：** バケットのキーは、サイトのフォルダから見た相対パス（`css/style.css`）です。`local_inventory`は、2で取り出したパスから、この形のキーを作ります。
+
+```python title="一般形"
+パス.relative_to(フォルダ)   # そのフォルダから見た相対パス
+パス.as_posix()              # パスを「/」区切りの文字列にする（Windowsでも / になる）
+```
+
+```pycon
 >>> path = folder / "css" / "style.css"
 >>> path.relative_to(folder)
 PosixPath('css/style.css')
 >>> path.relative_to(folder).as_posix()
 'css/style.css'
+```
+
+| 行 | すること |
+|---|---|
+| `path.relative_to(folder)` | `09-cloud/04-cli-sdk/site/css/style.css`から、前の`site`までを取り除いた`css/style.css`のパスにする |
+| `.as_posix()` | パスを、`/`区切りのふつうの文字列にする。これがキーになる |
+
+#### 4. 文字列をくり返す
+
+**目的：** 最後の部分では、バケットの中身の例として、「中身が古い」ファイルのMD5に`"0" * 32`（0が32個）を使います。本物のMD5とは必ず違う値にするためです。
+
+```pycon
 >>> "0" * 5
 '00000'
 ```
 
-`css`はフォルダなので、`is_file()`が`False`です。`"0" * 5`のように、文字列に数を掛けると、その回数だけくり返した文字列になります。
+文字列に数を掛けると、その回数だけくり返した文字列になります。
 
 試し終わったら、`exit()`で対話モードを終わります。
 
@@ -542,7 +602,23 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-`aws_sync.py`と`gcp_sync.py`の最初では、H2で作った`sync_plan.py`の関数を読み込みます。
+**これから何をするか：** このあと`aws_sync.py`か`gcp_sync.py`に、本物のバケットと同期するプログラムを書きます。バケットの中身を調べる`remote_inventory`と、計画どおりにアップロード・削除する`sync`は、SDK（`boto3`か`google.cloud.storage`）の書き方で書きます。SDKの書き方は、設計の「書き方のヒント」に書いてあります。
+
+ここでは、それ以外の新しい書き方を試します。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 自分で作ったファイルから、関数を読み込む | ファイルの最初で、H2の`sync_plan.py`の関数を使えるようにする |
+| 2 | 説明を表示して、プログラムを終わる | 最後の部分で、バケット名が渡されなかったときに、使い方を表示して終わる |
+| 3 | Base64の文字列を、16進数の文字列に直す | Google Cloudだけ：`to_hex`で、Cloud StorageのMD5を、`md5_of`と比べられる形にする |
+
+#### 1. 自分で作ったファイルから、関数を読み込む
+
+**目的：** `aws_sync.py`と`gcp_sync.py`は、H2で作った`local_inventory`・`make_plan`・`summary`をそのまま使います。同じ関数を書き直さずに、`sync_plan.py`から読み込みます。
+
+```python title="一般形"
+from ファイル名（.py を除く） import 名前, 名前
+```
 
 ```python
 from sync_plan import local_inventory, make_plan, summary
@@ -550,9 +626,24 @@ from sync_plan import local_inventory, make_plan, summary
 
 `import`は、標準のモジュールだけでなく、自分で作ったファイルにも使えます。実行するファイルと同じフォルダにある`sync_plan.py`は、`.py`を除いた`sync_plan`という名前で読み込めます。`import boto3`と`from google.cloud import storage`は、上でインストールしたSDKを読み込む行です。
 
-動かして確かめる部分では、`sys.exit(文字列)`を使います。文字列を表示して、プログラムを終わります（`sys.argv`は03章03で使いました）。
+#### 2. 説明を表示して、プログラムを終わる
 
-Google Cloudを選んだ人は、`base64`モジュールも使います。Cloud Storageは、MD5を**Base64**（バイト列を、英数字と`+`・`/`・`=`の文字だけで表す書き方）の文字列で返します。`base64.b64decode(文字列)`でバイト列に戻し、`バイト列.hex()`で16進数の文字列にすると、`hashlib`で計算したMD5と比べられます。対話モード（`python`）で試してみます。
+**目的：** `python aws_sync.py`のように、バケット名を付けずに動かされたら、先へ進めません。そのときは、正しい使い方を表示して、プログラムを終わります。
+
+```python title="一般形"
+sys.exit(文字列)   # 文字列を表示して、プログラムを終わる（終了コードは1になる）
+```
+
+設計では、`if len(sys.argv) < 2:`のときに`sys.exit("使い方：python aws_sync.py バケット名 [--apply]")`としています。`sys.argv`は03章03で使いました。対話モードで動かすと対話モードごと終わってしまうので、ここでは試しません。
+
+#### 3. Base64の文字列を、16進数の文字列に直す
+
+**目的：** Google Cloudを選んだ人だけが使います。Cloud Storageは、ファイルのMD5を**Base64**（バイト列を、英数字と`+`・`/`・`=`の文字だけで表す書き方）の文字列で返します。手元の`md5_of`は16進数の文字列なので、そのままでは比べられません。完成済みの`to_hex`は、Base64を16進数の文字列に直します。その中身を、対話モード（`python`）で試します。
+
+```python title="一般形"
+base64.b64decode(Base64の文字列)   # Base64 の文字列を、元のバイト列に戻す
+バイト列.hex()                      # バイト列を、16進数の文字列にする
+```
 
 ```pycon
 >>> import base64
@@ -566,7 +657,13 @@ b']A@*\xbcK*v\xb9q\x9d\x91\x10\x17\xc5\x92'
 '5d41402abc4b2a76b9719d911017c592'
 ```
 
-`XUFAKrxLKna5cZ2REBfFkg==`は、`hello`のMD5をBase64で表したものです。`hex()`で直すと、`hexdigest()`と同じ文字列になります。試し終わったら、`exit()`で対話モードを終わります。
+| 行 | すること |
+|---|---|
+| `hashlib.md5(b"hello").hexdigest()` | 比べるために、`hello`のMD5を16進数で求めておく |
+| `base64.b64decode("XUFAKrxLKna5cZ2REBfFkg==")` | Cloud Storageが返す形（`hello`のMD5をBase64で表したもの）を、バイト列に戻す |
+| `raw.hex()` | 16進数の文字列にする。1行目と同じ文字列になったので、比べられる |
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ### AWSを選んだ人：`aws_sync.py`
 
