@@ -158,6 +158,7 @@ def shell_commands(block: str) -> list[str]:
         for q in ("'", '"'):
             if s.count(q) % 2 == 1:
                 quote = q
+        s = re.sub(r"'[^']*'|\"[^\"]*\"", "''", s)   # 引用符の中の | や ; は、区切りではない
         for part in re.split(r"\s*(?:&&|\|\||\||;|\$\()\s*", s):
             w = part.split()
             while w and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w[0]) or w[0] in ("sudo", "time", "!")):
