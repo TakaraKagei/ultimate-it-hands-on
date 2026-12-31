@@ -164,6 +164,13 @@ b'echo: \xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf'
 >>> conn, address = server.accept()
 >>> address
 ('127.0.0.1', 59663)
+```
+
+ここまでで、つながりました。`server`は待つためのソケット、`client`はクライアント側のソケット、`conn`はサーバー側で`client`と話すためのソケットです。
+
+次に、`client`から送り、`conn`で受け取ります。そのあと、`conn`から返事を送り、`client`で受け取ります。
+
+```pycon
 >>> client.sendall("こんにちは".encode("utf-8"))
 >>> data = conn.recv(1024)
 >>> data
@@ -171,6 +178,11 @@ b'\xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf'
 >>> conn.sendall(b"echo: " + data)
 >>> client.recv(1024).decode("utf-8")
 'echo: こんにちは'
+```
+
+最後に、使い終わった3つのソケットを閉じます。
+
+```pycon
 >>> client.close()
 >>> conn.close()
 >>> server.close()

@@ -142,9 +142,13 @@ mkdir -p 03-net/05-review
 touch 03-net/05-review/inspect_url.py
 ```
 
+2つのSTEPに分けて、少しずつ書いて動かします。
+
+### STEP 1：URLを分解して、IPアドレスを調べる（①と②）
+
 VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
 
-```python title="03-net/05-review/inspect_url.py"
+```python title="03-net/05-review/inspect_url.py（STEP 1）"
 """第1部のまとめ：URLを1つ受け取り、ブラウザが裏でしていることを順番に実行して報告する。
 
   ① URL を分解する → ② DNS で名前を IPアドレスにする → ③ TCP でつながる → ④ HTTP で頼む
@@ -169,6 +173,43 @@ def inspect(url):
 
     # TODO 1: ② DNS で、host の IPアドレスを調べよう（socket.gethostbyname）
     ip = ...
+
+    # （STEP 2で、ここに ③ と ④ を書き足す）
+
+    return {"host": host, "ip": ip, "port": port}
+
+
+if __name__ == "__main__":
+    url = "http://example.com/"
+    if len(sys.argv) > 1:
+        url = sys.argv[1]
+    result = inspect(url)
+    print(f"① URLを分解      ホスト={result['host']} ポート={result['port']}")
+    print(f"② DNSで名前解決  IPアドレス={result['ip']}")
+```
+
+TODO 1のヒント：`socket.gethostbyname(名前)`は、名前をIPアドレスの文字列にします（03章02）。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 03-net/05-review/inspect_url.py
+```
+
+```text
+① URLを分解      ホスト=example.com ポート=80
+② DNSで名前解決  IPアドレス=104.20.23.154
+```
+
+IPアドレスは、環境や時間によって変わります。2行が表示されれば、STEP 1は完成です。
+
+### STEP 2：TCPでつながり、HTTPで頼む（③と④）
+
+`# （STEP 2で、ここに ③ と ④ を書き足す）`の行を、③と④の処理に書きかえます。`return`の行と、`if __name__ == "__main__":`の中にも、書き足します。ファイルの後半は次のとおりです。
+
+```python title="03-net/05-review/inspect_url.py（STEP 2・後半）"
+def inspect(url):
+    # ① と ② は、STEP 1で書いたまま
 
     # ③ TCP でつながる。つながるまでの時間も測る
     start = time.perf_counter()
@@ -196,11 +237,9 @@ if __name__ == "__main__":
     print(f"④ HTTPで要求     ステータスコード={result['status']}")
 ```
 
-骨組みの`...`の部分を、自分で書きます。
-
-- TODO 1：DNSで、ホスト名をIPアドレスにする
-- TODO 2：TCPでつながる
+- TODO 2：TCPでつながる（`(ip, port)`はタプルにして渡す）
 - TODO 3：HTTPで頼み、ステータスコードを取り出す（03章04の`parse_response`と同じ考え方。返事を`\r\n`で分けた最初の1行を、空白で分けた2つ目）
+- `return`の辞書に、`connect_ms`と`status`が増えています
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

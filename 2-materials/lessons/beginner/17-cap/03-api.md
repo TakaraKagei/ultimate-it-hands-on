@@ -247,6 +247,8 @@ curl -X POST http://127.0.0.1:8005/api/notes -H "Content-Type: application/json"
 curl http://127.0.0.1:8005/api/notes
 ```
 
+`-X POST`は、POSTのリクエストを送る指定です（書かなければGET）。`-H`は見出し（ヘッダー）、`-d`は送る本文です。
+
 ```text
 HTTP/1.0 201 Created
 …

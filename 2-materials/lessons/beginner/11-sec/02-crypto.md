@@ -125,6 +125,15 @@ python
 echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -subject -issuer -dates
 ```
 
+長いコマンドですが、`|`で3つのコマンドをつないでいます。
+
+| 部分 | すること |
+|---|---|
+| `echo \|` | 何も送らずに、接続をすぐ終わらせるための入力 |
+| `openssl s_client -connect example.com:443 -servername example.com` | example.comの443番につながり、TLSを始める。`-servername`は、どのサイトの証明書がほしいかを伝える |
+| `2>/dev/null` | 途中の細かい表示（標準エラー）を捨てる |
+| `openssl x509 -noout -subject -issuer -dates` | 受け取った証明書から、持ち主（`-subject`）・発行した認証局（`-issuer`）・有効期間（`-dates`）だけを表示する。`-noout`は、証明書そのものは表示しない指定 |
+
 **確認：** `subject`（誰の証明書か）、`issuer`（どの認証局が発行したか）、`notBefore`と`notAfter`（有効期間）が表示されれば成功です。表示は時期によって変わります。
 
 ```text
@@ -546,7 +555,7 @@ python 11-sec/02-crypto/caesar.py
 
 !!! question "考えてみよう　`B01-SEC-002-Q3`"
 
-    今のHTTPS（03章）で使われるAESという暗号の鍵は、128ビット（2の128乗通り）以上です。1秒間に1兆通り試せるコンピューターでも、総当たりで破るのにどのくらいかかるか、Pythonで計算してみましょう（`2**128 / 10**12 / 60 / 60 / 24 / 365`年）。シーザー暗号との違いを、鍵の数で説明してください。
+    今のHTTPS（03章）で使われるAESという暗号の鍵は、128ビット（2の128乗通り）以上です。1秒間に1兆通り試せるコンピュータでも、総当たりで破るのにどのくらいかかるか、Pythonで計算してみましょう（`2**128 / 10**12 / 60 / 60 / 24 / 365`年）。シーザー暗号との違いを、鍵の数で説明してください。
 
 ## Claudeと答え合わせしよう
 

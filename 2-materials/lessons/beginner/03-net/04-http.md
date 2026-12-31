@@ -111,7 +111,7 @@ content-type: text/html; charset=utf-8
 server: cloudflare
 ```
 
-`content-type`は中身の種類（ここではHTMLで、文字コードはUTF-8）を表しています。
+`content-type`は中身の種類（ここではHTMLで、文字コードはUTF-8）を表しています。HTMLは、Webページを書くための言葉です（06章02で学びます）。
 
 ### STEP 2：存在しないページを頼む
 

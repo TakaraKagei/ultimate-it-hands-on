@@ -191,7 +191,7 @@ False
 
 ### リストに足して、文字列につなぐ
 
-`リスト.append(値)`は、リストの最後に要素を1つ足します。空のリスト`[]`から始めて、`for`の中で足していくのがよくある使い方です。
+`リスト.append(値)`は、リストの最後に要素を1つ足します。このように、`値.名前(…)`の形で、その値に付いている関数を呼ぶ書き方を**メソッド**といいます（くわしくは04章08で学びます）。空のリスト`[]`から始めて、`for`の中で足していくのがよくある使い方です。
 
 `"区切り".join(リスト)`は、文字列のリストを、区切りの文字列でつないで1つの文字列にします。
 
@@ -253,9 +253,13 @@ mkdir -p 01-comp/03-encoding
 touch 01-comp/03-encoding/utf8.py
 ```
 
+2つのSTEPに分けて、少しずつ書いて動かします。
+
+### STEP 1：1文字のバイト数を計算する（utf8_length）
+
 VS Codeのエクスプローラーで作ったファイルを開き、次のコードを自分で打ち込みます。コピーして貼り付けずに、1行ずつ意味を考えながら打ちましょう。`...`の部分は、説明を読んで自分で考えて書きます。
 
-```python title="01-comp/03-encoding/utf8.py"
+```python title="01-comp/03-encoding/utf8.py（STEP 1）"
 """UTF-8 が1文字を何バイトで表すかを、自分で計算するプログラム。
 
 UTF-8 では、文字の番号（コードポイント）の大きさで、使うバイト数が決まっている。
@@ -271,6 +275,40 @@ def utf8_length(ch):
     code = ord(ch)   # 文字の番号（コードポイント）
     # TODO 1: 上の表のとおりに、1〜4 を返そう。16進数は 0x7F のように書ける
     ...
+
+
+if __name__ == "__main__":
+    for ch in ["A", "é", "あ", "漢", "😀"]:
+        mine = utf8_length(ch)
+        answer = len(ch.encode("utf-8"))
+        print(f"{ch}  番号 U+{ord(ch):04X}  自分の計算 {mine}バイト  Pythonの答え {answer}バイト")
+```
+
+TODO 1のヒント：ファイルの最初に、番号の範囲とバイト数の表があります。`if code <= 0x7F:`のように、小さい範囲から順に調べて、当てはまったら`return`します。
+
+```bash
+cd ~/ultimate-it-hands-on/1-workspace
+source ../.venv/bin/activate
+python 01-comp/03-encoding/utf8.py
+```
+
+```text
+A  番号 U+0041  自分の計算 1バイト  Pythonの答え 1バイト
+é  番号 U+00E9  自分の計算 2バイト  Pythonの答え 2バイト
+あ  番号 U+3042  自分の計算 3バイト  Pythonの答え 3バイト
+漢  番号 U+6F22  自分の計算 3バイト  Pythonの答え 3バイト
+😀  番号 U+1F600  自分の計算 4バイト  Pythonの答え 4バイト
+```
+
+自分の計算とPythonの答えが、5行とも同じになれば、STEP 1は完成です。
+
+### STEP 2：文字列全体のバイト数と、バイトの中身を出す（count_bytes・to_hex）
+
+`utf8_length`の下に`count_bytes`と`to_hex`を書き足し、`if __name__ == "__main__":`の中を書きかえます。ファイルの後半は次のとおりです。
+
+```python title="01-comp/03-encoding/utf8.py（STEP 2・後半）"
+def utf8_length(ch):
+    # （STEP 1で書いたまま）
 
 
 def count_bytes(text):
@@ -300,12 +338,9 @@ if __name__ == "__main__":
     print(f"「{text}」は {len(text)}文字、{count_bytes(text)}バイト")
 ```
 
-骨組みの`...`の部分を、自分で書きます。ファイルの最初に、番号の範囲とバイト数の表があります。
-
-- TODO 1：`utf8_length`　番号の範囲から、1〜4を返す
 - TODO 2：`count_bytes`　1文字ずつ`utf8_length`を呼び、`total`に足していく
-
-`to_hex`は完成済みです。上で試した`append`と`join`で、バイトを1つずつ16進数にしてつないでいます。
+- `to_hex`は完成済みです。上で試した`append`と`join`で、バイトを1つずつ16進数にしてつないでいます
+- `print`の行は、最後に`  中身 {to_hex(ch)}`が増えています
 
 ```bash
 cd ~/ultimate-it-hands-on/1-workspace

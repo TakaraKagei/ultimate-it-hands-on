@@ -206,6 +206,8 @@ source ../.venv/bin/activate
 python -m http.server 8011 --bind 127.0.0.1 --directory 02-os
 ```
 
+`--bind 127.0.0.1`は、自分のパソコンの中からだけつなげるようにする指定です。
+
 ```bash
 # ターミナル2：監視ツール
 cd ~/ultimate-it-hands-on/1-workspace

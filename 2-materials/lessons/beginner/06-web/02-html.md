@@ -224,6 +224,8 @@ source ../.venv/bin/activate
 python -m http.server 8002 --directory 06-web/02-html
 ```
 
+`--directory フォルダ`は、そのフォルダの中のファイルを返す指定です。`8002`は、待ち受けるポートの番号です。
+
 `python -m http.server`は、フォルダの中のファイルをそのまま返す、静的なWebサーバーです。ブラウザで <http://localhost:8002> を開きます。
 
 **確認：** ボタンを押すたびに「1 回」「2 回」…と大きな文字で増えていけば成功です。終わったら、ターミナルで`Ctrl`＋`C`を押してサーバーを止めます。

@@ -119,6 +119,8 @@ git ls-files | grep -E "(^|/)\.env$" || echo ".env はGitで記録されてい�
 git log --all --oneline -- .env
 ```
 
+`grep -E`は、正規表現（文字の形を表す書き方）で探す指定です。`(^|/)\.env$`は「名前がちょうど`.env`のファイル」を表します。
+
 | コマンド | 確かめること |
 |---|---|
 | `git check-ignore -v .env` | `.env`が`.gitignore`で記録対象外になっているか |

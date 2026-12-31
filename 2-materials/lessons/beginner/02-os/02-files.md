@@ -451,6 +451,8 @@ python 02-os/02-files/paths.py
 find 02-os/sandbox -name "*.txt"
 ```
 
+`find フォルダ -name "*.txt"`は、フォルダの中（下の階層もすべて）から、名前が`.txt`で終わるものを探すコマンドです。`*`は「どんな文字でも」という意味です。
+
 **確認：** `check.py`で3/3になり、自分の`find_files`と`find`で同じファイルが見つかれば成功です。
 
 ## Claudeと答え合わせしよう

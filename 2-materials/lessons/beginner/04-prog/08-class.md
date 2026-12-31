@@ -419,7 +419,7 @@ python 04-prog/08-class/todo.py
 
 ### STEP 3：コマンドを登録するデコレーター（CommandBook）
 
-最後に、`LimitedTodoList`の下に`CommandBook`と、それを使う2つの関数を書き足します。ファイルの後半は次のとおりです。
+最後に、`LimitedTodoList`の下に`CommandBook`と、それを使う2つの関数を書き足します。`if __name__ == "__main__":`の中は、最後に2行を書き足します。ファイルの後半は次のとおりです。
 
 ```python title="04-prog/08-class/todo.py（STEP 3・後半）"
 class LimitedTodoList(TodoList):
@@ -461,17 +461,7 @@ def say_bye():
 
 
 if __name__ == "__main__":
-    todo = TodoList()
-    todo.add("牛乳を買う")
-    todo.add("宿題をする")
-    print(todo.items, todo.count())
-
-    small = LimitedTodoList(1)
-    small.add("掃除をする")
-    try:
-        small.add("洗濯をする")
-    except ValueError as error:
-        print("エラー：", error)
+    # （STEP 2までに書いた行は、そのまま）
 
     print(book.run("hello"))
     print(book.run("bye"))

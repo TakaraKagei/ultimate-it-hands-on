@@ -106,6 +106,8 @@ git config --global user.name "あなたのGitHubのユーザー名"
 git config --global user.email "GitHubのnoreplyメールアドレス"
 ```
 
+`--global`は、このパソコンのすべてのリポジトリで使う設定にする指定です。
+
 !!! warning "個人のメールアドレスを公開しない"
 
     GitHubの「Settings」→「Emails」で「Keep my email addresses private」をオンにすると、`12345678+ユーザー名@users.noreply.github.com`のような公開用のアドレスが表示されます。これを設定すると、個人のメールアドレスが公開されません。

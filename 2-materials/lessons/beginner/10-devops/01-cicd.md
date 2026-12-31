@@ -268,6 +268,8 @@ echo $?
 python -m pytest -q "$APP"
 ```
 
+`python -m pytest`は、pytestでテストを実行します。`-q`は、結果を短く表示する指定、`"$APP"`は、テストを探すフォルダ（`ci.sh`の上のほうで決めた変数）です。
+
 もう一度実行して、`3 passed`と表示されることを確かめます。次に、`10-devops/01-cicd/app/calc.py`の`return a + b`を、わざと`return a - b`に変えて実行します。
 
 ```bash

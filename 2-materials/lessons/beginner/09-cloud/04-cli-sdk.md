@@ -108,7 +108,7 @@ flowchart LR
 |---|---|---|
 | ログインのコマンド | `aws login`（AWS CLI 2.32.0以降） | `gcloud auth application-default login` |
 | 保存される場所 | `~/.aws/login/cache` | gcloudの設定フォルダの中 |
-| 有効な期間 | 最長12時間。過ぎたら、もう一度ログインする | ファイルにリフレッシュトークンが残るので、終わったら`revoke`で消す |
+| 有効な期間 | 最長12時間。過ぎたら、もう一度ログインする | ファイルにリフレッシュトークン（ログインし直さずに、新しい鍵を受け取るための札）が残るので、終わったら`revoke`で消す |
 | 片付け | `aws logout` | `gcloud auth application-default revoke` |
 
 SDKは、この認証情報を自動で探して使います。だから、プログラムの中にキーを書く必要はありません。

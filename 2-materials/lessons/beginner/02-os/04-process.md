@@ -175,6 +175,13 @@ python
 >>> child.poll()
 >>> child.poll() is None
 True
+```
+
+`child.poll()`は、何も表示されませんでした。まだ動いているので`None`が返り、対話モードは`None`を表示しないからです。`is None`で確かめると`True`になります。
+
+次に、動いている子プロセスを止めて、終わるのを待ちます。
+
+```pycon
 >>> child.terminate()
 >>> child.wait()
 -15

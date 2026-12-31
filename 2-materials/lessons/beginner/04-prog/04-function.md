@@ -175,6 +175,8 @@ source .venv/bin/activate          # 有効にする
 pip install -r requirements.txt    # 必要なパッケージをまとめて入れる
 ```
 
+`python -m モジュール名`は、Pythonのモジュールを、プログラムとして動かす書き方です。`python -m venv .venv`は、`venv`モジュールで、`.venv`という名前の仮想環境を作ります。
+
 `requirements.txt`には、必要なパッケージとバージョンの一覧が書かれています。
 
 ```mermaid

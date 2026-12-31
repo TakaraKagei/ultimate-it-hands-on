@@ -72,6 +72,72 @@ sequenceDiagram
 
     メモの文字を`innerHTML`で画面に入れると、メモに`<script>`などのタグが書かれていたとき、それが動いてしまいます（XSS、11章）。`app.js`では`textContent`を使っています。
 
+### 画面を書きかえる書き方
+
+`app.js`では、ほかにも次の書き方を使います。06章02で使った`getElementById`や`addEventListener`の仲間です。
+
+| 書き方 | 意味 |
+|---|---|
+| `document.querySelector("#title")` | `id="title"`の要素を探す（`#`は「idが」という印） |
+| `const 名前 = 値` | 名前を付けて値を入れる（あとで入れかえない名前） |
+| `for (const note of data.notes) { … }` | リストの要素を1つずつ取り出してくり返す（Pythonの`for note in …:`） |
+| `` `${式}分` `` | テンプレート文字列。`${ }`の中に式の値が入る（Pythonのf文字列） |
+| `Number("30")` | 文字を数にする（Pythonの`int`） |
+| `document.createElement("li")` | 新しい`<li>`の要素を作る |
+| `リスト.appendChild(要素)` | 要素を、リストの最後に付け足して、画面に出す |
+| `要素.innerHTML = ""` | 要素の中身を空にする |
+| `event.preventDefault()` | フォームを送ったときの、ページの読み込み直しを止める |
+| `form.reset()` | フォームの入力を空に戻す |
+
+### ブラウザのコンソールで小さく試そう
+
+Pythonの対話モードと同じように、ブラウザの開発者ツールの「Console」（コンソール）で、JavaScriptを1行ずつ試せます。教材サイトのページで`F12`キー（Macは`Cmd`＋`Option`＋`I`）を押して開発者ツールを開き、「Console」タブを選びます。`>`の後ろに打って、`Enter`を押します。
+
+まず、リストを1つずつ取り出すくり返しと、テンプレート文字列です。
+
+```js
+> const notes = [{ title: "SQLのJOIN", minutes: 30 }, { title: "HTTP", minutes: 20 }]
+undefined
+> for (const note of notes) { console.log(note.title) }
+SQLのJOIN
+HTTP
+undefined
+> `${notes[0].title}（${notes[0].minutes}分）`
+'SQLのJOIN（30分）'
+```
+
+`undefined`は「この行には、返す値がない」という表示です。気にしなくてかまいません。`console.log(値)`は、コンソールに値を表示します（Pythonの`print`）。
+
+次に、文字と数の違いです。入力欄の値は文字なので、`Number`で数にしてから送ります。
+
+```js
+> Number("30") + 1
+31
+> "30" + 1
+'301'
+```
+
+最後に、要素を作って、リストに付け足します。ここでは画面に出さず、`outerHTML`（要素をHTMLの文字にしたもの）で中身を確かめます。
+
+```js
+> const list = document.createElement("ul")
+undefined
+> const item = document.createElement("li")
+undefined
+> item.textContent = "SQLのJOIN（30分）"
+'SQLのJOIN（30分）'
+> list.appendChild(item)
+<li>SQLのJOIN（30分）</li>
+> list.outerHTML
+'<ul><li>SQLのJOIN（30分）</li></ul>'
+> list.innerHTML = ""
+''
+> list.outerHTML
+'<ul></ul>'
+```
+
+`app.js`の`loadNotes`は、この「空にして、1件ずつ`li`を作って付け足す」を、メモの数だけくり返しています。表示のされ方は、ブラウザによって少し違うことがあります。
+
 ## コードを読もう
 
 **作るファイル**（作業フォルダ`1-workspace`の中）：
@@ -101,7 +167,7 @@ const total = document.querySelector("#total");
 // メモの一覧を取り出して、画面に表示する
 async function loadNotes() {
   // TODO 8: fetch で GET /api/notes を呼び、結果のJSONを data に入れよう
-  const data = …;
+  const data = ...;
 
   total.textContent = data.total_minutes;
   list.innerHTML = "";
@@ -124,7 +190,7 @@ form.addEventListener("submit", async (event) => {
   // TODO 9: fetch で POST /api/notes を呼ぼう。
   //         method は "POST"、headers に Content-Type: application/json、
   //         body は JSON.stringify(note)
-  const response = …;
+  const response = ...;
 
   if (response.ok) {
     message.textContent = "";

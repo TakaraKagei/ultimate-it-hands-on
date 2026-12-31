@@ -87,6 +87,8 @@ YAMLは、インデント（字下げ）で「何の中にあるか」を表し�
     python-version: "3.14"   # with の中（正しい）
 ```
 
+行の頭の`- `は、リストの1つ分の印です。`steps:`の下に`- `で始まるかたまりを並べると、手順のリストになります。`#`から後ろは、コメント（メモ）です。
+
 ### 覚えておく言葉
 
 | 用語 | 意味 |
@@ -177,7 +179,7 @@ jobs:
       # ← ここを自分で書く
 ```
 
-骨組みの`...`の部分を、自分で書きます。
+骨組みの「← ここを自分で書く」の部分を、自分で書きます（その行は消して、代わりに書きます）。
 
 - TODO 1：`push`と`pull_request`のときに動く
 - TODO 2：`ubuntu-latest`の上で動かす
@@ -291,6 +293,8 @@ cd ~/ultimate-it-hands-on/1-workspace
 git switch main
 git push origin --delete learn/B01-DEVOPS-002
 ```
+
+`git push origin --delete ブランチ名`は、GitHub（`origin`）にあるそのブランチを消します。
 
 手元のブランチは、自分の記録として残しておいてかまいません。
 

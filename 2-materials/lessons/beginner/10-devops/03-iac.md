@@ -304,6 +304,8 @@ cd ~/ultimate-it-hands-on/1-workspace/10-devops/03-iac/practice
 terraform fmt -diff
 ```
 
+`-diff`は、どこをどう整えたかを、差分で表示する指定です。
+
 **確認：** インデントのずれた`variable "name"`の部分が、整えられた差分として表示されれば成功です。`fmt`は、ファイルの書き方を自動で整えます。
 
 ### STEP 2：準備と確認
